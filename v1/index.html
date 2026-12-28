@@ -1505,7 +1505,7 @@ function drawBattle(){
   }
   ctx.fillStyle="rgba(255,170,180,.9)"; ctx.font="bold 15px sans-serif"; ctx.textAlign="center";
   ctx.fillText("敌 军 来 袭",LW/2,34);
-  /* 下方营地防线：城墙横贯底部，塔位沿墙横排，城门居中 */
+  /* 下方营地防线：城墙横贯底部，塔位沿墙横排 */
   var dy=defenseY();
   ctx.fillStyle="rgba(16,12,52,.92)"; ctx.fillRect(0,dy,LW,LH-dy);
   ctx.fillStyle="#3a3478"; ctx.fillRect(0,dy,LW,14);
@@ -1513,10 +1513,6 @@ function drawBattle(){
   for(var bx=8;bx<LW-20;bx+=44) ctx.fillRect(bx,dy-9,26,10);
   ctx.strokeStyle="#c9a227"; ctx.lineWidth=2.5;
   ctx.beginPath(); ctx.moveTo(0,dy); ctx.lineTo(LW,dy); ctx.stroke();
-  ctx.font="30px serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
-  ctx.fillText("🚪",LW/2,dy+34);
-  ctx.font="bold 12px sans-serif"; ctx.fillStyle="#ffe9a8";
-  ctx.fillText("城门",LW/2,dy+62);
   if(B.level&&B.level.line==="main"){
     drawMiniCamp(LW*0.25,dy+52,v1Of("dad"),"爸爸");
     drawMiniCamp(LW*0.75,dy+52,v1Of("child"),"铭阳");
