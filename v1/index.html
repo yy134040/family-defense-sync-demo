@@ -1208,6 +1208,93 @@
     #app{padding:calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
     #map{min-height:0}
   }
+
+  /* ===== 本轮：横屏左右分栏推广 + 四屏自适应（按屏幕尺寸算分布） =====
+     手机横屏 844×390：图鉴左网格约496宽(3列) + 右栏320；iPad横屏 1180×820：左约748(4列)+右栏400 */
+  @media (orientation:landscape) and (min-width:641px){
+    /* 卡牌图鉴：左卡片网格纵向下滑，右详情+抽卡固定 */
+    #cards-page.open{display:grid;grid-template-columns:minmax(0,1fr) 320px;
+      grid-template-rows:auto auto minmax(0,1fr) auto;
+      grid-template-areas:"chead chead" "ctabs ctabs" "cgrid cdetail" "cgrid cgacha";gap:7px 10px}
+    #cards-page .page-head{grid-area:chead;flex-wrap:nowrap;min-width:0}
+    #cards-page .page-head h2{overflow:hidden;text-overflow:ellipsis}
+    #card-tabs{grid-area:ctabs}
+    #card-tabs button{flex:1 1 0;min-width:0;height:38px;white-space:nowrap}
+    #card-grid,#card-grid.gear-mode{grid-area:cgrid;width:auto;max-width:none;margin:0;
+      grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:132px;gap:8px;padding:2px}
+    #card-grid .ucard .disc,#card-grid.gear-mode .ucard .disc{width:44px;height:44px;font-size:28px}
+    #card-detail{grid-area:cdetail;width:auto;max-width:none;margin:0;height:auto;min-height:0;
+      grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;align-items:stretch;overflow:hidden}
+    #card-detail .info{grid-template-rows:30px 28px minmax(34px,auto) 28px;align-content:start;overflow:hidden}
+    #card-detail .big{width:100%;height:auto;min-height:88px}
+    #cards-page .gacha-bar{grid-area:cgacha;display:grid;grid-template-columns:1fr 1fr;gap:7px;width:auto}
+    #cards-page .gacha-bar .big{height:46px;min-width:0;white-space:nowrap}
+    #cards-page .gacha-bar .prob{grid-column:1/-1;text-align:center;white-space:normal;line-height:1.35}
+    /* 装备页：左装备+皮肤格下滑，右背包下滑 */
+    #gear-body{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
+      grid-template-rows:auto minmax(0,1fr);grid-template-areas:"slots baghead" "slots baglist";
+      gap:6px 12px;max-width:none;overflow:hidden}
+    #gear-slots{grid-area:slots;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+      overflow-y:auto;overflow-x:hidden;min-height:0;margin:0;padding-right:2px;align-content:start}
+    #gear-body>.page-head{grid-area:baghead;min-width:0}
+    #bag-list{grid-area:baglist;grid-template-columns:minmax(0,1fr);overflow-y:auto;overflow-x:hidden;
+      min-height:0;align-content:start;padding-right:2px}
+    .gear-slot .gicon{font-size:34px}.gear-slot.skin-slot{height:auto;min-height:168px}
+    /* 章节：路线左、详情右（iPad横屏同样分栏） */
+    #chapter.open{display:grid;grid-template-columns:minmax(0,1fr) 330px;
+      grid-template-rows:auto auto minmax(0,1fr);gap:7px 10px}
+    #chapter-head{grid-column:1/-1;min-width:0;flex-wrap:nowrap}
+    #chapter-head h2{overflow:hidden;text-overflow:ellipsis}
+    #chapter-tabs{grid-column:1/-1}
+    #routes{grid-column:1;min-height:0;max-width:none;width:auto;margin:0}
+    #chapter-detail{grid-column:2;width:auto;max-width:none;margin:0;height:100%;min-height:0;
+      grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;align-items:stretch}
+    #chapter-detail .info{align-content:center}
+    #chapter-detail .big{width:100%;height:52px}
+    /* 学院：左题目右选项 */
+    #quiz-body{display:grid;max-width:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+      grid-template-rows:minmax(0,1fr) auto;gap:8px 14px;align-items:stretch;overflow-y:auto;overflow-x:hidden}
+    #quiz-q{height:100%;display:flex;align-items:center;justify-content:center}
+    #quiz-opts{align-content:center}
+    #quiz-foot{grid-column:1/-1}
+    /* 共同池/家长设置：双列卡片，纵向下滑左右锁定 */
+    .set-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+      align-content:start;overflow-y:auto;overflow-x:hidden;max-width:none;width:100%}
+    .set-body .set-card{min-width:0}
+    .set-body .set-card.wide,.set-body .set-card:has(.adj-row){grid-column:1/-1}
+    /* 成就：横屏多列 */
+    #ach-grid{grid-template-columns:repeat(4,minmax(0,1fr));width:100%}
+  }
+  /* iPad 横屏 1180×820：右栏加宽、卡片放大 */
+  @media (min-width:641px) and (min-height:521px) and (orientation:landscape){
+    #cards-page.open{grid-template-columns:minmax(0,1fr) 400px}
+    #card-grid,#card-grid.gear-mode{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:176px;gap:10px}
+    #card-grid .ucard .disc,#card-grid.gear-mode .ucard .disc{width:66px;height:66px;font-size:42px}
+    #card-detail .info{grid-template-rows:32px 30px minmax(36px,auto) 30px}
+    #card-detail .big{min-height:104px}
+    #cards-page .gacha-bar .big{height:54px}
+    #chapter.open{grid-template-columns:minmax(0,1fr) 380px}
+    #gear-slots{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .gear-slot .gicon{font-size:42px}
+    #ach-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+  }
+  /* 手机横屏 844×390 高度紧：右栏详情收紧，招募按钮不被裁 */
+  @media (max-height:520px) and (orientation:landscape){
+    #card-detail{padding:6px 10px;gap:6px}
+    #card-detail .info{grid-template-rows:26px 24px minmax(30px,auto) 24px}
+    #card-detail .big{min-height:62px}
+    #cards-page .gacha-bar .big{height:42px}
+    #card-tabs button{height:34px}
+    .gear-slot.skin-slot{min-height:150px}
+  }
+  /* iPad 竖屏 820×1180：图鉴 4 列、设置双列，信息不挤 */
+  @media (min-width:641px) and (max-width:1024px) and (orientation:portrait){
+    #card-grid,#card-grid.gear-mode{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:176px}
+    #card-grid .ucard .disc,#card-grid.gear-mode .ucard .disc{width:64px;height:64px;font-size:40px}
+    .set-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+    .set-body .set-card{min-width:0}.set-body .set-card.wide{grid-column:1/-1}
+    #ach-grid{grid-template-columns:repeat(4,minmax(0,1fr));width:100%}
+  }
 </style>
 </head>
 <body>
@@ -2287,7 +2374,7 @@ function fitLogic(){
   if(aspect>=1){ LW=Math.round(600*aspect); LH=600; }
   else { LW=600; LH=Math.round(600/aspect); }
 }
-function defenseY(){ return LH-104; }          /* 防线（城墙）所在高度，营地在其下方 */
+function defenseY(){ return LH-76; }           /* 防线（城墙）所在高度，下方营地区收窄不挡图标 */
 function frontY(){ return LH-208; }            /* 部队列阵线（防线前方） */
 function laneX(lane,routes){ return LW*(routes<=1?0.5:0.12+0.76*lane/(routes-1)); }
 function layoutTowers(){
@@ -2723,12 +2810,12 @@ function drawBattle(){
   ctx.strokeStyle="#c9a227"; ctx.lineWidth=2.5;
   ctx.beginPath(); ctx.moveTo(0,dy); ctx.lineTo(LW,dy); ctx.stroke();
   if(B.level&&B.level.line==="main"){
-    drawMiniCamp(LW*0.25,dy+46,v1Of("dad"),"爸爸");
-    drawMiniCamp(LW*0.75,dy+46,v1Of("child"),"铭阳");
-    drawFortHp(LW*0.25,dy+76);
+    drawMiniCamp(LW*0.25,dy+28,v1Of("dad"),"爸爸");
+    drawMiniCamp(LW*0.75,dy+28,v1Of("child"),"铭阳");
+    drawFortHp(LW*0.25,dy+58);
   } else {
-    drawMiniCamp(LW/2,dy+46,state.mine,state.me==="dad"?"爸爸":"铭阳");
-    drawFortHp(LW/2,dy+76);
+    drawMiniCamp(LW/2,dy+28,state.mine,state.me==="dad"?"爸爸":"铭阳");
+    drawFortHp(LW/2,dy+58);
   }
   /* 塔 */
   B.towers.forEach(function(tw){
@@ -2736,7 +2823,7 @@ function drawBattle(){
     ctx.shadowColor="rgba(255,200,80,.9)"; ctx.shadowBlur=12;
     ctx.fillText(tw.kind==="mg"?"🔫":"💣",tw.x,tw.y); ctx.shadowBlur=0;
     ctx.font="bold 12px sans-serif"; ctx.fillStyle="#ffd968";
-    ctx.fillText((tw.kind==="mg"?"机枪塔":"炮塔")+" Lv."+tw.lv,tw.x,tw.y+28);
+    ctx.fillText((tw.kind==="mg"?"机枪塔":"炮塔")+" Lv."+tw.lv,tw.x,tw.y-32);
   });
   /* 部队与英雄 */
   B.troops.forEach(function(u){ if(u.hp>0) drawUnit(u,TROOPS[u.kind].icon,u.size||42); });
@@ -2780,23 +2867,25 @@ function drawBattle(){
   }
 }
 function drawMiniCamp(cx,cy,v,label){
-  ctx.font="34px serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
-  ctx.shadowColor="rgba(255,210,90,.8)"; ctx.shadowBlur=10;
-  ctx.fillText("🏛️",cx-58,cy-8); ctx.shadowBlur=0;
+  /* 图标+文字横向一排，不占纵向空间 */
+  ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.font="26px serif";
+  ctx.shadowColor="rgba(255,210,90,.8)"; ctx.shadowBlur=8;
+  ctx.fillText("🏛️",cx-96,cy); ctx.shadowBlur=0;
   ctx.font="bold 15px sans-serif"; ctx.fillStyle="#ffe9a8";
-  ctx.fillText(label+"营地 Lv."+(v.buildings.hq||1),cx+16,cy-12);
+  ctx.fillText(label+"营地 Lv."+(v.buildings.hq||1),cx-18,cy);
   ctx.font="15px serif";
-  ctx.fillText("🌾 🪵 ⛏️ 🏦",cx+16,cy+14);
+  ctx.fillText("🌾🪵⛏️🏦",cx+72,cy);
 }
 function drawFortHp(cx,cy){
-  var w=Math.min(300,LW*0.44), h=26, pct=Math.max(0,Math.min(1,B.fortHp/B.fortMax));
+  var w=Math.min(250,LW*0.36), h=19, pct=Math.max(0,Math.min(1,B.fortHp/B.fortMax));
   ctx.fillStyle="rgba(0,0,0,.62)"; roundRect(cx-w/2,cy-h/2,w,h,10); ctx.fill();
   ctx.strokeStyle="#c9a227"; ctx.lineWidth=2; roundRect(cx-w/2,cy-h/2,w,h,10); ctx.stroke();
   if(pct>0){ ctx.save(); roundRect(cx-w/2,cy-h/2,w,h,10); ctx.clip();
     ctx.fillStyle=pct>0.35?"#2e9d5b":"#e05a6b"; ctx.fillRect(cx-w/2,cy-h/2,w*pct,h); ctx.restore(); }
-  ctx.font="bold 17px sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillStyle="#fff3d6";
+  ctx.font="bold 14px sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillStyle="#fff3d6";
   ctx.shadowColor="rgba(0,0,0,.8)"; ctx.shadowBlur=3;
-  ctx.fillText("🏰 营地血量 "+fmt(Math.max(0,B.fortHp)),cx,cy+1); ctx.shadowBlur=0;
+  ctx.fillText("🏰 营地血量 "+fmt(Math.max(0,B.fortHp))+" / "+fmt(B.fortMax),cx,cy+1); ctx.shadowBlur=0;
 }
 function roundRect(x,y,w,h,r){
   ctx.beginPath();
