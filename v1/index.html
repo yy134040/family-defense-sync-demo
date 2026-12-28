@@ -750,6 +750,142 @@
     #chapter-tabs button{ height:42px; font-size:15px; }
     .gacha-bar .big{ height:66px; font-size:19px; }
   }
+
+  /* ===== v5 真实渲染修复：文字完整不裁切、不重叠、不出格（四屏截图验证） ===== */
+  /* 飘字：层级低于全屏页，向下飘不压标题/资源栏 */
+  .pop{ z-index:30; font-size:16px; animation:popDown 1.1s ease-out forwards; }
+  @keyframes popDown{ from{opacity:1; transform:translate(-50%,0) scale(1)} to{opacity:0; transform:translate(-50%,42px) scale(1.15)} }
+  /* toast 移到面板上方，不再盖工具栏 */
+  #toast{ top:auto; bottom:calc(156px + env(safe-area-inset-bottom)); white-space:normal; line-height:1.35; }
+  /* 状态栏完整显示 */
+  #status{ white-space:normal; line-height:1.35; }
+  /* 建筑标签两行：名称一行、Lv 一行，永不截断 */
+  .slot .icon{ display:block; line-height:1.12; flex:none; }
+  .slot .lbl{ white-space:normal; overflow:visible; text-overflow:clip; line-height:1.15; }
+  .slot .lbl small{ display:block; font-size:.82em; color:#ffe9a8; font-weight:800; }
+  /* 面板：说明可两行，按钮文字+小字完整 */
+  #panel{ height:150px; grid-template-rows:minmax(0,1fr) 44px; }
+  #panel-info{ grid-template-rows:26px 36px 26px; }
+  .p-desc{ white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .panel-btns{ max-width:none; }
+  .panel-btns button{ height:44px; flex-direction:column; gap:0; padding:2px 4px;
+    white-space:normal; overflow:visible; text-overflow:clip; line-height:1.2; }
+  .panel-btns button small{ white-space:nowrap; font-size:11px; }
+  /* 卡牌详情：胶囊换行完整显示，招募按钮两行完整 */
+  #card-detail{ height:auto; min-height:96px; overflow:visible; }
+  #card-detail .info{ display:flex; flex-direction:column; gap:4px; overflow:visible; }
+  #card-detail .d-row{ flex-wrap:wrap; overflow:visible; white-space:normal; height:auto; row-gap:4px; }
+  #card-detail .chip{ flex:none; overflow:visible; text-overflow:clip; }
+  #card-detail .big{ flex-direction:column; gap:1px; white-space:normal; overflow:visible; height:66px; }
+  #card-detail .big small{ white-space:nowrap; font-size:12px; }
+  /* 章节：路线标题不被 Boss 节点压住 */
+  .route{ overflow:hidden; }
+  .route h3{ flex:none; }
+  .route .nodes{ justify-content:space-evenly; }
+  #chapter-tabs button small{ font-size:.85em; margin-left:3px; color:#ffe9a8; }
+  .d-row .chip{ overflow:visible; text-overflow:clip; }
+  /* 家长资源调整：爸爸/铭阳并列一行等宽 */
+  .set-row.adj-target{ display:grid; grid-template-columns:1fr 1fr; gap:8px; flex-wrap:nowrap; }
+  .set-row.adj-target .grow{ grid-column:1/-1; }
+  .set-row.adj-target>button{ width:auto; height:46px; }
+  .adj-custom{ grid-template-columns:64px 92px minmax(0,1fr) 96px; }
+  .adj-custom button{ height:40px; padding:0 4px; white-space:nowrap; font-size:13.5px; }
+  .adj-custom select,.adj-custom input{ width:100%; }
+  /* 共同池/设置行文字不挤 */
+  .set-row .grow{ min-width:0; }
+  /* ① 手机竖屏 */
+  @media (max-width:640px) and (orientation:portrait){
+    #toast{ bottom:calc(158px + env(safe-area-inset-bottom)); font-size:14px; }
+    #panel{ height:144px; grid-template-rows:minmax(0,1fr) 42px; }
+    #panel-info{ grid-template-rows:24px 34px 24px; }
+    .panel-btns button{ height:42px; font-size:12.5px; }
+    .panel-btns button small{ font-size:10.5px; }
+    .slot .lbl{ font-size:11.5px; }
+    #chapter-tabs button{ font-size:11px; }
+    #chapter-tabs .tab-ic{ display:none; }
+    #card-detail{ min-height:104px; }
+    #card-detail .big{ height:64px; font-size:14.5px; }
+    .adj-custom{ grid-template-columns:52px 84px minmax(0,1fr) 84px; gap:6px; }
+    .adj-custom button{ font-size:12.5px; }
+    #battle-top{ gap:4px; }
+    .b-pill{ font-size:11.5px; padding:3px 7px; }
+    #cmd-switch button{ width:42px; }
+    #fort-bar-wrap{ min-width:44px; }
+    #fort-bar-wrap span{ font-size:10px; }
+  }
+  /* ② 手机横屏：章节三栏网格修正（页签整行、路线左、详情右） */
+  @media (max-height:520px) and (orientation:landscape){
+    #toast{ bottom:calc(122px + env(safe-area-inset-bottom)); }
+    #panel{ height:114px; grid-template-rows:minmax(0,1fr) 36px; }
+    #panel-info{ grid-template-rows:21px 28px 21px; }
+    .panel-btns button{ height:36px; font-size:11.5px; }
+    .panel-btns button small{ font-size:10px; }
+    .slot .lbl{ font-size:10.5px; }
+    .slot .lbl small{ display:inline; margin-left:3px; }
+    #chapter.open{ grid-template-rows:auto auto minmax(0,1fr); }
+    #chapter-tabs{ grid-column:1/-1; }
+    #routes{ grid-column:1; }
+    #chapter-detail{ grid-column:2; }
+    .node{ width:24px; height:24px; font-size:11px; }
+    .node.boss{ width:27px; height:27px; }
+    .node small{ font-size:7px; min-height:7px; }
+    #card-detail{ min-height:78px; }
+    #card-detail .big{ height:56px; }
+  }
+  /* ③ iPad 竖屏 */
+  @media (min-width:641px) and (max-width:1024px) and (orientation:portrait){
+    #toast{ bottom:calc(178px + env(safe-area-inset-bottom)); }
+    #panel{ height:166px; grid-template-rows:minmax(0,1fr) 50px; }
+    #panel-info{ grid-template-rows:29px 40px 29px; }
+    .panel-btns button{ height:50px; }
+    .node{ width:56px; height:56px; } .node.boss{ width:63px; height:63px; }
+  }
+  /* ④ iPad 横屏 */
+  @media (min-width:641px) and (min-height:521px) and (orientation:landscape){
+    #toast{ bottom:calc(168px + env(safe-area-inset-bottom)); }
+    #panel{ height:158px; grid-template-rows:minmax(0,1fr) 48px; }
+    #panel-info{ grid-template-rows:27px 38px 27px; }
+    .panel-btns button{ height:48px; }
+    .node{ width:49px; height:49px; } .node.boss{ width:55px; height:55px; }
+  }
+
+  /* v5.1 剩余裁切清零 */
+  #toast{ width:max-content; }
+  #chapter-detail .chip{ flex:none; }
+  #chapter-detail .d-row{ flex-wrap:wrap; row-gap:3px; }
+  .bag-item .gstat{ white-space:normal; overflow:visible; text-overflow:clip; line-height:1.45; }
+  .bag-item{ min-height:0; }
+  @media (max-width:640px) and (orientation:portrait){
+    #chapter-tabs button{ font-size:10px; }
+    .gacha-bar .prob{ font-size:11.5px; white-space:nowrap; }
+  }
+
+  /* v5.2 图标字形不压标签 + 手机横屏基地高度 */
+  .slot .icon{ height:calc(var(--ic)*var(--tier)*1.22); display:flex; align-items:flex-end; justify-content:center; }
+  .slot.lv3 .icon{ height:calc(var(--ic)*var(--tier)*1.18*1.22); }
+  .slot.lv5 .icon{ height:calc(var(--ic)*var(--tier)*1.36*1.22); }
+  .slot .lbl{ margin-top:2px; flex:none; }
+  @media (max-height:520px) and (orientation:landscape){
+    #status{ display:none; }
+    #toast{ bottom:calc(104px + env(safe-area-inset-bottom)); }
+    #base-bar button{ height:30px; }
+    #panel{ height:96px; grid-template-rows:minmax(0,1fr) 32px; padding:5px 8px; }
+    #panel-info{ grid-template-rows:19px 24px 19px; }
+    .panel-btns button{ height:32px; }
+    .slot{ --ic:23px; }
+    .base-grid{ padding:20px 8px 0; gap:3px; }
+    .camp-name{ font-size:12px; top:2px; }
+    .commander .face{ font-size:24px; }
+  }
+
+  /* v5.3 面板高度自适应不裁切 + 指挥部标签避开图标字形 */
+  #panel{ height:auto; }
+  .slot.tier-hq .lbl{ margin-top:16px; }
+  @media (max-height:520px) and (orientation:landscape){
+    #panel{ height:auto; }
+    #panel-info{ grid-template-rows:20px 26px 22px; }
+    .p-title b{ font-size:14px; }
+  }
 </style>
 </head>
 <body>
@@ -859,7 +995,7 @@
   <div class="gacha-bar">
     <button class="big" id="btn-gacha-1">⭐ 单抽 20</button>
     <button class="big" id="btn-gacha-10">⭐ 十连 180</button>
-    <span class="prob">十连保底 SR · 概率 SSR 3% / SR 12% / R 35% / N 50% · 附带掉装备</span>
+    <span class="prob">十连保底 SR · SSR 3% / SR 12% / R 35% / N 50%</span>
   </div>
 </div>
 <div id="gear-page" class="page-full">
@@ -1113,7 +1249,7 @@ function normalizeV1(raw){
   if (raw.gear && typeof raw.gear==="object")
     ["weapon","armor","charm"].forEach(function(g){
       var it=raw.gear[g];
-      if(it&&typeof it==="object"&&it.name) d.gear[g]=it; /* 旧版字符串占位自动换默认装备 */
+      if(it&&typeof it==="object"&&it.name){ if(!it.icon) it.icon=(GEAR_POOL[g][it.rar]||GEAR_POOL[g].N)[0]; d.gear[g]=it; }
     });
   if (Array.isArray(raw.bag)) d.bag=raw.bag.filter(function(it){return it&&typeof it==="object"&&it.name&&GEAR_SLOTS[it.slot];}).slice(0,120);
   if (raw.cards && typeof raw.cards==="object")
@@ -1263,7 +1399,7 @@ async function loadCamps(first){
     toast("🔔 "+(other==="dad"?"爸爸":"铭阳")+"的营地更新了！");
   }
   setStatus("✅ <b>已连接云端。</b>"+(state.loggedIn
-    ? "你是"+(state.me==="dad"?"爸爸":"铭阳")+"，建设会实时同步给对方。"
+    ? "你是"+(state.me==="dad"?"爸爸":"铭阳")+"，建设实时同步给对方。"
     : "在首页选自己的基地登录。"),"ok");
   renderAll();
   return true;
@@ -1279,7 +1415,7 @@ function enterLocalMode(){
     var local=null; try{ local=JSON.parse(localStorage.getItem("fd-v1-"+state.me)||"null"); }catch(e){}
     state.mine=normalizeV1(local); announceOffline(accrue(state.mine,Date.now())); state.loadedMine=true;
   }
-  setStatus("🧪 <b>本地测试模式，云同步需在腾讯云版验证。</b>经营/建造/招募/战斗都可玩，数据存在本机。","err");
+  setStatus("🧪 <b>本地测试模式</b> · 数据存本机，云同步在腾讯云版验证","err");
   renderAll();
 }
 async function connect(){
@@ -1340,7 +1476,7 @@ function renderBase(player){
     half.querySelectorAll(".slot").forEach(function(el){
       var k=el.getAttribute("data-b"), lv=v.buildings[k]||0;
       el.className=slotClass(k,lv,mine)+(k==="academy"&&!quizEnabled()?" quiz-off":"");
-      el.querySelector(".lbl").textContent=BUILDINGS[k].name+(lv>0?" Lv."+lv:"（未建）");
+      el.querySelector(".lbl").innerHTML=BUILDINGS[k].name+"<small>"+(lv>0?"Lv."+lv:"未建")+"</small>";
       el.querySelector(".stars").textContent="★".repeat(lv);
       el.onclick = mine ? function(){ selectBuilding(k); } : null;
     });
@@ -1354,7 +1490,7 @@ function renderBase(player){
     var b=BUILDINGS[k], lv=v.buildings[k]||0;
     html+='<div class="'+slotClass(k,lv,mine)+(k==="academy"&&!quizEnabled()?" quiz-off":"")+'" data-b="'+k+'" data-p="'+player+'">'
       +'<div class="icon">'+b.icon+"</div>"
-      +'<div class="lbl">'+b.name+(lv>0?" Lv."+lv:"（未建）")+"</div>"
+      +'<div class="lbl">'+b.name+"<small>"+(lv>0?"Lv."+lv:"未建")+"</small></div>"
       +'<div class="stars">'+"★".repeat(lv)+"</div></div>";
   });
   html+='</div>';
@@ -1451,7 +1587,7 @@ function renderPanel(){
     if(!quizEnabled()) desc="家长已关闭答题，学院休息中（不影响其他玩法）";
     else if(lv>0) desc="答对得 ⭐星辉+🪙军费，连对奖励翻倍 · 学院 Lv."+lv+" 奖励+"+(lv*20)+"%";
     if(lv>0 && quizEnabled())
-      addBtn("🎓 开始答题<br><small>语数英 · 连对翻倍</small>", function(){ openQuiz(); }, false);
+      addBtn("🎓 开始答题<br><small>答对得星辉</small>", function(){ openQuiz(); }, false);
   }
   if(k==="equip" && lv>0){
     addBtn("🎽 更换装备<br><small>战力 🔥"+fmt(commanderPower(v))+"</small>", function(){ openGear(); }, false);
@@ -1689,7 +1825,7 @@ function renderChapter(){
     var stars=0; ["main","dad","child"].forEach(function(l){
       var pr=progressOf(l); for(var j=0;j<10;j++) stars+=pr[i*10+j]||0; });
     b.className=(i===chapterView?"on":"")+(cu?"":" locked");
-    b.textContent=c.icon+" "+c.name+(cu?" "+stars+"★":" 🔒");
+    b.innerHTML='<span class="tab-ic">'+c.icon+" </span>"+c.name+(cu?'<small>'+stars+"★</small>":" 🔒");
     b.onclick=function(){ chapterView=i;
       if(Math.floor(chapterSel.idx/10)!==i) chapterSel={line:state.me||"main",idx:i*10};
       renderChapter(); };
@@ -1728,9 +1864,9 @@ function renderChapterDetail(){
   if(!chapterUnlocked(def.chapter)) note="🔒 通关上一章主线解锁";
   else if(!mineLine) note="👀 对方分线 · 只看进度";
   else if(!un) note="🔒 通关上一关后解锁";
-  else if(line==="main"&&state.localMode) note="🧪 本地练习 · 无首通奖励";
-  else if(line==="main"&&!otherOnline()) note="⚠️ 对方不在线 · 练习无首通";
-  else if(line==="main") note="🟢 对方在线 · 进度共享";
+  else if(line==="main"&&state.localMode) note="🧪 练习无首通";
+  else if(line==="main"&&!otherOnline()) note="⚠️ 对方不在线";
+  else if(line==="main") note="🟢 对方在线";
   var rewardChip = stars>0
     ? "重打奖励 🪙"+fmt(def.firstCoin*0.35)+" ⭐"+Math.round(def.firstStar*0.35)
     : "首通奖励 🪙"+fmt(def.firstCoin)+" ⭐"+def.firstStar;
@@ -1741,7 +1877,7 @@ function renderChapterDetail(){
     +'<div class="d-row"><span class="chip">🌊 '+def.waves+'波</span><span class="chip">⬇️ 上方'+def.routes+'路线</span>'
     +(def.finalBoss?'<span class="chip">👑 最终Boss</span>':def.boss?'<span class="chip">👑 Boss战</span>':"")+'</div>'
     +'<div class="d-row"><span class="chip">'+rewardChip+'</span></div>'
-    +'<div class="d-row d-stars">三星 ⭐守住营地 ⭐血量过半 ⭐无倒地'
+    +'<div class="d-row d-stars">三星 ⭐守营地 ⭐血过半 ⭐无倒地'
     +(note?'<span class="chip">'+note+'</span>':"")+'</div></div>'
     +'<button class="big" id="btn-start-level" '+((mineLine&&un)?"":"disabled")+'>⚔️ 开始战斗</button>';
   var btn=$("btn-start-level");
@@ -1890,7 +2026,7 @@ function nextWave(){
   });
   B.spawnQueue.sort(function(a,b){return a.delay-b.delay;});
   B.spawnT=0; B.phase="fight";
-  $("wave-txt").textContent=CHAPTERS[B.def.chapter].icon+(B.def.inChapter+1)+"."+B.def.name+" · 第 "+B.wave+" / "+B.waves.length+" 波";
+  $("wave-txt").textContent=CHAPTERS[B.def.chapter].icon+"第"+(B.def.inChapter+1)+"关 · "+B.wave+"/"+B.waves.length+"波";
   var bn=$("wave-banner"); bn.textContent=w.label; bn.classList.add("show");
   setTimeout(function(){ bn.classList.remove("show"); },1900);
 }
@@ -2073,7 +2209,7 @@ function updateSkillUI(){
   h.classList.toggle("ready",B.skillCd.haste<=0);
   var pct=Math.max(0,B.fortHp/B.fortMax*100);
   $("fort-bar").style.width=pct+"%";
-  $("fort-txt").textContent=(B.level&&B.level.line==="main"?"双子营地":(state.me==="dad"?"爸爸营地":"铭阳营地"))+" "+fmt(B.fortHp)+" / "+fmt(B.fortMax);
+  $("fort-txt").textContent="🏰 "+fmt(B.fortHp);
 }
 function endBattle(win,retreat){
   if(B.over) return; B.over=true;
@@ -2319,16 +2455,17 @@ function renderCards(){
     el.onclick=function(){ cardSel=el.getAttribute("data-card"); renderCards(); };
   });
   var k=cardSel, def=TROOPS[k], c=CARDS[k], cnt=cardCount(v,k), st=cardStar(v,k), mul=cardMul(v,k);
-  var stats = def.heal
-    ? "💚 治疗 "+fmt(def.heal*mul)+"/次 · ❤️ 生命 "+fmt(def.hp*mul)
-    : "⚔️ 攻击 "+fmt(def.dmg*mul)+" · ❤️ 生命 "+fmt(def.hp*mul);
+  var stats = (def.heal
+    ? '<span class="chip">💚 治疗 '+fmt(def.heal*mul)+'/次</span>'
+    : '<span class="chip">⚔️ 攻击 '+fmt(def.dmg*mul)+'</span>')
+    +'<span class="chip">❤️ 生命 '+fmt(def.hp*mul)+'</span>';
   $("card-detail").innerHTML='<div class="info">'
     +'<div class="d-row"><b>'+def.icon+" "+def.name+'</b><span class="chip">'+c.rar+" 卡</span>"
     +(cnt>0?'<span class="chip">'+"★".repeat(st)+"☆".repeat(5-st)+" 已有 ×"+cnt+"</span>"
            :'<span class="chip">🔒 未解锁 · 抽卡获得</span>')+'</div>'
-    +'<div class="d-row"><span class="chip">'+stats+'</span><span class="chip">🎯 射程 '+Math.round(def.range/10)+' 米</span>'
+    +'<div class="d-row d-chips">'+stats+'<span class="chip">🎯 射程 '+Math.round(def.range/10)+' 米</span>'
     +'<span class="chip">🔥 战力 '+fmt(c.power*mul)+'</span><span class="chip">部队 ×'+fmt(v.troops[k]||0)+'</span></div>'
-    +'<div class="d-row d-stars">'+c.desc+(cnt>0&&st<5?" · 再抽 1 张升星，属性大涨！":cnt>0?" · 已满星！":"")+'</div>'
+    +'<div class="d-row d-stars">'+c.desc+(cnt>0&&st<5?" · 再抽1张升星！":cnt>0?" · 已满星！":"")+'</div>'
     +'</div>'
     +(cnt>0?'<button class="big" id="btn-card-recruit">'+def.icon+" 招募部队<br><small>"+costText(def.cost,v)+"</small></button>"
            :'<button class="big" disabled>🔒 未解锁</button>');
@@ -2412,7 +2549,7 @@ function renderGear(){
       +(better?' <span class="chip">⬆️ 更强</span>':"")
       +'<div class="gstat">'+gearStatText(g)+'</div>'
       +'<div class="row"><button data-equip="'+i+'">🎽 换上装备</button>'
-      +'<button data-sell="'+i+'">♻️ 分解装备 +'+GEAR_SELL[g.rar]+'⭐</button></div></div>';
+      +'<button data-sell="'+i+'">♻️ 分解 +'+GEAR_SELL[g.rar]+'⭐</button></div></div>';
   }).join(""):'<div class="bag-empty">背包空空的，去抽卡或打关卡掉装备吧！</div>';
   document.querySelectorAll("#bag-list [data-equip]").forEach(function(b){
     b.onclick=function(){ equipFromBag(+b.getAttribute("data-equip")); };
@@ -2696,7 +2833,7 @@ function resAdjustHtml(){
     +'<div class="adj-row adj-custom"><span class="adj-name">自定义</span>'
     +'<select id="adj-custom-res">'+ADJ_RES.map(function(k){
         return '<option value="'+k+'">'+RES[k].icon+RES[k].name+'</option>'; }).join("")+'</select>'
-    +'<input id="adj-custom-amt" type="number" inputmode="numeric" placeholder="如 50000 或 -5000">'
+    +'<input id="adj-custom-amt" type="number" inputmode="numeric" placeholder="如 50000">'
     +'<button id="btn-adj-custom" class="'+(adjArm==="custom"?"on":"")+'">'
     +(adjArm==="custom"?"⚠️ 再次确认":"应用调整")+'</button></div></div>';
 }
@@ -2889,7 +3026,8 @@ setInterval(function(){ /* 资源每秒自动入账，数字跳动+飘字 */
     var res=accrue(state.mine,Date.now());
     renderResources();
     tickN++;
-    if(tickN%2===0){ /* 飘字别太密 */
+    if(tickN%2===0 && state.loggedIn && !document.body.classList.contains("at-home")
+       && !document.querySelector(".page-full.open") && !$("chapter").classList.contains("open")){ /* 飘字只在基地页，别压标题 */
       ["coin","food","wood","stone"].forEach(function(r){
         var g=(res.gains[r]||0)*2;
         if(g>=1){ var el=$("res-"+r), rc=el.getBoundingClientRect();
