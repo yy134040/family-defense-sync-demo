@@ -35,9 +35,30 @@
   #status { font-size:13px; padding:5px 10px; border-radius:8px; background:rgba(20,16,60,.75); border:1px solid #4a4390; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #status.err { border-color:#e05a6b; color:#ffc9d1; }
   #status.ok { border-color:#3fae7a; }
-  #identity { display:flex; gap:8px; }
-  #identity button { flex:1; font-size:16px; padding:8px; opacity:.75; }
-  #identity button.active { opacity:1; border-color:#ffd968; box-shadow:0 0 16px rgba(255,210,90,.7); color:#fff3d6; }
+  /* ===== 首页登录 ===== */
+  #home { position:fixed; inset:0; z-index:40; display:none; flex-direction:column; align-items:center; justify-content:center;
+          gap:18px; padding:20px; background:radial-gradient(1000px 650px at 50% -10%, #322e7e 0%, #17143d 50%, #0b0926 100%); }
+  body.at-home #home { display:flex; }
+  body.at-home #app { display:none; }
+  #home h1 { margin:0; font-size:44px; letter-spacing:4px; color:#ffd968; text-shadow:0 0 26px rgba(255,190,60,.7); }
+  #home .sub { color:#b9b3e6; font-size:15px; margin-top:-8px; }
+  #login-cards { display:flex; gap:16px; flex-wrap:wrap; justify-content:center; }
+  .login-card { width:170px; padding:22px 10px 18px; border-radius:20px; font-size:20px; }
+  .login-card .face { font-size:56px; display:block; margin-bottom:8px; }
+  .login-card small { display:block; font-size:12.5px; color:#b9b3e6; font-weight:600; margin-top:5px; }
+  #pin-box { display:none; flex-direction:column; align-items:center; gap:12px; }
+  #pin-box.open { display:flex; }
+  #pin-title { font-size:17px; font-weight:800; color:#ffe9a8; }
+  #pin-dots { font-size:30px; letter-spacing:14px; color:#ffd968; min-height:38px; }
+  #pin-err { color:#ff9aa8; font-size:13.5px; font-weight:700; min-height:18px; }
+  #pin-pad { display:grid; grid-template-columns:repeat(3,72px); gap:9px; }
+  #pin-pad button { height:56px; font-size:22px; border-radius:14px; }
+  .shake { animation:shakeX .4s ease; }
+  @keyframes shakeX { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-9px)} 75%{transform:translateX(9px)} }
+  /* ===== 基地工具栏 ===== */
+  #base-bar { display:flex; gap:8px; align-items:center; }
+  #base-bar button { padding:5px 13px; font-size:14px; border-radius:999px; }
+  #btn-logout { margin-left:auto; font-size:12.5px; opacity:.85; }
   /* ===== 经营图 ===== */
   #map { position:relative; flex:1; min-height:260px; border:2px solid #c9a227; border-radius:16px; overflow:hidden;
          box-shadow:0 0 24px rgba(90,70,220,.45); display:flex; }
@@ -51,35 +72,35 @@
            background:linear-gradient(90deg,#123a6e,#2f7fd0 45%,#7fd0ff 50%,#2f7fd0 55%,#123a6e);
            box-shadow:0 0 18px rgba(80,180,255,.8); }
   #river::after { content:"🌉"; position:absolute; left:50%; bottom:8%; transform:translateX(-50%); font-size:20px; }
-  .camp-name { position:absolute; top:6px; left:0; right:0; text-align:center; font-weight:800; font-size:16px; z-index:3;
+  .camp-name { position:absolute; top:8px; left:0; right:0; text-align:center; font-weight:800; font-size:19px; z-index:3;
                text-shadow:0 2px 6px #000; pointer-events:none; }
   .online-dot { display:inline-block; width:9px; height:9px; border-radius:50%; background:#666; margin-right:4px; vertical-align:1px; }
   .online-dot.on { background:#3fe08a; box-shadow:0 0 8px #3fe08a; }
-  .slot { position:absolute; transform:translate(-50%,-50%); text-align:center; z-index:3; width:76px; }
-  .slot .icon { font-size:34px; line-height:1; filter:drop-shadow(0 3px 4px rgba(0,0,0,.6)); transition:transform .2s; }
-  .slot .lbl { font-size:11px; font-weight:700; text-shadow:0 1px 3px #000; margin-top:1px; }
+  .slot { position:absolute; transform:translate(-50%,-50%); text-align:center; z-index:3; width:118px; }
+  .slot .icon { font-size:56px; line-height:1; filter:drop-shadow(0 3px 4px rgba(0,0,0,.6)); transition:transform .2s; }
+  .slot .lbl { font-size:13.5px; font-weight:700; text-shadow:0 1px 3px #000; margin-top:1px; }
   .slot .stars { font-size:10px; color:#ffd968; letter-spacing:1px; text-shadow:0 1px 2px #000; min-height:12px; }
   .slot .badge { position:absolute; top:-8px; right:2px; background:#e0a81e; color:#231a00; font-size:11px; font-weight:800;
                  border-radius:999px; padding:1px 7px; box-shadow:0 0 10px rgba(255,200,60,.9); animation:bob 1s infinite alternate; }
   @keyframes bob { from{transform:translateY(0)} to{transform:translateY(-3px)} }
   .slot.built .icon { text-shadow:0 0 14px rgba(255,210,90,.8); }
-  .slot.lv3 .icon { font-size:42px; filter:drop-shadow(0 0 10px rgba(255,200,60,.95)); }
-  .slot.lv5 .icon { font-size:48px; filter:drop-shadow(0 0 16px rgba(255,170,40,1)); }
+  .slot.lv3 .icon { font-size:66px; filter:drop-shadow(0 0 10px rgba(255,200,60,.95)); }
+  .slot.lv5 .icon { font-size:76px; filter:drop-shadow(0 0 16px rgba(255,170,40,1)); }
   .slot.empty .icon { opacity:.45; filter:grayscale(.7); }
   .slot.mine { cursor:pointer; }
   .slot.mine:active .icon { transform:scale(1.15); }
   .slot.selected .icon { outline:2px dashed #ffd968; outline-offset:3px; border-radius:12px; }
-  .gate { position:absolute; bottom:2px; left:50%; transform:translateX(-50%); font-size:30px; z-index:3; text-align:center; pointer-events:none; }
+  .gate { position:absolute; bottom:4px; left:50%; transform:translateX(-50%); font-size:42px; z-index:3; text-align:center; pointer-events:none; }
   .gate small { display:block; font-size:10px; font-weight:700; text-shadow:0 1px 3px #000; }
   .commander { position:absolute; z-index:4; text-align:center; pointer-events:none; transition:left 2s ease, top 2s ease; }
-  .commander .face { font-size:30px; filter:drop-shadow(0 0 8px rgba(255,220,120,.9)); }
+  .commander .face { font-size:44px; filter:drop-shadow(0 0 8px rgba(255,220,120,.9)); }
   .commander small { display:block; font-size:10px; font-weight:800; color:#ffe9a8; text-shadow:0 1px 3px #000; }
   .flash { animation:flashGold 1.2s ease; }
   @keyframes flashGold { 0%{box-shadow:inset 0 0 0 4px #ffd968, inset 0 0 60px rgba(255,210,90,.8)} 100%{box-shadow:inset 0 0 0 0 transparent} }
   /* ===== 底部操作面板 ===== */
   /* 固定网格：所有建筑面板同宽同高，切换不跳动、不出格 */
   #panel { background:linear-gradient(180deg,#211c58,#141038); border:1.5px solid #c9a227; border-radius:14px; padding:8px 10px;
-           display:grid; grid-template-columns:minmax(0,1fr) 148px; grid-template-rows:minmax(0,1fr) 46px;
+           display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) 46px;
            gap:6px 10px; height:158px; flex:none; align-items:stretch; box-shadow:0 0 14px rgba(201,162,39,.25); }
   #panel-info { grid-column:1; grid-row:1; display:grid; grid-template-rows:28px 40px 28px; gap:2px;
                 min-width:0; overflow:hidden; font-size:13.5px; }
@@ -98,7 +119,7 @@
                        white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .panel-btns button small { font-size:11px; font-weight:600; opacity:.9; }
   .panel-btns button .lack { color:#ff9aa8; }
-  #btn-battle { grid-column:2; grid-row:1 / span 2; height:100%; padding:0 8px; }
+  #btn-battle { position:absolute; right:12px; bottom:12px; z-index:6; font-size:15px; padding:8px 16px; border-radius:999px; }
   #toast { position:fixed; left:50%; top:64px; transform:translateX(-50%); background:rgba(20,14,60,.94); border:1.5px solid #ffd968;
            color:#fff3d6; padding:8px 18px; border-radius:999px; font-weight:700; font-size:15px; z-index:60; opacity:0; pointer-events:none; transition:opacity .25s; max-width:92vw; text-align:center; }
   #toast.show { opacity:1; }
@@ -140,8 +161,9 @@
   #settle-card h2 { margin:0 0 8px; font-size:30px; color:#ffd968; }
   #settle-card p { margin:6px 0; font-size:17px; line-height:1.6; }
   @media (max-width:640px) {
-    #title { font-size:15px; } .slot { width:62px; } .slot .icon { font-size:27px; }
-    .slot.lv3 .icon { font-size:33px; } .slot.lv5 .icon { font-size:38px; }
+    #title { font-size:15px; } .slot { width:88px; } .slot .icon { font-size:42px; }
+    .slot.lv3 .icon { font-size:50px; } .slot.lv5 .icon { font-size:58px; }
+    #home h1 { font-size:34px; } .login-card { width:142px; }
     .camp-name { font-size:14px; }
     .skill { width:58px; height:58px; } #skill-boom { width:70px; height:70px; }
     .b-pill { font-size:12px; padding:3px 7px; } #cmd-switch button { padding:4px 6px; font-size:12px; }
@@ -150,13 +172,13 @@
     #res-strip { gap:4px; } #res-strip .pill { font-size:11.5px; padding:2px 3px; }
     #res-strip .pill small { display:none; } .pill { font-size:13px; padding:3px 8px; }
     #btn-warehouse { padding:5px 8px; font-size:13px; }
-    #panel { height:168px; grid-template-columns:minmax(0,1fr) 96px; padding:8px; gap:6px 8px; }
+    #panel { height:168px; padding:8px; gap:6px 8px; }
     #panel-info { grid-template-rows:26px 42px 28px; font-size:12.5px; }
     .p-title b { font-size:15px; } .p-cost { font-size:12px; gap:4px; }
     .p-cost .chip { padding:2px 6px; }
     .panel-btns button { font-size:12px; padding:0 3px; }
     .panel-btns button small { font-size:10.5px; }
-    #btn-battle { font-size:16px; padding:0 4px; }
+    #btn-battle { font-size:14px; padding:7px 13px; right:8px; bottom:8px; }
   }
   @media (max-height:520px) {
     #panel { height:132px; grid-template-rows:minmax(0,1fr) 40px; }
@@ -167,6 +189,20 @@
 </style>
 </head>
 <body>
+<div id="home">
+  <h1>🪖 双子防线</h1>
+  <div class="sub">父子同守一座要塞 · 各自建设自己的基地</div>
+  <div id="login-cards">
+    <button class="login-card" id="login-dad"><span class="face">🎖️</span>爸爸基地<small>点我登录</small></button>
+    <button class="login-card" id="login-child"><span class="face">🌟</span>铭阳基地<small>点我登录</small></button>
+  </div>
+  <div id="pin-box">
+    <div id="pin-title">输入密码</div>
+    <div id="pin-dots">○○○○</div>
+    <div id="pin-err"></div>
+    <div id="pin-pad"></div>
+  </div>
+</div>
 <div id="app">
   <div id="topbar">
     <div id="title">🪖 双子防线</div>
@@ -184,19 +220,18 @@
     <span class="pill troop-pill" id="troop-tank" title="坦克数量">🛡️ ×0</span>
   </div>
   <div id="status">正在连接云端…</div>
-  <div id="identity">
-    <button id="id-dad">🪖 我是爸爸</button>
-    <button id="id-child">⭐ 我是铭阳</button>
+  <div id="base-bar">
+    <button id="btn-observe">👀 观察对方基地</button>
+    <button id="btn-gift" style="display:none">🎁 赠送军费 5,000</button>
+    <button id="btn-logout">退出/切换账号</button>
   </div>
   <div id="map">
-    <div class="half dad" id="half-dad"></div>
-    <div id="river"></div>
-    <div class="half child" id="half-child"></div>
+    <div class="half dad" id="base-view"></div>
+    <button class="big" id="btn-battle">⚔️ 出征防守</button>
   </div>
   <div id="panel">
     <div id="panel-info"><div class="p-title"><b>🏕️ 双子营地</b></div><div class="p-desc">先选身份，再点自己营地里的建筑来建造/升级。</div><div class="p-cost"><span class="cost-label">资源自动入账</span></div></div>
     <div class="panel-btns" id="panel-btns"></div>
-    <button class="big" id="btn-battle">⚔️ 出征防守</button>
   </div>
 </div>
 <div id="toast"></div>
@@ -242,14 +277,14 @@ var RES = {
 };
 /* 建筑：pos 为在自己半图内的百分比坐标；prod 每分钟产出(×等级) */
 var BUILDINGS = {
-  hq:      {icon:"🏛️",name:"指挥部",pos:[50,20],max:5,desc:"营地核心，等级越高建筑上限越高"},
-  barracks:{icon:"🛖",name:"兵营",  pos:[18,42],max:5,desc:"招募步兵与坦克，等级越高部队越强"},
-  farm:    {icon:"🌾",name:"农场",  pos:[82,42],max:5,prod:{food:600}, desc:"产出军粮"},
-  lumber:  {icon:"🪵",name:"伐木场",pos:[18,66],max:5,prod:{wood:600}, desc:"产出原木"},
-  quarry:  {icon:"⛏️",name:"采石场",pos:[82,66],max:5,prod:{stone:500},desc:"产出石料"},
-  vault:   {icon:"🏦",name:"金库",  pos:[50,52],max:5,prod:{coin:900}, desc:"产出军费，自动入账"},
-  mg:      {icon:"🔫",name:"机枪塔",pos:[30,84],max:5,desc:"战斗中快速射击，克制步兵"},
-  cannon:  {icon:"💣",name:"炮塔",  pos:[70,84],max:5,desc:"战斗中范围炮击，克制装甲"}
+  hq:      {icon:"🏛️",name:"指挥部",pos:[50,15],max:5,desc:"营地核心，等级越高建筑上限越高"},
+  barracks:{icon:"🛖",name:"兵营",  pos:[15,36],max:5,desc:"招募步兵与坦克，等级越高部队越强"},
+  farm:    {icon:"🌾",name:"农场",  pos:[85,36],max:5,prod:{food:600}, desc:"产出军粮"},
+  lumber:  {icon:"🪵",name:"伐木场",pos:[15,62],max:5,prod:{wood:600}, desc:"产出原木"},
+  quarry:  {icon:"⛏️",name:"采石场",pos:[85,62],max:5,prod:{stone:500},desc:"产出石料"},
+  vault:   {icon:"🏦",name:"金库",  pos:[50,42],max:5,prod:{coin:900}, desc:"产出军费，自动入账"},
+  mg:      {icon:"🔫",name:"机枪塔",pos:[27,83],max:5,desc:"战斗中快速射击，克制步兵"},
+  cannon:  {icon:"💣",name:"炮塔",  pos:[73,83],max:5,desc:"战斗中范围炮击，克制装甲"}
 };
 var ORDER = ["hq","barracks","farm","lumber","quarry","vault","mg","cannon"];
 /* 建造/升级花费：按目标等级 */
@@ -273,7 +308,7 @@ function defaultV1(){
     buildings:{hq:1,barracks:1,farm:1,lumber:1,quarry:1,vault:1,mg:0,cannon:0},
     troops:{inf:5,tank:2},
     pending:{coin:0,food:0,wood:0,stone:0},
-    lastTick:Date.now(), wins:0, battles:0, eco:2
+    lastTick:Date.now(), wins:0, battles:0, eco:2, pin:""
   };
 }
 function fmt(n){ n=Math.floor(n||0);
@@ -291,6 +326,7 @@ function normalizeV1(raw){
     for(var r2 in init) d.res[r2]=Math.max(d.res[r2]||0,init[r2]); }
   d.eco=2;
   if (typeof raw.lastTick==="number") d.lastTick=raw.lastTick;
+  if (typeof raw.pin==="string") d.pin=raw.pin;
   if (typeof raw.wins==="number") d.wins=raw.wins;
   if (typeof raw.battles==="number") d.battles=raw.battles;
   return d;
@@ -318,6 +354,8 @@ function announceOffline(res){
 /* ===== 状态与云同步（camps 表，data.v1 字段） ===== */
 var state = {
   me: localStorage.getItem("fd-me") || "",
+  loggedIn: !!localStorage.getItem("fd-me"),
+  viewing: localStorage.getItem("fd-me") || "dad",
   key: PUBLISHABLE_KEY || localStorage.getItem("fd-key") || "",
   token: "", connected:false, busy:false, localMode:false,
   camps:{dad:null, child:null},   /* 云端原始行 */
@@ -404,12 +442,12 @@ async function loadCamps(first){
   }
   var other = state.me==="dad"?"child":"dad";
   if(!first && state.me && prevOther && prevOther!==JSON.stringify(next[other])){
-    var el=$("half-"+other); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+    var el=$("base-view"); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
     toast("🔔 "+(other==="dad"?"爸爸":"铭阳")+"的营地更新了！");
   }
-  setStatus("✅ <b>已连接云端。</b>"+(state.me
+  setStatus("✅ <b>已连接云端。</b>"+(state.loggedIn
     ? "你是"+(state.me==="dad"?"爸爸":"铭阳")+"，建设会实时同步给对方。"
-    : "先点「我是爸爸」或「我是铭阳」选身份。"),"ok");
+    : "在首页选自己的基地登录。"),"ok");
   renderAll();
   return true;
 }
@@ -460,8 +498,9 @@ function costChips(cost, v){
 function canAfford(v,cost){ return Object.keys(cost).every(function(r){ return (v.res[r]||0)>=cost[r]; }); }
 function pay(v,cost){ Object.keys(cost).forEach(function(r){ v.res[r]-=cost[r]; }); }
 
-function renderHalf(player){
-  var half=$("half-"+player), v=v1Of(player), mine = player===state.me;
+function renderBase(player){
+  var half=$("base-view"), v=v1Of(player), mine = player===state.me;
+  half.className="half "+player;
   var row=state.camps[player];
   var online = row && row.updated_at && (Date.now()-new Date(row.updated_at).getTime())<20000;
   var html='<div class="camp-name"><span class="online-dot'+(online?" on":"")+'"></span>'
@@ -478,7 +517,7 @@ function renderHalf(player){
       +'<div class="lbl">'+b.name+(lv>0?" Lv."+lv:"（未建）")+"</div>"
       +'<div class="stars">'+"★".repeat(lv)+"</div></div>";
   });
-  html+='<div class="commander" style="left:'+(player==="dad"?"38%":"52%")+';top:30%">'
+  html+='<div class="commander" style="left:50%;top:63%;transform:translateX(-50%)">'
       +'<div class="face">'+(player==="dad"?"🎖️":"🌟")+"</div><small>"
       +(player==="dad"?"爸爸指挥官":"铭阳指挥官")+"</small></div>";
   html+='<div class="gate">🚪<small>城门</small></div>';
@@ -502,12 +541,22 @@ function renderResources(){
 }
 function renderPanel(){
   var info=$("panel-info"), btns=$("panel-btns"); btns.innerHTML="";
-  $("id-dad").classList.toggle("active",state.me==="dad");
-  $("id-child").classList.toggle("active",state.me==="child");
-  if(!state.me || !state.mine){
+  if(!state.loggedIn || !state.me || !state.mine){
     info.innerHTML='<div class="p-title"><b>🏕️ 双子营地</b></div>'
-      +'<div class="p-desc">先选身份，再点自己营地里的建筑来建造/升级。招好部队就点右边「出征防守」打一关！</div>'
+      +'<div class="p-desc">在首页登录自己的基地，再点建筑来建造/升级。招好部队就点「出征防守」打一关！</div>'
       +'<div class="p-cost"><span class="cost-label">资源自动入账 · 不用收取</span></div>';
+    return;
+  }
+  if(state.viewing && state.viewing!==state.me){
+    var ov=v1Of(state.viewing), orow=state.camps[state.viewing];
+    var oOnline = orow && orow.updated_at && (Date.now()-new Date(orow.updated_at).getTime())<20000;
+    var oName = state.viewing==="dad"?"爸爸":"铭阳";
+    info.innerHTML='<div class="p-title"><b>👀 '+oName+'的基地（只读观察）</b>'
+      +'<span class="p-lv">'+(oOnline?"🟢 在线":"⚪ 离线")+'</span></div>'
+      +'<div class="p-desc">🪖 步兵 ×'+fmt(ov.troops.inf||0)+' · 🛡️ 坦克 ×'+fmt(ov.troops.tank||0)
+      +' · 🏆 胜场 '+(ov.wins||0)
+      +(orow&&orow.updated_at?' · 最近更新 '+new Date(orow.updated_at).toLocaleTimeString("zh-CN"):"")+'</div>'
+      +'<div class="p-cost"><span class="cost-label">点上方「🎁 赠送军费」可以帮'+oName+'一把</span></div>';
     return;
   }
   var v=state.mine, k=state.selected, b=BUILDINGS[k], lv=v.buildings[k]||0;
@@ -541,7 +590,16 @@ function renderPanel(){
     addBtn("🛡️ 造坦克<br><small>"+costText(TROOPS.tank.cost,v)+"</small>", function(){ recruit("tank"); }, !canAfford(v,TROOPS.tank.cost));
   }
 }
-function renderAll(){ renderHalf("dad"); renderHalf("child"); renderResources(); renderPanel(); }
+function otherOf(p){ return p==="dad"?"child":"dad"; }
+function renderAll(){
+  document.body.classList.toggle("at-home", !state.loggedIn);
+  var viewing = state.viewing || state.me || "dad";
+  renderBase(viewing); renderResources(); renderPanel();
+  var observing = state.loggedIn && viewing!==state.me;
+  $("btn-observe").textContent = observing ? "← 回我的基地" : "👀 观察对方基地";
+  $("btn-gift").style.display = observing ? "" : "none";
+  $("btn-battle").style.display = observing ? "none" : "";
+}
 
 /* ===== 经营动作 ===== */
 function buildOrUpgrade(k){
@@ -561,15 +619,109 @@ function recruit(t){
   toast(def.icon+" "+def.name+"加入部队！现有 ×"+v.troops[t]);
   saveMine(true); renderAll();
 }
-function chooseIdentity(me){
-  state.me=me; localStorage.setItem("fd-me",me); state.loadedMine=false;
-  if(state.localMode){ enterLocalMode(); return; }
-  if(state.connected){ loadCamps(true); }
-  else{
-    var local=null; try{ local=JSON.parse(localStorage.getItem("fd-v1-"+me)||"null"); }catch(e){}
-    state.mine=normalizeV1(local); announceOffline(accrue(state.mine,Date.now())); state.loadedMine=true; renderAll();
+/* ===== 首页密码登录 ===== */
+function pinHash(player,pin){
+  var h=5381, str="fd-"+player+"-"+pin;
+  for(var i=0;i<str.length;i++) h=((h<<5)+h+str.charCodeAt(i))>>>0;
+  return "h"+h.toString(36);
+}
+function storedPin(player){
+  var row=state.camps[player];
+  if(row && row.data && row.data.v1 && row.data.v1.pin) return row.data.v1.pin;
+  try{ var l=JSON.parse(localStorage.getItem("fd-v1-"+player)||"null"); if(l&&l.pin) return l.pin; }catch(e){}
+  return "";
+}
+var pinCtx=null;
+function openPin(player){
+  var existing=storedPin(player);
+  pinCtx={player:player, mode:existing?"verify":"set1", buf:"", first:""};
+  $("login-cards").style.display="none";
+  $("pin-box").classList.add("open");
+  updatePinUI("");
+}
+function closePin(){
+  pinCtx=null; $("pin-box").classList.remove("open");
+  $("login-cards").style.display="";
+}
+function updatePinUI(err){
+  if(!pinCtx) return;
+  var name=pinCtx.player==="dad"?"爸爸":"铭阳";
+  $("pin-title").textContent = pinCtx.mode==="verify" ? ("输入"+name+"基地的密码")
+    : pinCtx.mode==="set1" ? ("首次登录：给"+name+"基地设置 4 位密码")
+    : "再输一遍确认密码";
+  $("pin-dots").textContent="●".repeat(pinCtx.buf.length)+"○".repeat(4-pinCtx.buf.length);
+  $("pin-err").textContent=err||"";
+}
+function pinFail(msg){
+  pinCtx.buf=""; updatePinUI(msg);
+  var box=$("pin-box"); box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake");
+  if(navigator.vibrate) navigator.vibrate(120);
+}
+function pinKey(k){
+  if(!pinCtx) return;
+  if(k==="cancel"){ closePin(); return; }
+  if(k==="del"){ pinCtx.buf=pinCtx.buf.slice(0,-1); updatePinUI(""); return; }
+  if(pinCtx.buf.length>=4) return;
+  pinCtx.buf+=k; updatePinUI("");
+  if(pinCtx.buf.length<4) return;
+  var pin=pinCtx.buf, player=pinCtx.player;
+  if(pinCtx.mode==="verify"){
+    if(pinHash(player,pin)===storedPin(player)){ closePin(); doLogin(player,""); }
+    else pinFail("密码不对，再想想（不会锁死）");
+  } else if(pinCtx.mode==="set1"){
+    pinCtx.first=pin; pinCtx.mode="set2"; pinCtx.buf=""; updatePinUI("");
+  } else {
+    if(pin===pinCtx.first){ closePin(); doLogin(player,pinHash(player,pin)); }
+    else { pinCtx.mode="set1"; pinCtx.first=""; pinFail("两遍密码不一样，重新设置"); }
   }
-  heartbeat();
+}
+function doLogin(player,newPinHash){
+  state.me=player; state.loggedIn=true; state.viewing=player; state.loadedMine=false;
+  localStorage.setItem("fd-me",player);
+  var finish=function(){
+    if(newPinHash && state.mine){ state.mine.pin=newPinHash; }
+    saveMine(true); renderAll(); heartbeat();
+    toast("🎖️ 欢迎回来，"+(player==="dad"?"爸爸":"铭阳")+"指挥官！");
+  };
+  if(state.localMode){ enterLocalMode(); finish(); return; }
+  if(state.connected){ loadCamps(true).then(finish); }
+  else{
+    var local=null; try{ local=JSON.parse(localStorage.getItem("fd-v1-"+player)||"null"); }catch(e){}
+    state.mine=normalizeV1(local); announceOffline(accrue(state.mine,Date.now())); state.loadedMine=true;
+    finish();
+  }
+}
+function logout(){
+  saveMine(true);
+  localStorage.removeItem("fd-me");
+  state.me=""; state.loggedIn=false; state.mine=null; state.loadedMine=false; state.viewing="dad";
+  closePin(); renderAll();
+  toast("已退出，在首页选基地登录");
+}
+async function giftCoins(){
+  if(!state.loggedIn || !state.mine) return;
+  var other=otherOf(state.me), AMT=5000;
+  if((state.mine.res.coin||0)<AMT){ toast("军费不够 5,000，先攒一攒"); return; }
+  state.mine.res.coin-=AMT;
+  if(state.connected && !state.localMode){
+    var row=state.camps[other];
+    var data=Object.assign({}, row&&row.data?row.data:{});
+    var ov=normalizeV1(data.v1); ov.res.coin=(ov.res.coin||0)+AMT; data.v1=ov;
+    try{
+      var res=await rest("camps",{method:"POST",
+        headers:{"Prefer":"resolution=merge-duplicates,return=representation"},
+        body:[{player:other,data:data,updated_at:new Date().toISOString()}]});
+      if(res.ok && res.json && res.json[0]) state.camps[other]=res.json[0];
+      else throw new Error("gift failed");
+    }catch(e){ state.mine.res.coin+=AMT; toast("赠送失败，网络恢复后再试"); renderAll(); return; }
+  } else {
+    var local=null; try{ local=JSON.parse(localStorage.getItem("fd-v1-"+other)||"null"); }catch(e){}
+    var lv=normalizeV1(local); lv.res.coin=(lv.res.coin||0)+AMT;
+    localStorage.setItem("fd-v1-"+other, JSON.stringify(lv));
+    toast("🧪 本地测试模式：已演示赠送（正式版云端到账）");
+  }
+  saveMine(true); renderAll();
+  toast("🎁 已赠送 "+fmt(AMT)+" 军费给"+(other==="dad"?"爸爸":"铭阳")+"！");
 }
 /* ===== 战斗：一关防守（上/下两面，5 波含小 Boss） ===== */
 var B=null; /* battle state */
@@ -580,7 +732,7 @@ function fitLogic(){
   else { LW=600; LH=Math.round(600/aspect); }
 }
 function startBattle(){
-  if(!state.me || !state.mine){ toast("先选身份再出征"); return; }
+  if(!state.loggedIn || !state.me || !state.mine){ toast("先登录自己的基地再出征"); return; }
   var mine=state.mine, other=v1Of(state.me==="dad"?"child":"dad");
   var towers=[];
   [["dad",v1Of("dad")],["child",v1Of("child")]].forEach(function(pair,side){
@@ -1003,10 +1155,27 @@ window.addEventListener("keydown",function(e){ if(B) B.keys[e.key]=true; });
 window.addEventListener("keyup",function(e){ if(B) B.keys[e.key]=false; });
 
 /* ===== 绑定与启动 ===== */
-$("id-dad").onclick=function(){ chooseIdentity("dad"); };
-$("id-child").onclick=function(){ chooseIdentity("child"); };
+$("login-dad").onclick=function(){ openPin("dad"); };
+$("login-child").onclick=function(){ openPin("child"); };
+(function buildPinPad(){
+  var pad=$("pin-pad");
+  ["1","2","3","4","5","6","7","8","9","cancel","0","del"].forEach(function(k){
+    var b=document.createElement("button");
+    b.textContent = k==="cancel"?"取消":k==="del"?"⌫":k;
+    if(k==="cancel"||k==="del") b.style.fontSize="16px";
+    b.onclick=function(){ pinKey(k); };
+    pad.appendChild(b);
+  });
+})();
+$("btn-observe").onclick=function(){
+  if(!state.loggedIn) return;
+  state.viewing = (state.viewing===state.me) ? otherOf(state.me) : state.me;
+  renderAll();
+};
+$("btn-gift").onclick=giftCoins;
+$("btn-logout").onclick=logout;
 $("btn-warehouse").onclick=function(){
-  if(!state.mine){ toast("先选身份"); return; }
+  if(!state.mine){ toast("先登录自己的基地"); return; }
   var v=state.mine;
   toast("📦 资源总览（无上限，自动入账）："+["coin","food","wood","stone"].map(function(r){
     return RES[r].icon+fmt(v.res[r])+"（+"+fmt(prodRate(v,r))+"/分）";}).join(" "));
