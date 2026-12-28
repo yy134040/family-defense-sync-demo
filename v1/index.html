@@ -1403,6 +1403,92 @@
     .ucard{width:min(150px,100%);height:auto;padding:11px 9px 7px}
     .ucard .disc{width:56px;height:56px}
   }
+
+  /* ===== v31: YIN 反馈修正 ===== */
+  /* 1) 选中建筑：去方形大光圈/去放大，仅轮廓微微发光+轻震一下 */
+  .slot.selected{background:none;box-shadow:none}
+  .slot.selected .icon{transform:none}
+  .slot.mine:active .icon{transform:none}
+  .slot.selected .bimg{filter:drop-shadow(0 0 3px rgba(255,217,104,.55)) drop-shadow(0 2px 3px rgba(0,0,0,.5));animation:selNudge .32s ease}
+  @keyframes selNudge{0%{transform:translateX(0)}30%{transform:translateX(-1.5px)}60%{transform:translateX(1.5px)}100%{transform:translateX(0)}}
+  /* 2) 指挥部：基地中央、稍往下、再放大 */
+  .slot[data-b="hq"]{--tier:1.92;background:none;box-shadow:none;padding-top:16px}
+  .slot[data-b="hq"] .icon{max-width:100%}
+  .slot[data-b="hq"] .bimg{max-width:104%}
+  /* 3) 面板按钮文字完整入框（招募去贴图后） */
+  .panel-btns button{white-space:normal;overflow:hidden;text-overflow:clip;line-height:1.22;padding:2px 4px;flex-direction:column;gap:1px}
+  .panel-btns button small{white-space:normal;font-size:11px;line-height:1.25}
+  /* 4) 图鉴圆卡重设计：只留大圈，贴图填满，文字底部排版；发光克制 */
+  .ucard{padding:0;justify-content:flex-end;overflow:hidden;border-width:2.5px;
+    background:radial-gradient(circle at 50% 34%,#3d3578 0%,#211c58 55%,#120e38 100%);
+    box-shadow:0 4px 14px rgba(0,0,0,.45)}
+  .ucard.rar-R{background:radial-gradient(circle at 50% 34%,#1f5c40 0%,#173d2e 55%,#0d241c 100%)}
+  .ucard.rar-SR{background:radial-gradient(circle at 50% 34%,#5a3390 0%,#341c5c 55%,#1c0f38 100%)}
+  .ucard.rar-SSR{background:radial-gradient(circle at 50% 34%,#8a5f14 0%,#543a0c 55%,#2a1c05 100%);animation:none;box-shadow:0 4px 16px rgba(0,0,0,.5),0 0 12px rgba(255,200,60,.28)}
+  #card-grid .ucard .disc,#card-grid.gear-mode .ucard .disc,#gacha-cards .ucard .disc,.ucard .disc{
+    position:absolute;inset:0;width:100%;height:100%;margin:0;border:none;border-radius:50%;
+    background:none;box-shadow:none;display:flex;align-items:center;justify-content:center;
+    font-size:54px;z-index:1}
+  .ucard .disc .disc-img,.ucard .disc .gear-img{width:88%;height:88%;object-fit:contain;transform:translateY(-11%);
+    filter:drop-shadow(0 5px 8px rgba(0,0,0,.55))}
+  .ucard::before{opacity:.05}
+  .ucard.rar-R::before{opacity:.08}.ucard.rar-SR::before{opacity:.13}.ucard.rar-SSR::before{opacity:.20}
+  .ucard::after{opacity:.16}
+  .ucard.rar-R::after{opacity:.24}.ucard.rar-SR::after{opacity:.38}.ucard.rar-SSR::after{opacity:.55}
+  .ucard .cname{margin-top:auto;position:relative;z-index:3;font-size:clamp(14px,2.2vw,18px);font-weight:900;color:#fff3d6;
+    background:linear-gradient(180deg,rgba(24,19,66,.88),rgba(12,9,40,.92));border:1px solid rgba(255,217,104,.65);
+    border-radius:999px;padding:1px 16px;line-height:1.35;text-shadow:0 1px 3px #000;white-space:nowrap;max-width:92%}
+  .ucard .cstars{position:relative;z-index:3;color:#ffd968;font-size:clamp(11px,1.7vw,13px);letter-spacing:2px;
+    min-height:16px;line-height:1.3;text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.8);white-space:nowrap}
+  .ucard .cpow{position:relative;z-index:3;color:#9af0b6;font-size:clamp(11px,1.7vw,13px);font-weight:800;
+    line-height:1.3;padding-bottom:9%;text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.8);white-space:nowrap}
+  .ucard .rar{top:10.5%;left:13.5%;z-index:4}
+  .ucard .cnt{top:10.5%;right:13.5%;z-index:4}
+  .ucard .worn{bottom:auto;top:20%;z-index:4}
+  .ucard.sel{transform:scale(1.03);box-shadow:0 0 0 2px rgba(255,255,255,.8),0 0 14px rgba(255,217,104,.45)}
+  /* 5) 出征防守页配套美工：深紫蓝金边+星点+章节氛围 */
+  #chapter{position:fixed}
+  #chapter::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background-image:radial-gradient(1.6px 1.6px at 12% 18%,rgba(255,233,168,.9),transparent 60%),
+      radial-gradient(1.3px 1.3px at 84% 12%,rgba(127,208,255,.9),transparent 60%),
+      radial-gradient(1.5px 1.5px at 68% 30%,rgba(255,255,255,.8),transparent 60%),
+      radial-gradient(1.2px 1.2px at 26% 42%,rgba(255,217,104,.8),transparent 60%),
+      radial-gradient(1.4px 1.4px at 92% 48%,rgba(255,233,168,.8),transparent 60%),
+      radial-gradient(1.2px 1.2px at 6% 62%,rgba(127,208,255,.8),transparent 60%),
+      radial-gradient(1.5px 1.5px at 45% 8%,rgba(255,255,255,.75),transparent 60%),
+      radial-gradient(1.2px 1.2px at 55% 55%,rgba(255,217,104,.7),transparent 60%)}
+  #chapter-head,#chapter-tabs,#routes,#chapter-detail{position:relative;z-index:2}
+  #chapter-head h2{display:flex;align-items:center;gap:7px}
+  #chapter-head h2 .ic{height:30px;width:30px}
+  #chapter-tabs button{background:linear-gradient(180deg,rgba(43,39,102,.92),rgba(20,16,56,.94));
+    border:1.5px solid rgba(201,162,39,.55);color:#d8d2f5}
+  #chapter-tabs button.on{background:linear-gradient(180deg,#8a6d1e,#5c470e);border-color:#ffd968;color:#fff3d6;
+    box-shadow:0 2px 0 rgba(0,0,0,.5),0 0 10px rgba(255,200,60,.35)}
+  .route{background:linear-gradient(180deg,rgba(38,33,92,.78),rgba(16,12,52,.88));
+    border:1.5px solid rgba(127,120,220,.5);border-radius:14px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 4px 16px rgba(0,0,0,.35)}
+  .route.main{border-color:rgba(255,217,104,.85);
+    background:linear-gradient(180deg,rgba(84,62,14,.55),rgba(24,19,66,.9));
+    box-shadow:inset 0 1px 0 rgba(255,233,168,.25),0 0 14px rgba(255,200,60,.22)}
+  .route h3{display:flex;align-items:center;gap:5px;color:#ffe9a8;text-shadow:0 1px 4px #000}
+  .route h3 .ic{height:20px;width:20px}
+  .route .nodes::before{background:repeating-linear-gradient(180deg,rgba(255,217,104,.5) 0 7px,transparent 7px 14px)}
+  .node{background:radial-gradient(circle at 50% 30%,#3d3578,#1a1650 75%);
+    border:2px solid rgba(201,162,39,.8);color:#fff3d6;font-weight:900;
+    box-shadow:0 3px 8px rgba(0,0,0,.5)}
+  .node .ic{height:1.15em;width:1.15em}
+  .node.cleared{background:radial-gradient(circle at 50% 30%,#2e9d5b,#14502e 78%);border-color:#3fe08a}
+  .node.boss{background:radial-gradient(circle at 50% 28%,#a83a55,#57162c 78%);border-color:#ffb84d;
+    box-shadow:0 3px 10px rgba(0,0,0,.55),0 0 10px rgba(255,150,60,.35)}
+  .node.miniboss{border-color:#d09aff;background:radial-gradient(circle at 50% 30%,#5a3390,#2c1850 78%)}
+  .node.sel{outline:none;box-shadow:0 0 0 2.5px rgba(255,255,255,.9),0 0 12px rgba(255,217,104,.55)}
+  #chapter-detail{background:linear-gradient(180deg,#26215c,#141038);border:1.5px solid rgba(201,162,39,.8);
+    box-shadow:0 6px 20px rgba(0,0,0,.45)}
+  #chapter-detail .chip .ic{height:15px;width:15px;vertical-align:-3px}
+  @media (max-width:640px){
+    .slot[data-b="hq"]{padding-top:10px}
+    .ucard .rar{top:10%;left:13%}.ucard .cnt{top:10%;right:13%}
+  }
 </style>
 </head>
 <body>
@@ -2185,8 +2271,8 @@ function renderPanel(){
     addBtn("🎽 更换装备<br><small>战力 🔥"+fmt(commanderPower(v))+"</small>", function(){ openGear(); }, false);
   }
   if(k==="barracks" && lv>0){
-    addBtn(artTag("inf","btn-img")+" 招募步兵<br><small>"+costText(TROOPS.inf.cost,v)+"</small>", function(){ recruit("inf",true); }, !canAfford(v,TROOPS.inf.cost));
-    addBtn(artTag("engineer","btn-img")+" 招募工程兵<br><small>"+costText(TROOPS.engineer.cost,v)+"</small>", function(){ recruit("engineer",true); }, !canAfford(v,TROOPS.engineer.cost));
+    addBtn("招募步兵<br><small>"+costText(TROOPS.inf.cost,v)+"</small>", function(){ recruit("inf",true); }, !canAfford(v,TROOPS.inf.cost));
+    addBtn("招募工程兵<br><small>"+costText(TROOPS.engineer.cost,v)+"</small>", function(){ recruit("engineer",true); }, !canAfford(v,TROOPS.engineer.cost));
   }
 }
 function otherOf(p){ return p==="dad"?"child":"dad"; }
@@ -2426,8 +2512,9 @@ function closeChapter(){
 function renderChapter(){
   if(!$("chapter").classList.contains("open")) return;
   var ch=CHAPTERS[chapterView], un=chapterUnlocked(chapterView);
-  $("chapter").style.background="radial-gradient(1100px 700px at 50% -10%, "+ch.bg+" 0%, #17143d 55%, #0b0926 100%)";
-  $("chapter-title").textContent=ch.icon+" 第"+"一二三四五"[chapterView]+"章 · "+ch.name+(un?"":" 🔒");
+  $("chapter").style.background="radial-gradient(1100px 700px at 50% -10%, "+ch.bg+" 0%, #17143d 55%, #0b0926 100%),radial-gradient(700px 420px at 50% 112%, rgba(201,162,39,.20), transparent 65%)";
+  var CH_IC=["ic_map","ic_flame","ic_star","ic_shield","ic_crown"];
+  $("chapter-title").innerHTML=ic(CH_IC[chapterView])+" 第"+"一二三四五"[chapterView]+"章 · "+ch.name+(un?"":" "+ic("ic_lock"));
   var tabs=$("chapter-tabs"); tabs.innerHTML="";
   CHAPTERS.forEach(function(c,i){
     var b=document.createElement("button");
@@ -2435,14 +2522,14 @@ function renderChapter(){
     var stars=0; ["main","dad","child"].forEach(function(l){
       var pr=progressOf(l); for(var j=0;j<10;j++) stars+=pr[i*10+j]||0; });
     b.className=(i===chapterView?"on":"")+(cu?"":" locked");
-    b.innerHTML='<span class="tab-ic">'+c.icon+" </span>"+c.name+(cu?'<small>'+stars+"★</small>":" 🔒");
+    b.innerHTML='<span class="tab-ic">'+ic(["ic_map","ic_flame","ic_star","ic_shield","ic_crown"][i])+" </span>"+c.name+(cu?'<small>'+stars+"★</small>":" "+ic("ic_lock"));
     b.onclick=function(){ chapterView=i;
       if(Math.floor(chapterSel.idx/10)!==i) chapterSel={line:state.me||"main",idx:i*10};
       renderChapter(); };
     tabs.appendChild(b);
   });
   var routes=$("routes"); routes.innerHTML="";
-  [["dad","🪖 爸爸分线"],["main","⚔️ 共同主线"],["child","⭐ 铭阳分线"]].forEach(function(pair){
+  [["dad",ic("ic_sword")+" 爸爸分线"],["main",ic("ic_swords")+" 共同主线"],["child",ic("ic_star")+" 铭阳分线"]].forEach(function(pair){
     var line=pair[0], pr=progressOf(line);
     var col=document.createElement("div"); col.className="route"+(line==="main"?" main":"");
     var total=0; for(var j=0;j<10;j++) total+=pr[chapterView*10+j]||0;
@@ -2455,7 +2542,7 @@ function renderChapter(){
         b.className="node"+(idx===9?" boss":idx===4?" miniboss":"")+(stars>0?" cleared":"")+(lun?"":" locked")
           +(chapterSel.line===line&&chapterSel.idx===g?" sel":"")
           +((line!=="main"&&line!==state.me)?" readonly":"");
-        b.innerHTML=(idx===9?"👑":idx===4?"⚡":(idx+1))+"<small>"+(lun?("★".repeat(stars)+"☆".repeat(3-stars)):"🔒")+"</small>";
+        b.innerHTML=(idx===9?ic("ic_crown"):idx===4?ic("ic_boom"):(idx+1))+"<small>"+(lun?("★".repeat(stars)+"☆".repeat(3-stars)):ic("ic_lock"))+"</small>";
         b.title=levelName(line,g);
         b.onclick=function(){ chapterSel={line:line,idx:g}; renderChapter(); };
         nodes.appendChild(b);
@@ -2471,25 +2558,25 @@ function renderChapterDetail(){
   var mineLine = line==="main"||line===state.me;
   var lineName = line==="main"?"共同主线":(line==="dad"?"爸爸分线":"铭阳分线");
   var note="";
-  if(!chapterUnlocked(def.chapter)) note="🔒 通关上一章主线解锁";
-  else if(!mineLine) note="👀 对方分线 · 只看进度";
-  else if(!un) note="🔒 通关上一关后解锁";
-  else if(line==="main"&&state.localMode) note="🧪 练习无首通";
-  else if(line==="main"&&!otherOnline()) note="⚠️ 对方不在线";
-  else if(line==="main") note="🟢 对方在线";
+  if(!chapterUnlocked(def.chapter)) note=ic("ic_lock")+" 通关上一章主线解锁";
+  else if(!mineLine) note=ic("ic_eye")+" 对方分线 · 只看进度";
+  else if(!un) note=ic("ic_lock")+" 通关上一关后解锁";
+  else if(line==="main"&&state.localMode) note="练习无首通";
+  else if(line==="main"&&!otherOnline()) note="对方不在线";
+  else if(line==="main") note="对方在线";
   var rewardChip = stars>0
-    ? "重打奖励 🪙"+fmt(def.firstCoin*0.35)+" ⭐"+Math.round(def.firstStar*0.35)
-    : "首通奖励 🪙"+fmt(def.firstCoin)+" ⭐"+def.firstStar;
+    ? "重打奖励 "+resIc("coin")+fmt(def.firstCoin*0.35)+" "+resIc("star")+Math.round(def.firstStar*0.35)
+    : "首通奖励 "+resIc("coin")+fmt(def.firstCoin)+" "+resIc("star")+def.firstStar;
   $("chapter-detail").innerHTML=
     '<div class="info">'
-    +'<div class="d-row"><b>'+(def.boss?"👑 ":def.miniBoss?"⚡ ":"")+(def.inChapter+1)+". "+def.name+'</b><span class="chip">'+lineName+'</span>'
+    +'<div class="d-row"><b>'+(def.boss?ic("ic_crown")+" ":def.miniBoss?ic("ic_boom")+" ":"")+(def.inChapter+1)+". "+def.name+'</b><span class="chip">'+lineName+'</span>'
     +(stars>0?'<span class="chip">'+"★".repeat(stars)+"☆".repeat(3-stars)+'</span>':"")+'</div>'
-    +'<div class="d-row"><span class="chip">🌊 '+def.waves+'波</span><span class="chip">⬇️ 上方'+def.routes+'路线</span>'
-    +(def.finalBoss?'<span class="chip">👑 最终大Boss</span>':def.boss?'<span class="chip">👑 大Boss战</span>':def.miniBoss?'<span class="chip">⚡ 小Boss战 · 打不过先刷前关</span>':"")+'</div>'
+    +'<div class="d-row"><span class="chip">'+ic("ic_swords")+' '+def.waves+'波</span><span class="chip">上方'+def.routes+'路线</span>'
+    +(def.finalBoss?'<span class="chip">'+ic("ic_crown")+' 最终大Boss</span>':def.boss?'<span class="chip">'+ic("ic_crown")+' 大Boss战</span>':def.miniBoss?'<span class="chip">'+ic("ic_boom")+' 小Boss战 · 打不过先刷前关</span>':"")+'</div>'
     +'<div class="d-row"><span class="chip">'+rewardChip+'</span></div>'
     +'<div class="d-row d-stars">三星 ⭐守营地 ⭐血过半 ⭐无倒地'
     +(note?'<span class="chip">'+note+'</span>':"")+'</div></div>'
-    +'<button class="big" id="btn-start-level" '+((mineLine&&un)?"":"disabled")+'>⚔️ 开始战斗</button>';
+    +'<button class="big" id="btn-start-level" '+((mineLine&&un)?"":"disabled")+'>'+ic("ic_swords")+' 开始战斗</button>';
   var btn=$("btn-start-level");
   if(btn) btn.onclick=function(){ startLevel(line,idx); };
 }
