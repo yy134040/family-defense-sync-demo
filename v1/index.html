@@ -199,10 +199,10 @@ var RES = {
 var BUILDINGS = {
   hq:      {icon:"🏛️",name:"指挥部",pos:[50,20],max:5,desc:"营地核心，等级越高建筑上限越高"},
   barracks:{icon:"🛖",name:"兵营",  pos:[18,42],max:5,desc:"招募步兵与坦克，等级越高部队越强"},
-  farm:    {icon:"🌾",name:"农场",  pos:[82,42],max:5,prod:{food:6}, desc:"产出军粮"},
-  lumber:  {icon:"🪵",name:"伐木场",pos:[18,66],max:5,prod:{wood:6}, desc:"产出原木"},
-  quarry:  {icon:"⛏️",name:"采石场",pos:[82,66],max:5,prod:{stone:5},desc:"产出石料"},
-  vault:   {icon:"🏦",name:"金库",  pos:[50,52],max:5,prod:{coin:8}, desc:"产出军费，并扩大仓库上限"},
+  farm:    {icon:"🌾",name:"农场",  pos:[82,42],max:5,prod:{food:600}, desc:"产出军粮"},
+  lumber:  {icon:"🪵",name:"伐木场",pos:[18,66],max:5,prod:{wood:600}, desc:"产出原木"},
+  quarry:  {icon:"⛏️",name:"采石场",pos:[82,66],max:5,prod:{stone:500},desc:"产出石料"},
+  vault:   {icon:"🏦",name:"金库",  pos:[50,52],max:5,prod:{coin:900}, desc:"产出军费，自动入账"},
   mg:      {icon:"🔫",name:"机枪塔",pos:[30,84],max:5,desc:"战斗中快速射击，克制步兵"},
   cannon:  {icon:"💣",name:"炮塔",  pos:[70,84],max:5,desc:"战斗中范围炮击，克制装甲"}
 };
@@ -210,49 +210,64 @@ var ORDER = ["hq","barracks","farm","lumber","quarry","vault","mg","cannon"];
 /* 建造/升级花费：按目标等级 */
 function buildCost(key, toLv){
   var base = {
-    hq:{coin:60,wood:40,stone:30}, barracks:{coin:40,wood:50},
-    farm:{coin:25,wood:30}, lumber:{coin:25,wood:20}, quarry:{coin:30,wood:35},
-    vault:{coin:40,stone:40}, mg:{coin:50,stone:35}, cannon:{coin:80,stone:60}
+    hq:{coin:6000,wood:4000,stone:3000}, barracks:{coin:4000,wood:5000},
+    farm:{coin:2500,wood:3000}, lumber:{coin:2500,wood:2000}, quarry:{coin:3000,wood:3500},
+    vault:{coin:4000,stone:4000}, mg:{coin:5000,stone:3500}, cannon:{coin:8000,stone:6000}
   }[key];
-  var mul = [0,1,1.8,3,4.6,6.8][toLv] || toLv*1.6, out = {};
+  var mul = [0,1,2.2,4.5,8,14][toLv] || toLv*1.6, out = {};
   for (var r in base) out[r] = Math.round(base[r]*mul);
   return out;
 }
 var TROOPS = {
-  inf:{icon:"🪖",name:"步兵",cost:{food:15,coin:10},hp:78, dmg:9, range:95, rate:0.8, speed:95},
-  tank:{icon:"🛡️",name:"坦克",cost:{food:30,coin:60},hp:260,dmg:22,range:130,rate:1.5, speed:62}
+  inf:{icon:"🪖",name:"步兵",cost:{food:300,coin:200},hp:78, dmg:9, range:95, rate:0.8, speed:95},
+  tank:{icon:"🛡️",name:"坦克",cost:{food:800,coin:1500},hp:260,dmg:22,range:130,rate:1.5, speed:62}
 };
 function defaultV1(){
   return {
-    res:{coin:150,food:80,wood:80,stone:60,star:0},
+    res:{coin:8000,food:5000,wood:5000,stone:4000,star:20},
     buildings:{hq:1,barracks:1,farm:1,lumber:1,quarry:1,vault:1,mg:0,cannon:0},
     troops:{inf:5,tank:2},
     pending:{coin:0,food:0,wood:0,stone:0},
-    lastTick:Date.now(), wins:0, battles:0
+    lastTick:Date.now(), wins:0, battles:0, eco:2
   };
 }
-function warehouseCap(v){ return 250 + (v.buildings.vault||0)*200 + (v.buildings.hq||1)*50; }
+function fmt(n){ n=Math.floor(n||0);
+  if(n>=1e8) return (n/1e8).toFixed(2).replace(/\.?0+$/,"")+"亿";
+  if(n>=1e4) return (n/1e4).toFixed(1).replace(/\.0$/,"")+"万";
+  return n.toLocaleString("en-US");
+}
 function normalizeV1(raw){
   var d = defaultV1(); if (!raw || typeof raw!=="object") return d;
   ["res","buildings","troops","pending"].forEach(function(k){
     if (raw[k]) for (var x in d[k]) if (typeof raw[k][x]==="number") d[k][x]=raw[k][x];
   });
+  ["coin","food","wood","stone"].forEach(function(r){ d.res[r]+=Math.floor(d.pending[r]||0); d.pending[r]=0; });
+  if(raw.eco!==2){ var init={coin:8000,food:5000,wood:5000,stone:4000,star:20};
+    for(var r2 in init) d.res[r2]=Math.max(d.res[r2]||0,init[r2]); }
+  d.eco=2;
   if (typeof raw.lastTick==="number") d.lastTick=raw.lastTick;
   if (typeof raw.wins==="number") d.wins=raw.wins;
   if (typeof raw.battles==="number") d.battles=raw.battles;
   return d;
 }
-/* 资源建筑定时产出 -> pending（离线也算，封顶仓库上限） */
+/* 资源建筑产出自动入账（无上限，离线也算） */
+function prodRate(v,r){ var t=0; ORDER.forEach(function(k){ var b=BUILDINGS[k],lv=v.buildings[k]||0;
+  if(b.prod&&lv>0&&b.prod[r]) t+=b.prod[r]*lv; }); return t; }
 function accrue(v, now){
-  var mins = Math.max(0,(now - v.lastTick)/60000);
-  if (mins < 0.01) return;
-  var cap = warehouseCap(v);
-  ORDER.forEach(function(k){
-    var b=BUILDINGS[k], lv=v.buildings[k]||0;
-    if (!b.prod || lv<=0) return;
-    for (var r in b.prod) v.pending[r]=Math.min(cap, (v.pending[r]||0) + b.prod[r]*lv*mins);
+  var mins = Math.max(0,(now - v.lastTick)/60000), gains={};
+  if (mins <= 0) return {mins:0,gains:gains};
+  ["coin","food","wood","stone"].forEach(function(r){
+    var g=prodRate(v,r)*mins;
+    if(g>0){ v.res[r]+=g; gains[r]=g; }
   });
   v.lastTick = now;
+  return {mins:mins,gains:gains};
+}
+function announceOffline(res){
+  if(!res || res.mins<1) return;
+  var parts=Object.keys(res.gains).filter(function(r){return res.gains[r]>=1;})
+    .map(function(r){return RES[r].icon+"+"+fmt(res.gains[r]);});
+  if(parts.length) setTimeout(function(){ toast("🌙 离线收益自动入账："+parts.join(" ")); },600);
 }
 
 /* ===== 状态与云同步（camps 表，data.v1 字段） ===== */
@@ -339,7 +354,7 @@ async function loadCamps(first){
     var cloud = next[state.me] && next[state.me].data ? next[state.me].data.v1 : null;
     var local=null; try{ local=JSON.parse(localStorage.getItem("fd-v1-"+state.me)||"null"); }catch(e){}
     state.mine = normalizeV1(cloud || local);
-    accrue(state.mine, Date.now());
+    announceOffline(accrue(state.mine, Date.now()));
     state.loadedMine=true;
   }
   var other = state.me==="dad"?"child":"dad";
@@ -355,14 +370,14 @@ async function loadCamps(first){
 }
 async function heartbeat(){
   if(state.localMode || !state.connected || !state.me || !state.mine) return;
-  accrue(state.mine, Date.now());
+  announceOffline(accrue(state.mine, Date.now()));
   saveMine(true);
 }
 function enterLocalMode(){
   state.localMode=true; state.connected=false;
   if(state.me && !state.loadedMine){
     var local=null; try{ local=JSON.parse(localStorage.getItem("fd-v1-"+state.me)||"null"); }catch(e){}
-    state.mine=normalizeV1(local); accrue(state.mine,Date.now()); state.loadedMine=true;
+    state.mine=normalizeV1(local); announceOffline(accrue(state.mine,Date.now())); state.loadedMine=true;
   }
   setStatus("🧪 <b>本地测试模式，云同步需在腾讯云版验证。</b>经营/建造/招募/战斗都可玩，数据存在本机。","err");
   renderAll();
@@ -388,7 +403,7 @@ function v1Of(player){
 function costText(cost, v){
   return Object.keys(cost).map(function(r){
     var lack = v && (v.res[r]||0) < cost[r];
-    return '<span class="'+(lack?"lack":"")+'">'+RES[r].icon+" "+cost[r]+"</span>";
+    return '<span class="'+(lack?"lack":"")+'">'+RES[r].icon+" "+fmt(cost[r])+"</span>";
   }).join("　");
 }
 function canAfford(v,cost){ return Object.keys(cost).every(function(r){ return (v.res[r]||0)>=cost[r]; }); }
@@ -403,7 +418,7 @@ function renderHalf(player){
     +' <small style="font-size:11px;opacity:.85">'+(online?"在线":"离线")+" · 胜场 "+(v.wins||0)+"</small></div>";
   ORDER.forEach(function(k){
     var b=BUILDINGS[k], lv=v.buildings[k]||0;
-    var pendingHere = mine && b.prod && lv>0 && Object.keys(b.prod).some(function(r){return Math.floor(v.pending[r]||0)>=5;});
+    var pendingHere = false;
     html+='<div class="slot '+(lv>0?"built":"empty")+(lv>=3?" lv3":"")+(lv>=5?" lv5":"")
       +(mine?" mine":"")+(mine&&state.selected===k?" selected":"")+'" data-b="'+k+'" data-p="'+player
       +'" style="left:'+b.pos[0]+"%;top:"+b.pos[1]+'%">'
@@ -427,13 +442,12 @@ function renderHalf(player){
   }
 }
 function renderResources(){
-  var v=state.mine||defaultV1(), cap=warehouseCap(v);
-  $("res-coin").innerHTML="🪙 "+Math.floor(v.res.coin)+' <small>/ '+cap+"</small>";
-  $("res-star").textContent="⭐ "+Math.floor(v.res.star);
-  $("cap-txt").textContent="上限 "+cap;
+  var v=state.mine||defaultV1();
+  $("res-coin").innerHTML="🪙 "+fmt(v.res.coin);
+  $("res-star").textContent="⭐ "+fmt(v.res.star);
+  $("cap-txt").textContent="总览";
   ["food","wood","stone"].forEach(function(r){
-    var pend=Math.floor(v.pending[r]||0);
-    $("res-"+r).innerHTML=RES[r].icon+" "+Math.floor(v.res[r])+" <small>/ "+cap+(pend>=1?" · 待收 +"+pend:"")+"</small>";
+    $("res-"+r).innerHTML=RES[r].icon+" "+fmt(v.res[r])+' <small>+'+fmt(prodRate(v,r))+"/分</small>";
   });
 }
 function renderPanel(){
@@ -441,14 +455,15 @@ function renderPanel(){
   $("id-dad").classList.toggle("active",state.me==="dad");
   $("id-child").classList.toggle("active",state.me==="child");
   if(!state.me || !state.mine){
-    info.innerHTML="先选身份，再点自己营地里的建筑来建造/升级。收资源、招部队，然后点「出征防守」打一关！";
+    info.innerHTML="先选身份，再点自己营地里的建筑来建造/升级。资源自动入账，招好部队就点「出征防守」打一关！";
     return;
   }
   var v=state.mine, k=state.selected, b=BUILDINGS[k], lv=v.buildings[k]||0;
   var html="<b>"+b.icon+" "+b.name+"</b> "+(lv>0?"Lv."+lv+" "+"★".repeat(lv):"未建造")+"<br>"+b.desc;
   if(b.prod && lv>0){
     var r=Object.keys(b.prod)[0];
-    html+="<br>产出 "+RES[r].icon+" "+(b.prod[r]*lv)+"/分钟 · 待收取 <b>"+Math.floor(v.pending[r]||0)+"</b>";
+    html+="<br>自动产出 "+RES[r].icon+" <b>+"+fmt(b.prod[r]*lv)+"/分钟</b>（自动入账，不用收取）";
+    if(lv<b.max) html+="<br>升到 Lv."+(lv+1)+" 后 +"+fmt(b.prod[r]*(lv+1))+"/分钟";
   }
   if(lv<b.max){
     var cost=buildCost(k,lv+1);
@@ -460,8 +475,6 @@ function renderPanel(){
     var btn=document.createElement("button"); btn.innerHTML=label; btn.disabled=!!disabled;
     btn.onclick=fn; btns.appendChild(btn); return btn;
   }
-  var totalPending=["coin","food","wood","stone"].reduce(function(s,r){return s+Math.floor(v.pending[r]||0);},0);
-  addBtn("🧺 一键收取"+(totalPending?" +"+totalPending:""), collectAll, totalPending<1);
   if(lv<b.max){
     var c2=buildCost(k,lv+1);
     addBtn((lv===0?"🏗️ 建造":"⬆️ 升级")+" "+b.name, function(){ buildOrUpgrade(k); }, !canAfford(v,c2));
@@ -475,26 +488,12 @@ function renderPanel(){
 function renderAll(){ renderHalf("dad"); renderHalf("child"); renderResources(); renderPanel(); }
 
 /* ===== 经营动作 ===== */
-function collectAll(ev){
-  var v=state.mine; if(!v) return;
-  accrue(v,Date.now());
-  var cap=warehouseCap(v), got=[];
-  ["coin","food","wood","stone"].forEach(function(r){
-    var take=Math.min(Math.floor(v.pending[r]||0), Math.max(0,cap-Math.floor(v.res[r])));
-    if(take>0){ v.res[r]+=take; v.pending[r]-=take; got.push(RES[r].icon+"+"+take); }
-  });
-  if(got.length){
-    toast("🧺 收取成功："+got.join(" "));
-    if(ev) popText(ev.clientX,ev.clientY,got.join(" "));
-  } else toast("仓库满了或还没产出，先升级金库/指挥部扩上限");
-  saveMine(true); renderAll();
-}
 function buildOrUpgrade(k){
   var v=state.mine, lv=v.buildings[k]||0, b=BUILDINGS[k];
   if(lv>=b.max) return;
   if(k!=="hq" && lv+1>(v.buildings.hq||1)+1){ toast("⚠️ 先升级指挥部，才能把建筑升得更高"); return; }
   var cost=buildCost(k,lv+1);
-  if(!canAfford(v,cost)){ toast("资源不够，先收取资源或打一关赚军费"); return; }
+  if(!canAfford(v,cost)){ toast("资源不够，等自动产出或打一关赚军费"); return; }
   pay(v,cost); v.buildings[k]=lv+1;
   toast("🎉 "+b.name+(lv===0?"建造完成":"升到 Lv."+(lv+1))+"！对方马上能看到");
   saveMine(true); renderAll();
@@ -512,7 +511,7 @@ function chooseIdentity(me){
   if(state.connected){ loadCamps(true); }
   else{
     var local=null; try{ local=JSON.parse(localStorage.getItem("fd-v1-"+me)||"null"); }catch(e){}
-    state.mine=normalizeV1(local); accrue(state.mine,Date.now()); state.loadedMine=true; renderAll();
+    state.mine=normalizeV1(local); announceOffline(accrue(state.mine,Date.now())); state.loadedMine=true; renderAll();
   }
   heartbeat();
 }
@@ -726,15 +725,14 @@ function endBattle(win){
   var v=state.mine;
   v.battles=(v.battles||0)+1;
   var coin, star;
-  if(win){ v.wins=(v.wins||0)+1; coin=160+B.kills*2; star=5; }
-  else { coin=40+B.kills; star=1; }
-  var cap=warehouseCap(v);
-  v.res.coin=Math.min(cap,v.res.coin+coin); v.res.star+=star;
+  if(win){ v.wins=(v.wins||0)+1; coin=20000+B.kills*500; star=50; }
+  else { coin=5000+B.kills*200; star=10; }
+  v.res.coin+=coin; v.res.star+=star;
   saveMine(true); renderAll();
   $("settle-title").textContent=win?"🏆 防守胜利！":"💪 防线被突破";
   $("settle-body").innerHTML=(win
-    ? "双子要塞守住了！击破敌人 "+B.kills+" 个。<br>奖励 🪙 军费 +"+coin+"　⭐ 星辉 +"+star
-    : "营地完好无损，建筑没有掉级，修整一下再战！<br>安慰奖励 🪙 军费 +"+coin+"　⭐ 星辉 +"+star)
+    ? "双子要塞守住了！击破敌人 "+B.kills+" 个。<br>奖励 🪙 军费 +"+fmt(coin)+"　⭐ 星辉 +"+star
+    : "营地完好无损，建筑没有掉级，修整一下再战！<br>安慰奖励 🪙 军费 +"+fmt(coin)+"　⭐ 星辉 +"+star)
     +"<br><small>"+(state.localMode?"本地测试模式：奖励存在本机，云同步需在腾讯云版验证。":"奖励已同步，对方能看到你的胜场变化。")+"</small>";
   $("settle").classList.add("open");
 }
@@ -884,7 +882,8 @@ $("id-child").onclick=function(){ chooseIdentity("child"); };
 $("btn-warehouse").onclick=function(){
   if(!state.mine){ toast("先选身份"); return; }
   var v=state.mine;
-  toast("📦 仓库上限 "+warehouseCap(v)+"（升级金库和指挥部可扩容）· 待收取 "+["coin","food","wood","stone"].reduce(function(s,r){return s+Math.floor(v.pending[r]||0);},0));
+  toast("📦 资源总览（无上限，自动入账）："+["coin","food","wood","stone"].map(function(r){
+    return RES[r].icon+fmt(v.res[r])+"（+"+fmt(prodRate(v,r))+"/分）";}).join(" "));
 };
 $("btn-battle").onclick=startBattle;
 $("btn-pause").onclick=function(){
@@ -922,11 +921,22 @@ $("btn-settle-ok").onclick=function(){
 };
 setInterval(function(){ if(state.key && !state.localMode && !$("battle").classList.contains("open")) loadCamps(false).catch(function(){ enterLocalMode(); }); },2000);
 setInterval(heartbeat,10000);
-setInterval(function(){ /* 经营产出本地刷新（不打扰战斗） */
+var tickN=0;
+setInterval(function(){ /* 资源每秒自动入账，数字跳动+飘字 */
   if(state.mine && !$("battle").classList.contains("open")){
-    accrue(state.mine,Date.now()); renderResources(); renderPanel();
+    var res=accrue(state.mine,Date.now());
+    renderResources();
+    tickN++;
+    if(tickN%2===0){ /* 飘字别太密 */
+      ["coin","food","wood","stone"].forEach(function(r){
+        var g=(res.gains[r]||0)*2;
+        if(g>=1){ var el=$("res-"+r), rc=el.getBoundingClientRect();
+          popText(rc.left+rc.width/2, rc.bottom+4, RES[r].icon+"+"+fmt(g)); }
+      });
+    }
+    if(tickN%5===0) renderPanel();
   }
-},5000);
+},1000);
 renderAll();
 connect();
 </script>
