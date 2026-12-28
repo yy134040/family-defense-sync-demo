@@ -57,8 +57,10 @@
   @keyframes shakeX { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-9px)} 75%{transform:translateX(9px)} }
   /* ===== 基地工具栏 ===== */
   #base-bar { display:flex; gap:8px; align-items:center; }
-  #base-bar button { padding:5px 13px; font-size:14px; border-radius:999px; }
-  #btn-logout { margin-left:auto; font-size:12.5px; opacity:.85; }
+  #base-bar button { padding:5px 13px; font-size:14px; border-radius:999px; white-space:nowrap; }
+  #btn-gift { margin-left:auto; }
+  #btn-battle { margin-left:auto; font-size:16px; padding:7px 20px; }
+  #btn-logout { font-size:12.5px; opacity:.85; }
   /* ===== 经营图 ===== */
   #map { position:relative; flex:1; min-height:260px; border:2px solid #c9a227; border-radius:16px; overflow:hidden;
          box-shadow:0 0 24px rgba(90,70,220,.45); display:flex; }
@@ -119,7 +121,6 @@
                        white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .panel-btns button small { font-size:11px; font-weight:600; opacity:.9; }
   .panel-btns button .lack { color:#ff9aa8; }
-  #btn-battle { position:absolute; right:12px; bottom:12px; z-index:6; font-size:15px; padding:8px 16px; border-radius:999px; }
   #toast { position:fixed; left:50%; top:64px; transform:translateX(-50%); background:rgba(20,14,60,.94); border:1.5px solid #ffd968;
            color:#fff3d6; padding:8px 18px; border-radius:999px; font-weight:700; font-size:15px; z-index:60; opacity:0; pointer-events:none; transition:opacity .25s; max-width:92vw; text-align:center; }
   #toast.show { opacity:1; }
@@ -178,7 +179,9 @@
     .p-cost .chip { padding:2px 6px; }
     .panel-btns button { font-size:12px; padding:0 3px; }
     .panel-btns button small { font-size:10.5px; }
-    #btn-battle { font-size:14px; padding:7px 13px; right:8px; bottom:8px; }
+    #base-bar { gap:5px; } #base-bar button { padding:5px 9px; font-size:12.5px; }
+    #btn-battle { font-size:14.5px; padding:6px 14px; }
+    #btn-logout { font-size:11.5px; }
   }
   @media (max-height:520px) {
     #panel { height:132px; grid-template-rows:minmax(0,1fr) 40px; }
@@ -223,11 +226,11 @@
   <div id="base-bar">
     <button id="btn-observe">👀 观察对方基地</button>
     <button id="btn-gift" style="display:none">🎁 赠送军费 5,000</button>
+    <button class="big" id="btn-battle">⚔️ 出征防守</button>
     <button id="btn-logout">退出/切换账号</button>
   </div>
   <div id="map">
     <div class="half dad" id="base-view"></div>
-    <button class="big" id="btn-battle">⚔️ 出征防守</button>
   </div>
   <div id="panel">
     <div id="panel-info"><div class="p-title"><b>🏕️ 双子营地</b></div><div class="p-desc">先选身份，再点自己营地里的建筑来建造/升级。</div><div class="p-cost"><span class="cost-label">资源自动入账</span></div></div>
