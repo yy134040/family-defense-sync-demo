@@ -909,6 +909,66 @@
     .gear-slot .gname{ font-size:14px; }
     .gear-slot .gstat{ font-size:11.5px; }
   }
+
+  /* ===== 本轮修复：答题不跳动/选项完整、战斗速度开关、图鉴全显示 ===== */
+  #quiz-body{ justify-content:flex-start; padding-top:6px; }
+  #quiz-q{ flex:none; }
+  #quiz-opts{ flex:none; }
+  #quiz-opts button{ height:auto; min-height:64px; white-space:normal; overflow:visible; text-overflow:clip;
+    word-break:break-word; line-height:1.3; padding:10px 12px; }
+  #quiz-foot{ flex:none; align-items:flex-start; }
+  #quiz-msg{ line-height:1.5; padding-top:8px; }
+  #btn-quiz-next{ flex:none; }
+  #speed-switch{ display:flex; flex:1; justify-content:center; }
+  #speed-switch .seg{ display:flex; border:1.5px solid #c9a227; border-radius:999px; overflow:hidden;
+    background:rgba(18,14,54,.82); }
+  #speed-switch button{ border:none; border-radius:0; box-shadow:none; padding:4px 14px; font-size:14px;
+    background:transparent; opacity:.55; white-space:nowrap; }
+  #speed-switch button.on{ opacity:1; background:linear-gradient(180deg,#8a6d1e,#5c470e); color:#fff3d6; }
+  /* 图鉴 9 卡全部可见：手机竖屏 3x3，宽屏 5+4，均不滚动不遮挡 */
+  #card-grid{ overflow-y:hidden; grid-template-columns:repeat(3,minmax(0,1fr));
+    grid-template-rows:repeat(3,minmax(0,1fr)); }
+  #card-grid .ucard{ display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:0; }
+  @media (min-width:900px){
+    #card-grid{ grid-template-columns:repeat(5,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); }
+  }
+  @media (max-width:640px){
+    #quiz-opts button{ min-height:56px; }
+    #speed-switch button{ padding:4px 9px; font-size:12.5px; }
+    #card-grid{ gap:8px; }
+    #card-grid .ucard{ padding:6px 4px; }
+    #card-grid .ucard .disc{ width:52px; height:52px; font-size:32px; }
+  }
+  @media (max-height:520px) and (orientation:landscape){
+    #quiz-opts button{ min-height:48px; }
+    #card-grid{ grid-template-columns:repeat(5,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); gap:7px; }
+    #card-grid .ucard{ padding:4px; }
+    #card-grid .ucard .disc{ width:40px; height:40px; font-size:25px; }
+    #card-grid .ucard .cname{ font-size:13px; }
+  }
+
+  /* 装备图鉴页签 */
+  #card-tabs{ display:flex; gap:8px; justify-content:center; flex:none; }
+  #card-tabs button{ padding:6px 26px; font-size:16px; opacity:.65; }
+  #card-tabs button.on{ opacity:1; background:linear-gradient(180deg,#8a6d1e,#5c470e); color:#fff3d6; border-color:#ffd968; }
+  #card-grid.gear-mode{ grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(4,minmax(0,1fr)); }
+  #card-grid.gear-mode .ucard .disc{ width:46px; height:46px; font-size:28px; }
+  #card-grid .ucard .worn{ position:absolute; bottom:6px; right:6px; font-size:11px; font-weight:900;
+    padding:1px 8px; border-radius:999px; background:#2e9d5b; color:#eafff1; }
+  @media (min-width:900px){
+    #card-grid.gear-mode{ grid-template-columns:repeat(6,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); }
+    #card-grid.gear-mode .ucard .disc{ width:60px; height:60px; font-size:37px; }
+  }
+  @media (max-width:640px){
+    #card-tabs button{ padding:5px 18px; font-size:14.5px; }
+    #card-grid.gear-mode .ucard .disc{ width:38px; height:38px; font-size:23px; }
+    #card-grid.gear-mode .ucard .cname{ font-size:12.5px; }
+    #card-grid.gear-mode .ucard .cpow{ font-size:10.5px; }
+  }
+  @media (max-height:520px) and (orientation:landscape){
+    #card-grid.gear-mode{ grid-template-columns:repeat(6,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); }
+    #card-grid.gear-mode .ucard .disc{ width:34px; height:34px; font-size:21px; }
+  }
 </style>
 </head>
 <body>
@@ -983,7 +1043,7 @@
   <div id="battle-top">
     <button id="btn-back">返回</button>
     <span class="b-pill" id="wave-txt">第 1 波</span>
-    <div id="fort-bar-wrap"><div id="fort-bar"></div><span id="fort-txt">双子营地</span></div>
+    <div id="speed-switch"><span class="seg"><button data-speed="1" class="on">×1</button><button data-speed="2">×2</button><button data-speed="4">×4</button></span></div>
     <div id="cmd-switch">
       <button data-cmd="hold" class="on">驻守</button><button data-cmd="follow">跟随</button><button data-cmd="attack">进攻</button>
     </div>
@@ -1013,6 +1073,7 @@
     <span class="sub">抽卡解锁新兵种 · 重复卡自动升星 · 属性倍增</span>
     <span class="spacer"><span class="power-pill" id="cards-power">🔥 总战力 0</span><span class="pill" id="cards-star">⭐ 0</span></span>
   </div>
+  <div id="card-tabs"><button id="tab-troops" class="on">🪖 部队图鉴</button><button id="tab-gear">🛡️ 装备图鉴</button></div>
   <div id="card-grid"></div>
   <div id="card-detail"></div>
   <div class="gacha-bar">
@@ -1957,7 +2018,7 @@ function startBattle(level){
       return {x:LW/2,y:frontY()+6,r:26,hp:38000+gs.hp,maxHp:38000+gs.hp,dmg:3600+gs.atk,
               crit:10+gs.crit,range:175,rate:.55,cd:0,speed:250,face:1,dead:0}; })(),
     troops:troops, towers:towers, enemies:[], shots:[], parts:[], floats:[],
-    spawnQueue:[], spawnT:0, cmd:"hold", shake:0, hasteUntil:0,
+    spawnQueue:[], spawnT:0, cmd:"hold", speed:1, shake:0, hasteUntil:0,
     skillCd:{boom:0,haste:0}, kills:0, joy:null, keys:{}
   };
   fitLogic();
@@ -1967,6 +2028,8 @@ function startBattle(level){
   relayoutTroops(true);
   document.querySelectorAll("#cmd-switch button").forEach(function(b){
     b.classList.toggle("on",b.getAttribute("data-cmd")==="hold"); });
+  document.querySelectorAll("#speed-switch button").forEach(function(b){
+    b.classList.toggle("on",b.getAttribute("data-speed")==="1"); });
   document.body.classList.add("battle-open");
   $("battle").classList.add("open");
   $("settle").classList.remove("open");
@@ -2230,9 +2293,6 @@ function updateSkillUI(){
   h.querySelector(".cd").style.setProperty("--cd",B.skillCd.haste/14);
   b.classList.toggle("ready",B.skillCd.boom<=0);
   h.classList.toggle("ready",B.skillCd.haste<=0);
-  var pct=Math.max(0,B.fortHp/B.fortMax*100);
-  $("fort-bar").style.width=pct+"%";
-  $("fort-txt").textContent="🏰 "+fmt(B.fortHp);
 }
 function endBattle(win,retreat){
   if(B.over) return; B.over=true;
@@ -2340,10 +2400,12 @@ function drawBattle(){
   ctx.strokeStyle="#c9a227"; ctx.lineWidth=2.5;
   ctx.beginPath(); ctx.moveTo(0,dy); ctx.lineTo(LW,dy); ctx.stroke();
   if(B.level&&B.level.line==="main"){
-    drawMiniCamp(LW*0.25,dy+52,v1Of("dad"),"爸爸");
-    drawMiniCamp(LW*0.75,dy+52,v1Of("child"),"铭阳");
+    drawMiniCamp(LW*0.25,dy+46,v1Of("dad"),"爸爸");
+    drawMiniCamp(LW*0.75,dy+46,v1Of("child"),"铭阳");
+    drawFortHp(LW*0.25,dy+76);
   } else {
-    drawMiniCamp(LW/2,dy+52,state.mine,state.me==="dad"?"爸爸":"铭阳");
+    drawMiniCamp(LW/2,dy+46,state.mine,state.me==="dad"?"爸爸":"铭阳");
+    drawFortHp(LW/2,dy+76);
   }
   /* 塔 */
   B.towers.forEach(function(tw){
@@ -2400,6 +2462,16 @@ function drawMiniCamp(cx,cy,v,label){
   ctx.font="15px serif";
   ctx.fillText("🌾 🪵 ⛏️ 🏦",cx+16,cy+14);
 }
+function drawFortHp(cx,cy){
+  var w=Math.min(300,LW*0.44), h=26, pct=Math.max(0,Math.min(1,B.fortHp/B.fortMax));
+  ctx.fillStyle="rgba(0,0,0,.62)"; roundRect(cx-w/2,cy-h/2,w,h,10); ctx.fill();
+  ctx.strokeStyle="#c9a227"; ctx.lineWidth=2; roundRect(cx-w/2,cy-h/2,w,h,10); ctx.stroke();
+  if(pct>0){ ctx.save(); roundRect(cx-w/2,cy-h/2,w,h,10); ctx.clip();
+    ctx.fillStyle=pct>0.35?"#2e9d5b":"#e05a6b"; ctx.fillRect(cx-w/2,cy-h/2,w*pct,h); ctx.restore(); }
+  ctx.font="bold 17px sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillStyle="#fff3d6";
+  ctx.shadowColor="rgba(0,0,0,.8)"; ctx.shadowBlur=3;
+  ctx.fillText("🏰 营地血量 "+fmt(Math.max(0,B.fortHp)),cx,cy+1); ctx.shadowBlur=0;
+}
 function roundRect(x,y,w,h,r){
   ctx.beginPath();
   ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
@@ -2422,7 +2494,7 @@ var lastTs=0;
 function battleLoop(ts){
   if(!B || !$("battle").classList.contains("open")) return;
   var dt=Math.min(0.05,(ts-lastTs)/1000||0.016); lastTs=ts;
-  if(!B.paused && !B.over) battleStep(dt);
+  if(!B.paused && !B.over){ var sp=B.speed||1; for(var si=0;si<sp && !B.over;si++) battleStep(dt); }
   drawBattle();
   requestAnimationFrame(battleLoop);
 }
@@ -2453,7 +2525,7 @@ window.addEventListener("keyup",function(e){ if(B) B.keys[e.key]=false; });
 
 
 /* ===== 部队卡牌图鉴 / 抽卡 / 装备页 ===== */
-var cardSel="inf";
+var cardSel="inf", cardTab="troops", gearSel="weapon-SSR";
 function cardHtml(v,k,extra){
   var def=TROOPS[k], c=CARDS[k], cnt=cardCount(v,k), st=cardStar(v,k);
   return '<div class="ucard rar-'+c.rar+(cnt>0?"":" locked")+(extra||"")+'" data-card="'+k+'">'
@@ -2468,8 +2540,61 @@ function openCards(){
   $("cards-page").classList.add("open"); renderCards();
 }
 function closeCards(){ $("cards-page").classList.remove("open"); renderAll(); }
+function gearOwned(v,slot,rar){
+  var n=0, worn=false, g=v.gear&&v.gear[slot];
+  if(g&&g.rar===rar){ n++; worn=true; }
+  (v.bag||[]).forEach(function(it){ if(it.slot===slot&&it.rar===rar) n++; });
+  return {n:n,worn:worn};
+}
+function gearTypical(slot,rar){
+  var b=GEAR_BASE[rar], w={weapon:[1.5,0.35,1.4],armor:[0.3,1.8,0.3],charm:[0.9,0.8,1.8]}[slot];
+  return {atk:Math.round(b.atk*w[0]/100)*100, hp:Math.round(b.hp*w[1]/100)*100,
+          crit:Math.max(0,Math.round(b.crit*w[2]))};
+}
+function renderGearCards(v){
+  var slots=["weapon","armor","charm"], rars=["N","R","SR","SSR"], got=0;
+  var html="";
+  slots.forEach(function(sl){ rars.forEach(function(rar){
+    var pool=GEAR_POOL[sl][rar], own=gearOwned(v,sl,rar), t=gearTypical(sl,rar);
+    if(own.n>0) got++;
+    html+='<div class="ucard rar-'+rar+(own.n>0?"":" locked")+(gearSel===sl+"-"+rar?" sel":"")+'" data-gear-card="'+sl+"-"+rar+'">'
+      +'<span class="rar">'+rar+'</span>'+(own.n>0?'<span class="cnt">×'+own.n+'</span>':"")
+      +'<div class="disc">'+(own.n>0?pool[0]:"❔")+'</div>'
+      +'<div class="cname">'+(own.n>0?pool[1]:"？？？")+'</div>'
+      +'<div class="cstars">'+GEAR_SLOTS[sl]+(own.n>0?"":" · 未获得")+'</div>'
+      +'<div class="cpow">⚔️+'+fmt(t.atk)+' ❤️+'+fmt(t.hp)+'</div>'
+      +(own.worn?'<span class="worn">穿戴中</span>':"")+'</div>';
+  }); });
+  $("card-grid").innerHTML=html;
+  document.querySelectorAll("#card-grid .ucard").forEach(function(el){
+    el.onclick=function(){ gearSel=el.getAttribute("data-gear-card"); renderCards(); };
+  });
+  var parts=gearSel.split("-"), sl=parts[0], rar=parts[1];
+  var pool=GEAR_POOL[sl][rar], own=gearOwned(v,sl,rar), t=gearTypical(sl,rar);
+  $("card-detail").innerHTML='<div class="info">'
+    +'<div class="d-row"><b>'+pool[0]+" "+pool[1]+'</b><span class="chip">'+rar+" · "+GEAR_SLOTS[sl]+'</span>'
+    +(own.worn?'<span class="chip">✅ 当前穿戴</span>':own.n>0?'<span class="chip">已有 ×'+own.n+' · 去装备库换上</span>'
+              :'<span class="chip">🔒 未获得 · 抽卡/战斗掉落</span>')
+    +'<span class="chip">装备图鉴 '+got+'/12</span></div>'
+    +'<div class="d-row d-chips"><span class="chip">⚔️ 攻击+'+fmt(t.atk)+'</span>'
+    +'<span class="chip">❤️ 生命+'+fmt(t.hp)+'</span><span class="chip">💥 暴击+'+t.crit+'%</span></div>'
+    +'<div class="d-row d-stars">属性为同稀有度典型值，实际掉落有浮动，越稀有越强！</div></div>'
+    +'<button class="big" id="btn-goto-gear">🛡️ 去换装备</button>';
+  $("btn-goto-gear").onclick=function(){ closeCards(); openGear(); };
+}
 function renderCards(){
   var v=state.mine; if(!v) return;
+  $("tab-troops").classList.toggle("on",cardTab==="troops");
+  $("tab-gear").classList.toggle("on",cardTab==="gear");
+  $("card-grid").classList.toggle("gear-mode",cardTab==="gear");
+  if(cardTab==="gear"){
+    $("cards-power").textContent="🔥 总战力 "+fmt(totalPower(v));
+    $("cards-star").textContent="⭐ "+fmt(v.res.star);
+    renderGearCards(v);
+    $("btn-gacha-1").disabled=(v.res.star||0)<20;
+    $("btn-gacha-10").disabled=(v.res.star||0)<180;
+    return;
+  }
   $("cards-power").textContent="🔥 总战力 "+fmt(totalPower(v));
   $("cards-star").textContent="⭐ "+fmt(v.res.star);
   $("card-grid").innerHTML=TROOP_KINDS.map(function(k){
@@ -2998,6 +3123,8 @@ $("overview").addEventListener("click",function(e){ if(e.target===$("overview"))
 $("btn-battle").onclick=openChapter;
 $("btn-cards").onclick=openCards;
 $("btn-cards-back").onclick=closeCards;
+$("tab-troops").onclick=function(){ cardTab="troops"; renderCards(); };
+$("tab-gear").onclick=function(){ cardTab="gear"; renderCards(); };
 $("btn-gear-back").onclick=closeGear;
 $("btn-gacha-1").onclick=function(){ doGacha(1); };
 $("btn-gacha-10").onclick=function(){ doGacha(10); };
@@ -3027,6 +3154,13 @@ document.querySelectorAll("#cmd-switch button").forEach(function(btn){
     if(!B) return; B.cmd=btn.getAttribute("data-cmd");
     document.querySelectorAll("#cmd-switch button").forEach(function(b){b.classList.toggle("on",b===btn);});
     toast("部队指挥："+btn.textContent);
+  };
+});
+document.querySelectorAll("#speed-switch button").forEach(function(btn){
+  btn.onclick=function(){
+    if(!B) return; B.speed=parseInt(btn.getAttribute("data-speed"),10)||1;
+    document.querySelectorAll("#speed-switch button").forEach(function(b){b.classList.toggle("on",b===btn);});
+    toast("战斗速度 ×"+B.speed);
   };
 });
 $("skill-boom").onclick=function(){
