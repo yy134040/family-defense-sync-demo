@@ -99,8 +99,12 @@
                  border-radius:999px; padding:1px 7px; box-shadow:0 0 10px rgba(255,200,60,.9); animation:bob 1s infinite alternate; }
   @keyframes bob { from{transform:translateY(0)} to{transform:translateY(-3px)} }
   .slot.built .icon { text-shadow:0 0 14px rgba(255,210,90,.8); }
-  .slot.lv3 .icon { font-size:calc(var(--ic)*var(--tier)*1.18); filter:drop-shadow(0 0 10px rgba(255,200,60,.95)); }
-  .slot.lv5 .icon { font-size:calc(var(--ic)*var(--tier)*1.36); filter:drop-shadow(0 0 16px rgba(255,170,40,1)); }
+  .slot.band2 .icon { font-size:calc(var(--ic)*var(--tier)*1.10); filter:drop-shadow(0 0 10px rgba(255,200,60,.9)); }
+  .slot.band3 .icon { font-size:calc(var(--ic)*var(--tier)*1.20); filter:drop-shadow(0 0 14px rgba(255,180,50,1)); }
+  .slot.band4 .icon { font-size:calc(var(--ic)*var(--tier)*1.30); filter:drop-shadow(0 0 18px rgba(255,150,40,1)) drop-shadow(0 0 6px rgba(255,230,150,.9)); }
+  .slot.band5 .icon { font-size:calc(var(--ic)*var(--tier)*1.42); filter:drop-shadow(0 0 24px rgba(255,120,220,1)) drop-shadow(0 0 10px rgba(255,240,170,1)); animation:bandGlow 1.6s ease-in-out infinite alternate; }
+  @keyframes bandGlow { from{transform:scale(1)} to{transform:scale(1.07)} }
+  .slot.band4 .stars { color:#ffb84d; } .slot.band5 .stars { color:#ff9ae0; }
   .slot.empty .icon { opacity:.45; filter:grayscale(.7); }
   .slot.mine { cursor:pointer; }
   .slot.mine:active .icon { transform:scale(1.15); }
@@ -1487,16 +1491,16 @@ var RES = {
 };
 /* 建筑：pos 为在自己半图内的百分比坐标；prod 每分钟产出(×等级) */
 var BUILDINGS = {
-  hq:      {icon:"🏛️",name:"指挥部",pos:[50,15],max:5,desc:"营地核心，等级越高建筑上限越高"},
-  barracks:{icon:"🛖",name:"兵营",  pos:[15,36],max:5,desc:"只招步兵与工程兵，高级兵种去卡牌图鉴招募"},
-  equip:   {icon:"🛡️",name:"装备库",pos:[38,83],max:5,desc:"存放指挥官装备，以后在这里换装备"},
-  farm:    {icon:"🌾",name:"农场",  pos:[85,36],max:5,prod:{food:600}, desc:"产出军粮"},
-  lumber:  {icon:"🪵",name:"伐木场",pos:[15,62],max:5,prod:{wood:600}, desc:"产出原木"},
-  quarry:  {icon:"⛏️",name:"采石场",pos:[85,62],max:5,prod:{stone:500},desc:"产出石料"},
-  vault:   {icon:"🏦",name:"金库",  pos:[50,42],max:5,prod:{coin:900}, desc:"产出军费，自动入账"},
-  mg:      {icon:"🔫",name:"机枪塔",pos:[27,83],max:5,desc:"战斗中快速射击，克制步兵"},
-  cannon:  {icon:"💣",name:"炮塔",  pos:[73,83],max:5,desc:"战斗中范围炮击，克制装甲"},
-  academy: {icon:"🎓",name:"学院",  pos:[50,83],max:5,desc:"答题得星辉和军费，连对奖励翻倍"}
+  hq:      {icon:"🏛️",name:"指挥部",pos:[50,15],max:99,desc:"营地核心，等级越高建筑上限越高"},
+  barracks:{icon:"🛖",name:"兵营",  pos:[15,36],max:99,desc:"只招步兵与工程兵，高级兵种去卡牌图鉴招募"},
+  equip:   {icon:"🛡️",name:"装备库",pos:[38,83],max:99,desc:"存放指挥官装备，以后在这里换装备"},
+  farm:    {icon:"🌾",name:"农场",  pos:[85,36],max:99,prod:{food:600}, desc:"产出军粮"},
+  lumber:  {icon:"🪵",name:"伐木场",pos:[15,62],max:99,prod:{wood:600}, desc:"产出原木"},
+  quarry:  {icon:"⛏️",name:"采石场",pos:[85,62],max:99,prod:{stone:500},desc:"产出石料"},
+  vault:   {icon:"🏦",name:"金库",  pos:[50,42],max:99,prod:{coin:900}, desc:"产出军费，自动入账"},
+  mg:      {icon:"🔫",name:"机枪塔",pos:[27,83],max:99,desc:"战斗中快速射击，克制步兵"},
+  cannon:  {icon:"💣",name:"炮塔",  pos:[73,83],max:99,desc:"战斗中范围炮击，克制装甲"},
+  academy: {icon:"🎓",name:"学院",  pos:[50,83],max:99,desc:"答题得星辉和军费，连对奖励翻倍"}
 };
 var ORDER = ["hq","barracks","equip","academy","farm","lumber","quarry","vault","mg","cannon"];
 /* 建造/升级花费：按目标等级 */
@@ -1507,10 +1511,24 @@ function buildCost(key, toLv){
     vault:{coin:4000,stone:4000}, mg:{coin:5000,stone:3500}, cannon:{coin:8000,stone:6000},
     equip:{coin:6000,wood:3000,stone:3000}, academy:{coin:5000,wood:4000,stone:2000}
   }[key];
-  var mul = [0,1,2.2,4.5,8,14][toLv] || toLv*1.6, out = {};
+  var mul = buildMul(toLv), out = {};
   for (var r in base) out[r] = Math.round(base[r]*mul);
   return out;
 }
+/* 99级曲线：1-5级沿用原节奏，之后花费每级×1.26陡增（后期万亿级） */
+function buildMul(toLv){
+  var t=[0,1,2.2,4.5,8,14];
+  if(toLv<=5) return t[toLv]||1;
+  return 14*Math.pow(1.26,toLv-5);
+}
+/* 产出倍率：1-5级=等级（原样），之后每级×1.23，略慢于花费，越后期越要刷关攒 */
+function prodMul(lv){ return lv<=0?0:(lv<=5?lv:5*Math.pow(1.23,lv-5)); }
+/* 建筑效果倍率（塔火力/营地血量等）：1级=1，5级≈2.48，之后每级×1.12 */
+function bldEff(lv){ return lv<=0?0:(lv<=5?1+0.37*(lv-1):2.48*Math.pow(1.12,lv-5)); }
+/* 外观等级段：1-9 / 10-29 / 30-59 / 60-89 / 90-99 */
+function lvBand(lv){ return lv>=90?5:lv>=60?4:lv>=30?3:lv>=10?2:lv>=1?1:0; }
+function academyBonus(lv){ return lv<=5?lv*20:100+(lv-5)*10; }
+function bandStars(lv){ var b=lvBand(lv); return b?("★".repeat(b)+"☆".repeat(5-b)):""; }
 /* 部队数值大数字版：内部战斗数值整体×100，平衡等比，飘字/战力夸张爽快 */
 var TROOPS = {
   inf:     {icon:"🪖",name:"步兵",  cost:{food:1500,coin:1000},   hp:7800,  dmg:900,  range:95,  rate:0.8, speed:82, row:-34, size:42},
@@ -1668,6 +1686,7 @@ function defaultV1(){
   };
 }
 function fmt(n){ n=Math.floor(n||0);
+  if(n>=1e12) return (n/1e12).toFixed(2).replace(/\.?0+$/,"")+"万亿";
   if(n>=1e8) return (n/1e8).toFixed(2).replace(/\.?0+$/,"")+"亿";
   if(n>=1e4) return (n/1e4).toFixed(1).replace(/\.0$/,"")+"万";
   return n.toLocaleString("en-US");
@@ -1677,6 +1696,7 @@ function normalizeV1(raw){
   ["res","buildings","troops","pending"].forEach(function(k){
     if (raw[k]) for (var x in d[k]) if (typeof raw[k][x]==="number") d[k][x]=raw[k][x];
   });
+  for (var bk in d.buildings) d.buildings[bk]=Math.max(0,Math.min(99,Math.floor(d.buildings[bk]||0)));
   ["coin","food","wood","stone"].forEach(function(r){ d.res[r]+=Math.floor(d.pending[r]||0); d.pending[r]=0; });
   if(raw.eco!==2){ var init={coin:8000,food:5000,wood:5000,stone:4000,star:20};
     for(var r2 in init) d.res[r2]=Math.max(d.res[r2]||0,init[r2]); }
@@ -1718,7 +1738,7 @@ function normalizeV1(raw){
 }
 /* 资源建筑产出自动入账（无上限，离线也算） */
 function prodRate(v,r){ var t=0; ORDER.forEach(function(k){ var b=BUILDINGS[k],lv=v.buildings[k]||0;
-  if(b.prod&&lv>0&&b.prod[r]) t+=b.prod[r]*lv; }); return t; }
+  if(b.prod&&lv>0&&b.prod[r]) t+=b.prod[r]*prodMul(lv); }); return t; }
 function accrue(v, now){
   var mins = Math.max(0,(now - v.lastTick)/60000), gains={};
   if (mins <= 0) return {mins:0,gains:gains};
@@ -1908,7 +1928,7 @@ var patrolPos={x:50,y:67};
 function slotTier(k){ return k==="hq" ? " tier-hq" : (k==="barracks"||k==="mg"||k==="cannon") ? " tier-main"
   : (k==="equip"||k==="academy") ? " tier-mid" : " tier-res"; }
 function slotClass(k,lv,mine){
-  return "slot"+slotTier(k)+(lv>0?" built":" empty")+(lv>=3?" lv3":"")+(lv>=5?" lv5":"")
+  return "slot"+slotTier(k)+(lv>0?" built":" empty")+" band"+lvBand(lv)
     +(mine?" mine":"")+(mine&&state.selected===k?" selected":"");
 }
 function renderBase(player){
@@ -1927,7 +1947,7 @@ function renderBase(player){
       var k=el.getAttribute("data-b"), lv=v.buildings[k]||0;
       el.className=slotClass(k,lv,mine)+(k==="academy"&&!quizEnabled()?" quiz-off":"");
       el.querySelector(".lbl").innerHTML=BUILDINGS[k].name+"<small>"+(lv>0?"Lv."+lv:"未建")+"</small>";
-      el.querySelector(".stars").textContent="★".repeat(lv);
+      el.querySelector(".stars").textContent=bandStars(lv);
       el.onclick = mine ? function(){ selectBuilding(k); } : null;
     });
     return;
@@ -1941,7 +1961,7 @@ function renderBase(player){
     html+='<div class="'+slotClass(k,lv,mine)+(k==="academy"&&!quizEnabled()?" quiz-off":"")+'" data-b="'+k+'" data-p="'+player+'">'
       +'<div class="icon">'+b.icon+"</div>"
       +'<div class="lbl">'+b.name+"<small>"+(lv>0?"Lv."+lv:"未建")+"</small></div>"
-      +'<div class="stars">'+"★".repeat(lv)+"</div></div>";
+      +'<div class="stars">'+bandStars(lv)+"</div></div>";
   });
   html+='</div>';
   /* 指挥官不占建筑格，在格子间空地自动巡视 */
@@ -2014,8 +2034,8 @@ function renderPanel(){
   }
   if(b.prod){
     var r=Object.keys(b.prod)[0];
-    if(lv>0) desc+=" · "+RES[r].icon+" 自动+"+fmt(b.prod[r]*lv)+"/分"
-      +(lv<b.max?"，升级+"+fmt(b.prod[r]*(lv+1))+"/分":"");
+    if(lv>0) desc+=" · "+RES[r].icon+" 自动+"+fmt(b.prod[r]*prodMul(lv))+"/分"
+      +(lv<b.max?"，升级+"+fmt(b.prod[r]*prodMul(lv+1))+"/分":"");
     else desc+=" · 建成后 "+RES[r].icon+" 自动+"+fmt(b.prod[r])+"/分";
   }
   var costHtml;
@@ -2024,7 +2044,7 @@ function renderPanel(){
       +costChips(buildCost(k,lv+1),v);
   } else costHtml='<span class="chip">🏆 已满级</span>';
   info.innerHTML='<div class="p-title"><b>'+b.icon+" "+b.name+'</b>'
-    +'<span class="p-lv">'+(lv>0?"Lv."+lv+" "+"★".repeat(lv):"未建造")+'</span></div>'
+    +'<span class="p-lv">'+(lv>0?"Lv."+lv+" / 99 "+bandStars(lv):"未建造")+'</span></div>'
     +'<div class="p-desc">'+desc+'</div>'
     +'<div class="p-cost">'+costHtml+'</div>';
 
@@ -2038,7 +2058,7 @@ function renderPanel(){
   }
   if(k==="academy"){
     if(!quizEnabled()) desc="家长已关闭答题，学院休息中（不影响其他玩法）";
-    else if(lv>0) desc="答对得 ⭐星辉+🪙军费，连对奖励翻倍 · 学院 Lv."+lv+" 奖励+"+(lv*20)+"%";
+    else if(lv>0) desc="答对得 ⭐星辉+🪙军费，连对奖励翻倍 · 学院 Lv."+lv+" 奖励+"+academyBonus(lv)+"%";
     if(lv>0 && quizEnabled())
       addBtn("🎓 开始答题<br><small>答对得星辉</small>", function(){ openQuiz(); }, false);
   }
@@ -2073,7 +2093,7 @@ function renderAll(){
 function buildOrUpgrade(k){
   var v=state.mine, lv=v.buildings[k]||0, b=BUILDINGS[k];
   if(lv>=b.max) return;
-  if(k!=="hq" && lv+1>(v.buildings.hq||1)+1){ toast("⚠️ 先升级指挥部，才能把建筑升得更高"); return; }
+  if(k!=="hq" && lv+1>(v.buildings.hq||1)+9){ toast("⚠️ 先升级指挥部（其他建筑最多比指挥部高 9 级）"); return; }
   var cost=buildCost(k,lv+1);
   if(!canAfford(v,cost)){ toast("资源不够，等自动产出或打一关赚军费"); return; }
   var need=k==="hq"?3:(k==="farm"||k==="quarry"||k==="lumber"||k==="vault")?2:1;
@@ -2374,8 +2394,8 @@ function fitLogic(){
   if(aspect>=1){ LW=Math.round(600*aspect); LH=600; }
   else { LW=600; LH=Math.round(600/aspect); }
 }
-function defenseY(){ return LH-76; }           /* 防线（城墙）所在高度，下方营地区收窄不挡图标 */
-function frontY(){ return LH-208; }            /* 部队列阵线（防线前方） */
+function defenseY(){ return LH-52; }           /* 防线（城墙）所在高度，下方营地区收窄不挡图标 */
+function frontY(){ return LH-184; }            /* 部队列阵线（防线前方） */
 function laneX(lane,routes){ return LW*(routes<=1?0.5:0.12+0.76*lane/(routes-1)); }
 function layoutTowers(){
   if(!B) return;
@@ -2400,7 +2420,7 @@ function startBattle(level){
     for(var i=0;i<n;i++) troops.push(makeUnit(kind,LW/2+offs[i].x,frontY()+offs[i].y,mine,offs[i]));
   });
   var poolLv=poolLevel(poolMerged());
-  var fortBase=150000+((level.line==="main"?(mine.buildings.hq+other.buildings.hq):mine.buildings.hq*1.6))*15000
+  var fortBase=150000+((level.line==="main"?(bldEff(mine.buildings.hq)+bldEff(other.buildings.hq)):bldEff(mine.buildings.hq)*1.6))*25000
     +poolLv*30000;
   B={
     t:0, wave:0, phase:"banner", phaseT:0, paused:false, over:false, poolLv:poolLv,
@@ -2643,8 +2663,8 @@ function battleStep(dt){
     var range=tw.kind==="mg"?265:295, t=nearestEnemy(tw.x,tw.y,range);
     if(!t) return;
     var poolMul=1+(B.poolLv||1)*0.15;
-    if(tw.kind==="mg"){ shoot(tw,t,(1200+tw.lv*700)*poolMul,"#a8e6ff",700,0,8); tw.cd=Math.max(.16,.42-tw.lv*.05); }
-    else { shoot(tw,t,(3800+tw.lv*2000)*poolMul,"#ffb84d",400,58,8); tw.cd=Math.max(.9,1.7-tw.lv*.16); }
+    if(tw.kind==="mg"){ shoot(tw,t,1900*bldEff(tw.lv)*poolMul,"#a8e6ff",700,0,8); tw.cd=Math.max(.14,.42-Math.min(tw.lv,20)*.014); }
+    else { shoot(tw,t,5800*bldEff(tw.lv)*poolMul,"#ffb84d",400,58,8); tw.cd=Math.max(.8,1.7-Math.min(tw.lv,20)*.045); }
   });
   /* 敌人：从上方直扑下方防线，路上打部队/英雄 */
   var fort={x:LW/2,y:defenseY()};
@@ -2809,14 +2829,7 @@ function drawBattle(){
   for(var bx=8;bx<LW-20;bx+=44) ctx.fillRect(bx,dy-9,26,10);
   ctx.strokeStyle="#c9a227"; ctx.lineWidth=2.5;
   ctx.beginPath(); ctx.moveTo(0,dy); ctx.lineTo(LW,dy); ctx.stroke();
-  if(B.level&&B.level.line==="main"){
-    drawMiniCamp(LW*0.25,dy+28,v1Of("dad"),"爸爸");
-    drawMiniCamp(LW*0.75,dy+28,v1Of("child"),"铭阳");
-    drawFortHp(LW*0.25,dy+58);
-  } else {
-    drawMiniCamp(LW/2,dy+28,state.mine,state.me==="dad"?"爸爸":"铭阳");
-    drawFortHp(LW/2,dy+58);
-  }
+  drawCampRow(dy+30); /* 营地+血量一排，战场空间最大化 */
   /* 塔 */
   B.towers.forEach(function(tw){
     ctx.font="48px serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
@@ -2866,26 +2879,39 @@ function drawBattle(){
     ctx.globalAlpha=1;
   }
 }
-function drawMiniCamp(cx,cy,v,label){
-  /* 图标+文字横向一排，不占纵向空间 */
-  ctx.textAlign="center"; ctx.textBaseline="middle";
-  ctx.font="26px serif";
-  ctx.shadowColor="rgba(255,210,90,.8)"; ctx.shadowBlur=8;
-  ctx.fillText("🏛️",cx-96,cy); ctx.shadowBlur=0;
-  ctx.font="bold 15px sans-serif"; ctx.fillStyle="#ffe9a8";
-  ctx.fillText(label+"营地 Lv."+(v.buildings.hq||1),cx-18,cy);
-  ctx.font="15px serif";
-  ctx.fillText("🌾🪵⛏️🏦",cx+72,cy);
-}
-function drawFortHp(cx,cy){
-  var w=Math.min(250,LW*0.36), h=19, pct=Math.max(0,Math.min(1,B.fortHp/B.fortMax));
-  ctx.fillStyle="rgba(0,0,0,.62)"; roundRect(cx-w/2,cy-h/2,w,h,10); ctx.fill();
-  ctx.strokeStyle="#c9a227"; ctx.lineWidth=2; roundRect(cx-w/2,cy-h/2,w,h,10); ctx.stroke();
-  if(pct>0){ ctx.save(); roundRect(cx-w/2,cy-h/2,w,h,10); ctx.clip();
-    ctx.fillStyle=pct>0.35?"#2e9d5b":"#e05a6b"; ctx.fillRect(cx-w/2,cy-h/2,w*pct,h); ctx.restore(); }
-  ctx.font="bold 14px sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillStyle="#fff3d6";
-  ctx.shadowColor="rgba(0,0,0,.8)"; ctx.shadowBlur=3;
-  ctx.fillText("🏰 营地血量 "+fmt(Math.max(0,B.fortHp))+" / "+fmt(B.fortMax),cx,cy+1); ctx.shadowBlur=0;
+function drawCampRow(cy){
+  /* 一排：[🏛️ 爸爸营地 Lv.x] [🏰 血条 数字] [铭阳营地 Lv.x 🏛️]，主线双营地同排 */
+  var main=B.level&&B.level.line==="main";
+  var pct=Math.max(0,Math.min(1,B.fortHp/B.fortMax));
+  ctx.textBaseline="middle";
+  function campLabel(v,label,align,x){
+    ctx.textAlign=align;
+    ctx.font="24px serif"; ctx.shadowColor="rgba(255,210,90,.8)"; ctx.shadowBlur=8;
+    ctx.fillText("🏛️",x,cy); ctx.shadowBlur=0;
+    ctx.font="bold 15px sans-serif"; ctx.fillStyle="#ffe9a8";
+    ctx.fillText(label+"营地 Lv."+(v.buildings.hq||1), align==="left"?x+20:x-20, cy);
+  }
+  function hpBarRow(cx,w){
+    var h=20;
+    ctx.fillStyle="rgba(0,0,0,.62)"; roundRect(cx-w/2,cy-h/2,w,h,10); ctx.fill();
+    ctx.strokeStyle="#c9a227"; ctx.lineWidth=2; roundRect(cx-w/2,cy-h/2,w,h,10); ctx.stroke();
+    if(pct>0){ ctx.save(); roundRect(cx-w/2,cy-h/2,w,h,10); ctx.clip();
+      ctx.fillStyle=pct>0.35?"#2e9d5b":"#e05a6b"; ctx.fillRect(cx-w/2,cy-h/2,w*pct,h); ctx.restore(); }
+    ctx.font="bold 13.5px sans-serif"; ctx.textAlign="center"; ctx.fillStyle="#fff3d6";
+    ctx.shadowColor="rgba(0,0,0,.85)"; ctx.shadowBlur=3;
+    ctx.fillText("🏰 营地血量 "+fmt(Math.max(0,B.fortHp))+" / "+fmt(B.fortMax),cx,cy+1); ctx.shadowBlur=0;
+  }
+  if(main){
+    campLabel(v1Of("dad"),"爸爸","left",18);
+    campLabel(v1Of("child"),"铭阳","right",LW-18);
+    hpBarRow(LW/2,Math.min(300,Math.max(190,LW-330)));
+  } else {
+    var label=state.me==="dad"?"爸爸":"铭阳";
+    var barW=Math.min(320,Math.max(210,LW*0.42));
+    var total=170+barW, x0=LW/2-total/2;
+    campLabel(state.mine,label,"left",x0+14);
+    hpBarRow(x0+170+barW/2,barW);
+  }
 }
 function roundRect(x,y,w,h,r){
   ctx.beginPath();
@@ -3341,8 +3367,8 @@ function answerQuiz(btn,choice){
   });
   if(ok){
     quiz.streak++; quiz.right++; noteQuizRight();
-    var star=Math.round((3+Math.min(5,quiz.streak))*(1+lv*0.2));
-    var coin=Math.round((3000+quiz.streak*1000)*(1+lv*0.2));
+    var star=Math.round((3+Math.min(5,quiz.streak))*(1+academyBonus(lv)/100));
+    var coin=Math.round((3000+quiz.streak*1000)*(1+academyBonus(lv)/100));
     v.res.star+=star; v.res.coin+=coin; quiz.starGot+=star; quiz.coinGot+=coin;
     sfx("right");
     $("quiz-msg").textContent="🎉 答对啦！⭐+"+star+" 星辉，🪙+"+fmt(coin)+" 军费"
