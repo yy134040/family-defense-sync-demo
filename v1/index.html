@@ -625,6 +625,125 @@
     #panel-info{ grid-template-rows:27px 22px 27px; }
     .panel-btns button{ height:46px; }
   }
+
+  /* ===== 按钮系统 v3（gamedev-router→gamedev-game-ui-ux / game-ui-design）=====
+     造型语言：普通功能=斜切角军事牌；出征/主行动=红金盾形；返回=箭头形；
+     图标小钮=六边形；抽卡=星辉闪光牌；关卡节点/技能=圆形（保留）。
+     同档等宽等高、文案统一四字、容器网格排布，杜绝空白占位与大小不一。 */
+  button{ border-radius:0; box-shadow:none;
+    clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px);
+    filter:drop-shadow(0 2px 0 rgba(0,0,0,.5));
+    display:inline-flex; align-items:center; justify-content:center; gap:5px;
+    text-align:center; line-height:1.2; }
+  button:active{ transform:translateY(1px); filter:drop-shadow(0 1px 0 rgba(0,0,0,.5)) brightness(1.18); }
+  button:focus-visible{ outline:none; filter:drop-shadow(0 0 7px var(--gold-l)) brightness(1.25); }
+  /* 主行动：红金盾形（下尖） */
+  button.big{ border-radius:0; padding-bottom:16px;
+    clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 14px,100% calc(100% - 16px),50% 100%,0 calc(100% - 16px),0 14px);
+    background:linear-gradient(180deg,#a83a55,#6e1f38 60%,#57162c); border-color:#ffb84d;
+    filter:drop-shadow(0 3px 0 rgba(0,0,0,.55)) drop-shadow(0 0 9px rgba(255,150,60,.45)); }
+  /* 返回：箭头形 */
+  #btn-chapter-back,#btn-cards-back,#btn-gear-back,#btn-quiz-back,#btn-pool-back,#btn-parent-back,#btn-back{
+    clip-path:polygon(16px 0,100% 0,100% 100%,16px 100%,0 50%);
+    padding-left:22px; padding-right:12px; }
+  /* 图标小钮：六边形 */
+  #btn-sound,#btn-pause,#btn-overview-close{
+    clip-path:polygon(26% 0,74% 0,100% 50%,74% 100%,26% 100%,0 50%); padding:0; }
+  /* 抽卡：星辉闪光 */
+  #btn-gacha-1,#btn-gacha-10{ position:relative; overflow:hidden;
+    background:linear-gradient(115deg,#6e4a12,#a87a1e 35%,#ffd968 50%,#a87a1e 65%,#6e4a12);
+    background-size:220% 100%; color:#3a2400; border-color:#ffe27a;
+    animation:starShine 2.6s linear infinite; }
+  @keyframes starShine{ from{background-position:120% 0} to{background-position:-120% 0} }
+  #btn-parent-unlock{ height:48px; min-width:140px; }
+  /* 圆形保留：关卡节点与技能键 */
+  .node,.skill{ clip-path:none; }
+  .skill{ border-radius:50%; }
+  /* 登录卡：盾牌形等大 */
+  .login-card{ border-radius:0;
+    clip-path:polygon(0 0,100% 0,100% calc(100% - 26px),50% 100%,0 calc(100% - 26px));
+    padding-bottom:40px; flex-direction:column; }
+  /* 密码键盘等大切角 */
+  #pin-pad button{ width:100%; }
+  /* ---- 基地上方工具栏：等宽等高、无空白 ---- */
+  #base-bar{ display:flex; flex-wrap:nowrap; gap:6px; align-items:stretch; }
+  #base-bar button{ flex:1 1 0; min-width:0; height:42px; padding:0 4px; font-size:15px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:0; }
+  #base-bar #btn-battle{ flex:1.45 1 0; font-size:17px; padding:0 4px 8px; }
+  #base-bar #btn-sound{ flex:0 0 46px; font-size:17px; }
+  #base-bar #btn-logout{ opacity:.92; }
+  /* 页头返回钮统一尺寸 */
+  .page-head>button,#chapter-head>button{ flex:none; width:122px; height:42px; font-size:15px; }
+  /* 章节页签五等分 */
+  #chapter-tabs{ display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; }
+  #chapter-tabs button{ height:40px; padding:0 4px; font-size:14px; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis; }
+  /* 战斗 HUD */
+  #btn-back{ height:34px; font-size:14px; }
+  #btn-pause{ width:44px; height:34px; font-size:15px; flex:none; }
+  #cmd-switch{ border-radius:0; clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px); }
+  #cmd-switch button{ clip-path:none; filter:none; width:54px; height:32px; padding:0; font-size:13.5px; }
+  /* 抽卡栏两等分 */
+  .gacha-bar{ display:grid; grid-template-columns:1fr 1fr; gap:10px; max-width:760px; width:100%; margin:0 auto; }
+  .gacha-bar .big{ height:62px; font-size:18px; padding:0 6px 10px; white-space:nowrap; }
+  .gacha-bar .prob{ grid-column:1/-1; text-align:center; }
+  /* 设置/共同池/背包按钮同档等大 */
+  .set-row>button{ flex:none; width:132px; height:44px; padding:0 6px; font-size:14.5px; white-space:nowrap; }
+  .adj-btns{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+  .adj-btns button{ height:40px; min-width:0; padding:0 4px; }
+  .bag-item .row button{ height:40px; padding:0 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #btn-overview-close{ width:64px; height:34px; font-size:13.5px; }
+  #btn-warehouse{ height:34px; padding:0 14px; }
+  #settle-card .big,#rank-pop .big{ min-width:168px; height:60px; margin:4px; }
+  #btn-quiz-next{ min-width:150px; height:54px; }
+  /* ① 手机竖屏：工具栏 4 列网格两行排满（爸爸/铭阳/观察三种状态都不留空） */
+  @media (max-width:640px) and (orientation:portrait){
+    #base-bar{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+    #base-bar button{ height:37px; font-size:13px; padding:0 2px; }
+    #base-bar #btn-battle{ grid-column:span 2; font-size:15px; padding-bottom:7px; }
+    #base-bar #btn-sound{ font-size:15px; }
+    #base-bar.child #btn-logout{ grid-column:span 2; }
+    #btn-observe{order:1}#btn-cards{order:2}#btn-pool{order:3}#btn-parent{order:4}
+    #btn-gift{order:2}#btn-sound{order:5}#btn-logout{order:6}#btn-battle{order:7}
+    #base-bar.child #btn-sound{order:4}#base-bar.child #btn-logout{order:5}#base-bar.child #btn-battle{order:6}
+    #base-bar.observing #btn-observe{order:1}#base-bar.observing #btn-gift{order:2}
+    #base-bar.observing #btn-sound{order:3}#base-bar.observing #btn-logout{order:4}
+    .page-head>button,#chapter-head>button{ width:104px; height:38px; font-size:13.5px; }
+    #chapter-tabs button{ height:36px; font-size:11.5px; padding:0 1px; }
+    .gacha-bar .big{ height:56px; font-size:16px; }
+    .set-row>button{ width:118px; height:42px; font-size:13.5px; }
+    #btn-back{ height:31px; font-size:12.5px; padding-left:18px; }
+    #btn-pause{ width:40px; height:31px; }
+    #cmd-switch button{ width:45px; height:29px; font-size:12.5px; }
+  }
+  /* ② 手机横屏：一行等宽紧凑 */
+  @media (max-height:520px) and (orientation:landscape){
+    #base-bar button{ height:34px; font-size:13px; }
+    #base-bar #btn-battle{ font-size:14.5px; padding-bottom:6px; }
+    #base-bar #btn-sound{ flex-basis:40px; }
+    .page-head>button,#chapter-head>button{ width:108px; height:36px; font-size:13.5px; }
+    #chapter-tabs button{ height:34px; font-size:12.5px; }
+    .gacha-bar .big{ height:50px; font-size:16px; }
+    .set-row>button{ height:40px; }
+  }
+  /* ③ iPad 竖屏：放大一档 */
+  @media (min-width:641px) and (max-width:1024px) and (orientation:portrait){
+    #base-bar button{ height:48px; font-size:16.5px; }
+    #base-bar #btn-battle{ font-size:19px; }
+    #base-bar #btn-sound{ flex-basis:54px; }
+    .page-head>button,#chapter-head>button{ width:136px; height:46px; font-size:16px; }
+    #chapter-tabs button{ height:44px; font-size:15.5px; }
+    .gacha-bar .big{ height:68px; font-size:20px; }
+  }
+  /* ④ iPad 横屏 */
+  @media (min-width:641px) and (min-height:521px) and (orientation:landscape){
+    #base-bar button{ height:46px; font-size:16px; }
+    #base-bar #btn-battle{ font-size:18.5px; }
+    #base-bar #btn-sound{ flex-basis:52px; }
+    .page-head>button,#chapter-head>button{ width:132px; height:44px; font-size:15.5px; }
+    #chapter-tabs button{ height:42px; font-size:15px; }
+    .gacha-bar .big{ height:66px; font-size:19px; }
+  }
 </style>
 </head>
 <body>
@@ -660,14 +779,14 @@
   </div>
   <div id="status">正在连接云端…</div>
   <div id="base-bar">
-    <button id="btn-observe">👀 观察对方基地</button>
-    <button id="btn-cards">🎴 图鉴/抽卡</button>
-    <button id="btn-pool">🏦 共同池</button>
+    <button id="btn-observe">👀 观察基地</button>
+    <button id="btn-cards">🎴 卡牌图鉴</button>
+    <button id="btn-pool">🏦 共同防线</button>
     <button id="btn-sound" title="音效开关">🔊</button>
     <button id="btn-parent" style="display:none">⚙️ 家长设置</button>
-    <button id="btn-gift" style="display:none">🎁 赠送军费 5,000</button>
+    <button id="btn-gift" style="display:none" title="赠送 5,000 军费">🎁 赠送军费</button>
     <button class="big" id="btn-battle">⚔️ 出征防守</button>
-    <button id="btn-logout">退出/切换账号</button>
+    <button id="btn-logout">🔄 切换账号</button>
   </div>
   <div id="map">
     <div class="half dad" id="base-view"></div>
@@ -679,13 +798,13 @@
 </div>
 <div id="toast"></div>
 <div id="overview"><div id="overview-card">
-  <h3>📦 资源总览 <button id="btn-overview-close">✕ 关闭</button></h3>
+  <h3>📦 资源总览 <button id="btn-overview-close">关闭</button></h3>
   <div id="overview-rows"></div>
 </div></div>
 
 <div id="chapter">
   <div id="chapter-head">
-    <button id="btn-chapter-back">← 返回基地</button>
+    <button id="btn-chapter-back">返回基地</button>
     <h2 id="chapter-title">🌿 第一章 · 草原防线</h2>
     <span class="sub">中间主线父子共同作战 · 左右分线各自推进</span>
   </div>
@@ -697,7 +816,7 @@
 <div id="battle">
   <canvas id="cv"></canvas>
   <div id="battle-top">
-    <button id="btn-back">← 返回</button>
+    <button id="btn-back">返回</button>
     <span class="b-pill" id="wave-txt">第 1 波</span>
     <div id="fort-bar-wrap"><div id="fort-bar"></div><span id="fort-txt">双子营地</span></div>
     <div id="cmd-switch">
@@ -718,13 +837,13 @@
   <div id="settle"><div id="settle-card">
     <h2 id="settle-title">胜利！</h2>
     <p id="settle-body"></p>
-    <button class="big" id="btn-settle-ok">回章节地图</button>
+    <button class="big" id="btn-settle-ok">返回章节</button>
   </div></div>
 </div>
 
 <div id="cards-page" class="page-full">
   <div class="page-head">
-    <button id="btn-cards-back">← 返回基地</button>
+    <button id="btn-cards-back">返回基地</button>
     <h2>🎴 部队卡牌图鉴</h2>
     <span class="sub">抽卡解锁新兵种 · 重复卡自动升星 · 属性倍增</span>
     <span class="spacer"><span class="power-pill" id="cards-power">🔥 总战力 0</span><span class="pill" id="cards-star">⭐ 0</span></span>
@@ -732,14 +851,14 @@
   <div id="card-grid"></div>
   <div id="card-detail"></div>
   <div class="gacha-bar">
-    <button class="big" id="btn-gacha-1">⭐ 单抽 · 20 星辉</button>
-    <button class="big" id="btn-gacha-10">⭐ 十连抽 · 180 星辉（保底 SR）</button>
-    <span class="prob">概率：SSR 3% · SR 12% · R 35% · N 50% · 抽卡附带掉装备</span>
+    <button class="big" id="btn-gacha-1">⭐ 单抽 20</button>
+    <button class="big" id="btn-gacha-10">⭐ 十连 180</button>
+    <span class="prob">十连保底 SR · 概率 SSR 3% / SR 12% / R 35% / N 50% · 附带掉装备</span>
   </div>
 </div>
 <div id="gear-page" class="page-full">
   <div class="page-head">
-    <button id="btn-gear-back">← 返回基地</button>
+    <button id="btn-gear-back">返回基地</button>
     <h2>🛡️ 指挥官装备</h2>
     <span class="sub">换上好装备，指挥官攻击/生命/暴击大涨</span>
     <span class="spacer"><span class="power-pill" id="gear-power">🔥 指挥官战力 0</span><span class="pill" id="gear-star">⭐ 0</span></span>
@@ -753,13 +872,13 @@
 <div id="gacha-result"><div id="gacha-box">
   <h2 id="gacha-title">🎉 抽卡结果</h2>
   <div id="gacha-cards"></div>
-  <p><button class="big" id="btn-gacha-ok">收下！</button></p>
+  <p><button class="big" id="btn-gacha-ok">收下奖励</button></p>
 </div></div>
 
 
 <div id="quiz-page" class="page-full">
   <div class="page-head">
-    <button id="btn-quiz-back">← 返回基地</button>
+    <button id="btn-quiz-back">返回基地</button>
     <h2>🎓 答题学院</h2>
     <span class="sub">答对得星辉和军费 · 连对奖励翻倍</span>
     <span class="spacer"><span class="power-pill" id="quiz-streak">🔥 连对 0</span><span class="pill" id="quiz-prog">第 1 / 10 题</span></span>
@@ -767,12 +886,12 @@
   <div id="quiz-body">
     <div id="quiz-q"></div>
     <div id="quiz-opts"></div>
-    <div id="quiz-foot"><div id="quiz-msg"></div><button class="big" id="btn-quiz-next" style="display:none">下一题 →</button></div>
+    <div id="quiz-foot"><div id="quiz-msg"></div><button class="big" id="btn-quiz-next" style="display:none">继续答题</button></div>
   </div>
 </div>
 <div id="pool-page" class="page-full">
   <div class="page-head">
-    <button id="btn-pool-back">← 返回基地</button>
+    <button id="btn-pool-back">返回基地</button>
     <h2>🏦 共同池 · 共同防线</h2>
     <span class="sub">父子一起捐，防线越来越强</span>
     <span class="spacer"><span class="power-pill" id="pool-level">🛡️ 防线 Lv.1</span></span>
@@ -781,7 +900,7 @@
 </div>
 <div id="parent-page" class="page-full">
   <div class="page-head">
-    <button id="btn-parent-back">← 返回基地</button>
+    <button id="btn-parent-back">返回基地</button>
     <h2>⚙️ 家长设置</h2>
     <span class="sub">只有爸爸能进</span>
   </div>
@@ -790,7 +909,7 @@
 <div id="rank-pop"><div id="settle-card">
   <h2 id="rank-pop-title">🎖️ 军衔晋升！</h2>
   <p id="rank-pop-body"></p>
-  <button class="big" id="btn-rank-ok">太棒了！</button>
+  <button class="big" id="btn-rank-ok">继续前进</button>
 </div></div>
 <script>
 "use strict";
@@ -1288,7 +1407,7 @@ function renderPanel(){
       +' · '+rankOf(ov).badge+" "+rankOf(ov).name+' · 🎴 图鉴 '+collectedCount(ov)+'/9 · 🔥 战力 '+fmt(totalPower(ov))
       +' · 🏆 胜场 '+(ov.wins||0)
       +(orow&&orow.updated_at?' · 最近更新 '+new Date(orow.updated_at).toLocaleTimeString("zh-CN"):"")+'</div>'
-      +'<div class="p-cost"><span class="cost-label">点上方「🎁 赠送军费」可以帮'+oName+'一把</span></div>';
+      +'<div class="p-cost"><span class="cost-label">点上方「🎁 赠送军费」送 5,000 军费帮'+oName+'一把</span></div>';
     return;
   }
   var v=state.mine, k=state.selected, b=BUILDINGS[k], lv=v.buildings[k]||0;
@@ -1320,7 +1439,7 @@ function renderPanel(){
   }
   if(lv<b.max){
     var c2=buildCost(k,lv+1);
-    addBtn(lv===0?"🏗️ 建造":"⬆️ 升级", function(){ buildOrUpgrade(k); }, !canAfford(v,c2));
+    addBtn(lv===0?"🏗️ 建造建筑":"⬆️ 升级建筑", function(){ buildOrUpgrade(k); }, !canAfford(v,c2));
   }
   if(k==="academy"){
     if(!quizEnabled()) desc="家长已关闭答题，学院休息中（不影响其他玩法）";
@@ -1329,11 +1448,11 @@ function renderPanel(){
       addBtn("🎓 开始答题<br><small>语数英 · 连对翻倍</small>", function(){ openQuiz(); }, false);
   }
   if(k==="equip" && lv>0){
-    addBtn("🎽 换装备<br><small>战力 🔥"+fmt(commanderPower(v))+"</small>", function(){ openGear(); }, false);
+    addBtn("🎽 更换装备<br><small>战力 🔥"+fmt(commanderPower(v))+"</small>", function(){ openGear(); }, false);
   }
   if(k==="barracks" && lv>0){
-    addBtn("🪖 招步兵<br><small>"+costText(TROOPS.inf.cost,v)+"</small>", function(){ recruit("inf"); }, !canAfford(v,TROOPS.inf.cost));
-    addBtn("🛡️ 造坦克<br><small>"+costText(TROOPS.tank.cost,v)+"</small>", function(){ recruit("tank"); }, !canAfford(v,TROOPS.tank.cost));
+    addBtn("🪖 招募步兵<br><small>"+costText(TROOPS.inf.cost,v)+"</small>", function(){ recruit("inf"); }, !canAfford(v,TROOPS.inf.cost));
+    addBtn("🛡️ 制造坦克<br><small>"+costText(TROOPS.tank.cost,v)+"</small>", function(){ recruit("tank"); }, !canAfford(v,TROOPS.tank.cost));
   }
 }
 function otherOf(p){ return p==="dad"?"child":"dad"; }
@@ -1342,7 +1461,8 @@ function renderAll(){
   var viewing = state.viewing || state.me || "dad";
   renderBase(viewing); renderResources(); renderPanel();
   var observing = state.loggedIn && viewing!==state.me;
-  $("btn-observe").textContent = observing ? "← 回我的基地" : "👀 观察对方基地";
+  $("base-bar").className = observing ? "observing" : (state.me==="dad" ? "dad" : "child");
+  $("btn-observe").textContent = observing ? "🏠 返回基地" : "👀 观察基地";
   $("btn-gift").style.display = observing ? "" : "none";
   $("btn-battle").style.display = observing ? "none" : "";
   $("btn-cards").style.display = observing ? "none" : "";
@@ -2204,7 +2324,7 @@ function renderCards(){
     +'<span class="chip">🔥 战力 '+fmt(c.power*mul)+'</span><span class="chip">部队 ×'+fmt(v.troops[k]||0)+'</span></div>'
     +'<div class="d-row d-stars">'+c.desc+(cnt>0&&st<5?" · 再抽 1 张升星，属性大涨！":cnt>0?" · 已满星！":"")+'</div>'
     +'</div>'
-    +(cnt>0?'<button class="big" id="btn-card-recruit">'+def.icon+" 招募<br><small>"+costText(def.cost,v)+"</small></button>"
+    +(cnt>0?'<button class="big" id="btn-card-recruit">'+def.icon+" 招募部队<br><small>"+costText(def.cost,v)+"</small></button>"
            :'<button class="big" disabled>🔒 未解锁</button>');
   var rb=$("btn-card-recruit");
   if(rb){ rb.disabled=!canAfford(v,def.cost);
@@ -2285,8 +2405,8 @@ function renderGear(){
       +'<span class="chip">'+g.rar+" · "+GEAR_SLOTS[g.slot]+'</span>'
       +(better?' <span class="chip">⬆️ 更强</span>':"")
       +'<div class="gstat">'+gearStatText(g)+'</div>'
-      +'<div class="row"><button data-equip="'+i+'">🎽 换上</button>'
-      +'<button data-sell="'+i+'">♻️ 分解 +'+GEAR_SELL[g.rar]+'⭐</button></div></div>';
+      +'<div class="row"><button data-equip="'+i+'">🎽 换上装备</button>'
+      +'<button data-sell="'+i+'">♻️ 分解装备 +'+GEAR_SELL[g.rar]+'⭐</button></div></div>';
   }).join(""):'<div class="bag-empty">背包空空的，去抽卡或打关卡掉装备吧！</div>';
   document.querySelectorAll("#bag-list [data-equip]").forEach(function(b){
     b.onclick=function(){ equipFromBag(+b.getAttribute("data-equip")); };
@@ -2430,7 +2550,7 @@ function answerQuiz(btn,choice){
   $("quiz-streak").textContent="🔥 连对 "+quiz.streak;
   saveMine(true); renderResources();
   var nb=$("btn-quiz-next");
-  nb.textContent=quiz.n>=10?"看成绩 🏆":"下一题 →";
+  nb.textContent=quiz.n>=10?"查看成绩":"继续答题";
   nb.style.display="";
 }
 function finishQuiz(){
@@ -2444,7 +2564,7 @@ function finishQuiz(){
   $("quiz-opts").innerHTML="";
   $("quiz-msg").textContent="共获得 ⭐"+quiz.starGot+" 星辉 + 🪙"+fmt(quiz.coinGot)+" 军费"
     +(bonusStar?"（含优秀奖 ⭐"+bonusStar+"）":"")+"，去抽卡吧！";
-  var nb=$("btn-quiz-next"); nb.textContent="再来一轮 🎓"; nb.style.display="";
+  var nb=$("btn-quiz-next"); nb.textContent="再来一轮"; nb.style.display="";
   quiz.n=0; quiz.right=0; quiz.streak=0; quiz.starGot=0; quiz.coinGot=0;
 }
 
@@ -2470,9 +2590,9 @@ function renderPool(){
     +'<div class="set-row"><span class="grow">⭐ 星辉池<small>爸爸捐 '+fmt(pool.dadStar)+' · 铭阳捐 '+fmt(pool.childStar)+'</small></span><b>'+fmt(pool.star)+'</b></div></div>'
     +'<div class="set-card"><h3>🎁 我来捐一点</h3>'
     +'<div class="set-row"><span class="grow">捐军费<small>我有 🪙'+fmt(v.res.coin)+'</small></span>'
-    +'<button id="btn-donate-coin" '+(v.res.coin<10000?"disabled":"")+'>捐 🪙10,000</button></div>'
+    +'<button id="btn-donate-coin" '+(v.res.coin<10000?"disabled":"")+'>捐出军费</button></div>'
     +'<div class="set-row"><span class="grow">捐星辉<small>我有 ⭐'+fmt(v.res.star)+' · 1 星辉 = 500 贡献</small></span>'
-    +'<button id="btn-donate-star" '+(v.res.star<20?"disabled":"")+'>捐 ⭐20</button></div></div>';
+    +'<button id="btn-donate-star" '+(v.res.star<20?"disabled":"")+'>捐出星辉</button></div></div>';
   var bc=$("btn-donate-coin"), bs=$("btn-donate-star");
   if(bc) bc.onclick=function(){ donate("coin",10000); };
   if(bs) bs.onclick=function(){ donate("star",20); };
@@ -2521,13 +2641,13 @@ function renderParent(){
   body.innerHTML=
     '<div class="set-card"><h3>🎓 答题学院</h3>'
     +'<div class="set-row"><span class="grow">开启答题<small>关掉后学院入口隐藏，不影响其他玩法进度</small></span>'
-    +'<button id="btn-set-quiz" class="'+(st.quiz?"on":"")+'">'+(st.quiz?"✅ 已开启":"⛔ 已关闭")+'</button></div></div>'
+    +'<button id="btn-set-quiz" class="'+(st.quiz?"on":"")+'">'+(st.quiz?"✅ 答题开启":"⛔ 答题关闭")+'</button></div></div>'
     +resAdjustHtml()
     +'<div class="set-card"><h3>🧹 清记录</h3>'
     +'<div class="set-row"><span class="grow">清爸爸关卡记录<small>章节进度/胜场清零，建筑资源保留</small></span>'
-    +'<button class="danger" id="btn-clear-dad">'+(clearArm==="dad"?"⚠️ 再点一次确认":"清爸爸")+'</button></div>'
+    +'<button class="danger" id="btn-clear-dad">'+(clearArm==="dad"?"⚠️ 再次确认":"清除记录")+'</button></div>'
     +'<div class="set-row"><span class="grow">清铭阳关卡记录<small>章节进度/胜场清零，建筑资源保留</small></span>'
-    +'<button class="danger" id="btn-clear-child">'+(clearArm==="child"?"⚠️ 再点一次确认":"清铭阳")+'</button></div></div>';
+    +'<button class="danger" id="btn-clear-child">'+(clearArm==="child"?"⚠️ 再次确认":"清除记录")+'</button></div></div>';
   $("btn-set-quiz").onclick=function(){
     state.mine.settings.quiz=!state.mine.settings.quiz;
     saveMine(true); renderParent(); renderAll();
@@ -2572,7 +2692,7 @@ function resAdjustHtml(){
         return '<option value="'+k+'">'+RES[k].icon+RES[k].name+'</option>'; }).join("")+'</select>'
     +'<input id="adj-custom-amt" type="number" inputmode="numeric" placeholder="如 50000 或 -5000">'
     +'<button id="btn-adj-custom" class="'+(adjArm==="custom"?"on":"")+'">'
-    +(adjArm==="custom"?"⚠️ 再点确认":"应用")+'</button></div></div>';
+    +(adjArm==="custom"?"⚠️ 再次确认":"应用调整")+'</button></div></div>';
 }
 function bindResAdjust(){
   document.querySelectorAll("[data-adj-target]").forEach(function(b){
