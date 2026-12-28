@@ -1130,6 +1130,39 @@
   .gear-slot.skin-slot.on{ outline:3px solid #ffe27a; }
   .gear-slot .row button{ width:100%; height:40px; padding:0 4px; white-space:nowrap; }
   .node.miniboss{ border-color:#ffb84d; color:#ffb84d; }
+
+  /* ===== 本轮：顶栏材料/兵力框均匀对齐、招募材料逐行、强化按钮不出格 ===== */
+  #topbar{ width:100%; }
+  #topbar .res-main{ display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px; width:100%; margin:0; }
+  #topbar .res-main .pill, #btn-warehouse{ height:34px; min-width:0; border-radius:8px; padding:0 2px; display:flex; align-items:center; justify-content:center; gap:3px; white-space:nowrap; overflow:hidden; font-size:14px; line-height:1; }
+  #btn-warehouse{ width:auto; }
+  #troop-strip{ display:grid; grid-template-columns:repeat(9,minmax(0,1fr)); gap:6px; width:100%; }
+  #troop-strip .pill{ height:30px; min-width:0; border-radius:8px; padding:0 1px; display:flex; align-items:center; justify-content:center; white-space:nowrap; overflow:hidden; line-height:1; }
+  .gear-slot .row{ width:100%; }
+  .gear-slot .row button{ font-size:14px; line-height:1.2; white-space:nowrap; overflow:hidden; }
+  #card-detail{ height:172px; min-height:172px; }
+  #card-detail .info{ grid-template-rows:30px 28px 52px 30px; }
+  #card-detail .big.recruit-btn{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; line-height:1.25; white-space:normal; overflow:hidden; font-size:16px; }
+  #card-detail .big.recruit-btn small{ display:block; font-size:12.5px; line-height:1.45; font-weight:800; }
+  #card-detail .cost-line{ display:block; white-space:nowrap; }
+  #card-detail .cost-line.lack{ color:#ff9aa8; }
+  @media (min-width:900px){
+    #topbar .res-main .pill, #btn-warehouse{ height:38px; font-size:16px; }
+    #troop-strip .pill{ height:34px; }
+    #card-detail{ height:152px; min-height:152px; }
+    #card-detail .info{ grid-template-rows:30px 28px 36px 30px; }
+  }
+  @media (max-width:640px) and (orientation:portrait){
+    #topbar .res-main{ gap:4px; } #troop-strip{ gap:4px; }
+    #topbar .res-main .pill, #btn-warehouse{ height:32px; font-size:12px; }
+    #troop-strip .pill{ height:28px; font-size:11px; }
+  }
+  @media (max-height:520px) and (orientation:landscape){
+    #card-detail{ height:138px; min-height:138px; }
+    #card-detail .info{ grid-template-rows:26px 24px 40px 26px; }
+    #card-detail .big.recruit-btn{ font-size:14px; }
+    #card-detail .big.recruit-btn small{ font-size:11px; line-height:1.35; }
+  }
 </style>
 </head>
 <body>
@@ -1348,15 +1381,15 @@ function buildCost(key, toLv){
 }
 /* 部队数值大数字版：内部战斗数值整体×100，平衡等比，飘字/战力夸张爽快 */
 var TROOPS = {
-  inf:     {icon:"🪖",name:"步兵",  cost:{food:300,coin:200},   hp:7800,  dmg:900,  range:95,  rate:0.8, speed:82, row:-34, size:42},
-  mg:      {icon:"🔫",name:"机枪兵",cost:{food:900,coin:1800},  hp:6800,  dmg:650,  range:120, rate:0.32,speed:86, row:-20, size:42},
-  engineer:{icon:"🔧",name:"工程兵",cost:{food:450,coin:500},   hp:9500,  dmg:700,  range:90,  rate:0.9, speed:78, row:-6,  size:42},
-  medic:   {icon:"⛑️",name:"医疗兵",cost:{food:1100,coin:2600}, hp:7200,  dmg:0,    range:150, rate:1.4, speed:84, row:8,   size:42, heal:5200},
-  sniper:  {icon:"🎯",name:"狙击手",cost:{food:1600,coin:5200,star:15},  hp:6000,  dmg:4600, range:300, rate:2.2, speed:72, row:22,  size:42},
-  armored: {icon:"🚙",name:"装甲车",cost:{food:2400,coin:9000},  hp:26000, dmg:1900, range:140, rate:1.1, speed:118,row:34,  size:52},
-  tank:    {icon:"🛡️",name:"坦克",  cost:{food:2600,coin:11000,star:20},  hp:26000, dmg:2200, range:130, rate:1.5, speed:46, row:46,  size:54},
-  artillery:{icon:"💣",name:"火炮", cost:{food:3400,coin:16000,star:25}, hp:15000, dmg:5200, range:320, rate:2.6, speed:38, row:60,  size:54, splash:70},
-  heli:    {icon:"🚁",name:"直升机",cost:{food:6000,coin:38000,star:60}, hp:22000, dmg:3400, range:220, rate:0.7, speed:165,row:-78, size:56, splash:40}
+  inf:     {icon:"🪖",name:"步兵",  cost:{food:1500,coin:1000},   hp:7800,  dmg:900,  range:95,  rate:0.8, speed:82, row:-34, size:42},
+  mg:      {icon:"🔫",name:"机枪兵",cost:{food:6000,coin:12000},  hp:6800,  dmg:650,  range:120, rate:0.32,speed:86, row:-20, size:42},
+  engineer:{icon:"🔧",name:"工程兵",cost:{food:2200,coin:2500},   hp:9500,  dmg:700,  range:90,  rate:0.9, speed:78, row:-6,  size:42},
+  medic:   {icon:"⛑️",name:"医疗兵",cost:{food:7500,coin:18000,star:10}, hp:7200,  dmg:0,    range:150, rate:1.4, speed:84, row:8,   size:42, heal:5200},
+  sniper:  {icon:"🎯",name:"狙击手",cost:{food:12000,coin:38000,star:60},  hp:6000,  dmg:4600, range:300, rate:2.2, speed:72, row:22,  size:42},
+  armored: {icon:"🚙",name:"装甲车",cost:{food:18000,coin:65000,star:70},  hp:26000, dmg:1900, range:140, rate:1.1, speed:118,row:34,  size:52},
+  tank:    {icon:"🛡️",name:"坦克",  cost:{food:22000,coin:90000,star:110},  hp:26000, dmg:2200, range:130, rate:1.5, speed:46, row:46,  size:54},
+  artillery:{icon:"💣",name:"火炮", cost:{food:30000,coin:140000,star:160}, hp:15000, dmg:5200, range:320, rate:2.6, speed:38, row:60,  size:54, splash:70},
+  heli:    {icon:"🚁",name:"直升机",cost:{food:55000,coin:320000,star:380}, hp:22000, dmg:3400, range:220, rate:0.7, speed:165,row:-78, size:56, splash:40}
 };
 var TROOP_KINDS=["inf","mg","engineer","medic","sniper","armored","tank","artillery","heli"];
 /* ===== 部队卡牌：9 兵种，稀有度 N/R/SR/SSR，重复升星属性倍增 ===== */
@@ -1713,6 +1746,12 @@ function costText(cost, v){
     var lack = v && (v.res[r]||0) < cost[r];
     return '<span class="'+(lack?"lack":"")+'">'+RES[r].icon+" "+fmt(cost[r])+"</span>";
   }).join(" ");
+}
+function costLines(cost, v){
+  return Object.keys(cost).map(function(r){
+    var lack = v && (v.res[r]||0) < cost[r];
+    return '<span class="cost-line'+(lack?" lack":"")+'">'+RES[r].icon+" "+RES[r].name+" "+fmt(cost[r])+"</span>";
+  }).join("");
 }
 function costChips(cost, v){
   return Object.keys(cost).map(function(r){
@@ -2336,12 +2375,16 @@ function nextWave(){
 }
 function spawnEnemy(kind,lane){
   var d=ENEMY[kind], scale=(1+(B.wave-1)*0.12)*B.def.hpScale*(kind==="boss"?(B.def.bossScale||1):1);
+  var bossEntry=(kind==="boss")?bossCatalogEntry(B.def.chapter,B.def.miniBoss):null;
   if(state.mine){ if(!state.mine.enemiesSeen) state.mine.enemiesSeen={};
-    var seenKey=(kind==="boss"&&B.def.finalBoss)?"final":kind;
-    state.mine.enemiesSeen[seenKey]=(state.mine.enemiesSeen[seenKey]||0)+1; }
+    var seenKey=bossEntry?bossEntry.kind:kind;
+    state.mine.enemiesSeen[seenKey]=(state.mine.enemiesSeen[seenKey]||0)+1;
+    if(bossEntry){ state.mine.enemiesSeen.boss=(state.mine.enemiesSeen.boss||0)+1;
+      if(B.def.finalBoss) state.mine.enemiesSeen.final=(state.mine.enemiesSeen.final||0)+1; } }
   var x=laneX(lane,B.def.routes)+(Math.random()-0.5)*54, y=-34;
   B.enemies.push({kind:kind,x:x,y:y,hp:d.hp*scale,maxHp:d.hp*scale,dmg:Math.round(d.dmg*(B.def.dmgScale||1)),speed:d.speed*(0.9+Math.random()*0.25)*(LH>700?1.4:1),
-                  range:d.range,rate:d.rate,cd:0,r:d.r,reward:d.reward,flash:0});
+                  range:d.range,rate:d.rate,cd:0,r:d.r,reward:d.reward,flash:0,
+                  icon:bossEntry?bossEntry.icon:d.icon,bossName:bossEntry?bossEntry.name:""});
 }
 function dist(a,b){ var dx=a.x-b.x, dy=a.y-b.y; return Math.sqrt(dx*dx+dy*dy); }
 function nearestEnemy(x,y,maxR){
@@ -2655,10 +2698,10 @@ function drawBattle(){
     var size=e.kind==="boss"?112:e.kind==="heavy"?72:e.kind==="armor"?60:e.kind==="fast"?40:44;
     ctx.font=size+"px serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
     if(e.flash>0){ ctx.shadowColor="#fff"; ctx.shadowBlur=18; }
-    ctx.fillText(ENEMY[e.kind].icon,e.x,e.y); ctx.shadowBlur=0;
+    ctx.fillText(e.icon||ENEMY[e.kind].icon,e.x,e.y); ctx.shadowBlur=0;
     hpBar(e.x,e.y-e.r-16,e.kind==="boss"?110:44,e.hp/e.maxHp,"#e05a6b");
     if(e.kind==="boss"){ ctx.font="bold 15px sans-serif"; ctx.fillStyle="#ffb84d";
-      ctx.fillText(B.def&&B.def.finalBoss?"终极机甲 BOSS":"巨型坦克 BOSS",e.x,e.y-e.r-30); }
+      ctx.fillText((e.bossName||"Boss")+" BOSS",e.x,e.y-e.r-30); }
   });
   /* 子弹/粒子/飘字 */
   B.shots.forEach(function(s){ ctx.fillStyle=s.color; ctx.shadowColor=s.color; ctx.shadowBlur=8;
@@ -2815,22 +2858,22 @@ function renderEnemyCards(v){
   var seen=v.enemiesSeen||{}, got=0;
   $("card-grid").classList.add("gear-mode");
   $("card-grid").innerHTML=ENEMY_CATALOG.map(function(e){
-    var n=seen[e.kind]||0; if(n>0) got++;
-    var d=ENEMY[e.kind==="final"?"boss":e.kind];
+    var n=enemySeenCount(seen,e); if(n>0) got++;
+    var d=e.hp?e:ENEMY[e.kind];
     return '<div class="ucard rar-'+e.rar+(n>0?"":" locked")+(enemySel===e.kind?" sel":"")+'" data-enemy-card="'+e.kind+'">'
       +'<span class="rar">'+e.rar+'</span>'+(n>0?'<span class="cnt">×'+fmt(n)+'</span>':"")
       +'<div class="disc">'+(n>0?e.icon:"❔")+'</div><div class="cname">'+(n>0?e.name:"？？？")+'</div>'
-      +'<div class="cstars">'+(n>0?"已遭遇":"未遭遇")+'</div>'
+      +'<div class="cstars">'+(e.sub?e.sub:(n>0?"已遭遇":"未遭遇"))+'</div>'
       +'<div class="cpow"><span>❤️ '+fmt(d.hp)+'</span><span>⚔️ '+fmt(d.dmg)+'</span></div></div>';
   }).join("");
   document.querySelectorAll("#card-grid .ucard").forEach(function(el){
     el.onclick=function(){ enemySel=el.getAttribute("data-enemy-card"); renderCards(); };
   });
   var e=ENEMY_CATALOG.filter(function(x){return x.kind===enemySel;})[0]||ENEMY_CATALOG[0];
-  var n=seen[e.kind]||0, d=ENEMY[e.kind==="final"?"boss":e.kind];
+  var n=enemySeenCount(seen,e), d=e.hp?e:ENEMY[e.kind];
   $("card-detail").innerHTML='<div class="info">'
     +'<div class="d-row d-name"><b>'+e.icon+" "+e.name+'</b><span class="chip">'+e.rar+' 敌人</span></div>'
-    +'<div class="d-row"><span class="chip">'+(n>0?"已遭遇 ×"+fmt(n):"🔒 还没遇到")+'</span><span class="chip">敌人图鉴 '+got+'/6</span></div>'
+    +'<div class="d-row"><span class="chip">'+(n>0?"已遭遇 ×"+fmt(n):"🔒 还没遇到")+'</span><span class="chip">敌人图鉴 '+got+'/'+ENEMY_CATALOG.length+'</span></div>'
     +'<div class="d-row d-chips"><span class="chip">❤️ 生命 '+fmt(d.hp)+'</span><span class="chip">⚔️ 攻击 '+fmt(d.dmg)+'</span>'
     +'<span class="chip">🪙 击破 +'+fmt(d.reward)+'</span></div>'
     +'<div class="d-row d-stars">'+e.desc+'</div></div>'
@@ -2882,7 +2925,7 @@ function renderCards(){
     +'<span class="chip">🔥 战力 '+fmt(c.power*mul)+'</span><span class="chip">部队 ×'+fmt(v.troops[k]||0)+'</span></div>'
     +'<div class="d-row d-stars">'+c.desc+(cnt>0&&st<5?" · 再抽1张升星！":cnt>0?" · 已满星！":"")+'</div>'
     +'</div>'
-    +(cnt>0?'<button class="big" id="btn-card-recruit">'+def.icon+" 招募部队<br><small>"+costText(def.cost,v)+"</small></button>"
+    +(cnt>0?'<button class="big recruit-btn" id="btn-card-recruit"><span>招募部队</span><small>'+costLines(def.cost,v)+"</small></button>"
            :'<button class="big" disabled>🔒 未解锁</button>');
   var rb=$("btn-card-recruit");
   if(rb){ rb.disabled=!canAfford(v,def.cost);
@@ -2957,7 +3000,7 @@ function renderGear(){
     return '<div class="gear-slot rar-'+g.rar+'"><div class="gslot-name">'+GEAR_SLOTS[sl]+" · "+g.rar+(enh>0?" · 强化+"+enh:"")+'</div>'
       +'<div class="gicon">'+g.icon+'</div><div class="gname">'+g.name+'</div>'
       +'<div class="gstat">'+gearStatText(g)+'</div>'
-      +'<div class="row"><button data-enhance="'+sl+'" '+(enh>=10||(v.res.star||0)<ecost?"disabled":"")+'>🔨 强化装备 '+(enh>=10?"已满":"⭐"+ecost)+'</button></div></div>';
+      +'<div class="row"><button data-enhance="'+sl+'" '+(enh>=10||(v.res.star||0)<ecost?"disabled":"")+'>强化装备 '+(enh>=10?"已满":"⭐"+ecost)+'</button></div></div>';
   }).join("")
   +SKINS.map(function(sk){
       var un=rankOf(v).idx>=sk.rank, on=(v.skin||"green")===sk.id;
@@ -3401,9 +3444,27 @@ var ENEMY_CATALOG=[
  {kind:"fast",name:"疾风怪",icon:"💨",rar:"R",desc:"跑得飞快，专冲防线"},
  {kind:"armor",name:"装甲怪",icon:"🚙",rar:"R",desc:"皮糙肉厚，炮塔克制"},
  {kind:"heavy",name:"重甲怪",icon:"🦏",rar:"SR",desc:"血量惊人，集火打它"},
- {kind:"boss",name:"巨型坦克",icon:"🦖",rar:"SSR",desc:"每章末关的大家伙"},
- {kind:"final",name:"终极机甲",icon:"🤖",rar:"SSR",desc:"第五章最终 Boss"}
+ {kind:"boss0mini",name:"草原蛮牛",icon:"🐂",rar:"SR",sub:"第一章小Boss",hp:61000,dmg:5200,reward:9000,desc:"第一章第5关小Boss，蛮力冲撞"},
+ {kind:"boss0big",name:"巨型坦克",icon:"🦖",rar:"SSR",sub:"第一章大Boss",hp:145000,dmg:5500,reward:12000,desc:"第一章第10关大Boss，钢铁巨兽"},
+ {kind:"boss1mini",name:"沙漠毒蝎",icon:"🦂",rar:"SR",sub:"第二章小Boss",hp:131000,dmg:7300,reward:16000,desc:"第二章第5关小Boss，毒尾横扫"},
+ {kind:"boss1big",name:"沙漠巨兽",icon:"🦕",rar:"SSR",sub:"第二章大Boss",hp:312000,dmg:7700,reward:22000,desc:"第二章第10关大Boss，黄沙霸主"},
+ {kind:"boss2mini",name:"冰原雪狼",icon:"🐺",rar:"SR",sub:"第三章小Boss",hp:201000,dmg:9400,reward:23000,desc:"第三章第5关小Boss，极寒猎手"},
+ {kind:"boss2big",name:"冰原巨熊",icon:"🐻‍❄️",rar:"SSR",sub:"第三章大Boss",hp:478000,dmg:9900,reward:32000,desc:"第三章第10关大Boss，冰原之王"},
+ {kind:"boss3mini",name:"浅海巨鲨",icon:"🦈",rar:"SR",sub:"第四章小Boss",hp:271000,dmg:11500,reward:30000,desc:"第四章第5关小Boss，深海利齿"},
+ {kind:"boss3big",name:"深海巨兽",icon:"🐙",rar:"SSR",sub:"第四章大Boss",hp:645000,dmg:12100,reward:42000,desc:"第四章第10关大Boss，触手遮天"},
+ {kind:"boss4mini",name:"城区重甲",icon:"🦾",rar:"SR",sub:"第五章小Boss",hp:341000,dmg:13600,reward:37000,desc:"第五章第5关小Boss，合金重甲"},
+ {kind:"boss4big",name:"终极机甲",icon:"🤖",rar:"SSR",sub:"第五章大Boss",hp:1055000,dmg:14300,reward:52000,desc:"第五章第10关最终大Boss"}
 ];
+function bossCatalogEntry(ch,mini){
+  var kind="boss"+ch+(mini?"mini":"big");
+  return ENEMY_CATALOG.filter(function(x){return x.kind===kind;})[0]||null;
+}
+function enemySeenCount(seen,e){
+  var n=seen[e.kind]||0;
+  if(e.kind==="boss0big"&&!n) n=seen.boss||0;
+  if(e.kind==="boss4big"&&!n) n=seen.final||0;
+  return n;
+}
 var ACHIEVEMENTS=[
  {id:"firstWin",icon:"🏆",name:"首战告捷",desc:"赢得第一场战斗",test:function(v){return (v.wins||0)>=1;}},
  {id:"win10",icon:"⚔️",name:"常胜将军",desc:"累计胜利 10 场",test:function(v){return (v.wins||0)>=10;}},
@@ -3420,7 +3481,7 @@ var ACHIEVEMENTS=[
  {id:"hq5",icon:"🏛️",name:"固若金汤",desc:"指挥部升到 5 级",test:function(v){return (v.buildings.hq||0)>=5;}},
  {id:"pool10",icon:"🏦",name:"父子同心",desc:"共同防线达到 Lv.10",test:function(v){return poolLevel(poolMerged())>=10;}},
  {id:"gacha10",icon:"🎰",name:"抽卡达人",desc:"累计抽卡 10 次",test:function(v){return (v.gachaCount||0)>=10;}},
- {id:"bossKill",icon:"🦖",name:"屠龙勇士",desc:"击败一次 Boss",test:function(v){return v.enemiesSeen&&((v.enemiesSeen.boss||0)>0||(v.enemiesSeen.final||0)>0);}}
+ {id:"bossKill",icon:"🦖",name:"屠龙勇士",desc:"击败一次 Boss",test:function(v){return v.enemiesSeen&&Object.keys(v.enemiesSeen).some(function(k){return k.indexOf("boss")===0&&v.enemiesSeen[k]>0;});}}
 ];
 var achQueue=[], achChecking=false;
 function checkAchievements(){
