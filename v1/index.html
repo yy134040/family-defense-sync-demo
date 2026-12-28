@@ -2394,8 +2394,8 @@ function fitLogic(){
   if(aspect>=1){ LW=Math.round(600*aspect); LH=600; }
   else { LW=600; LH=Math.round(600/aspect); }
 }
-function defenseY(){ return LH-52; }           /* 防线（城墙）所在高度，下方营地区收窄不挡图标 */
-function frontY(){ return LH-184; }            /* 部队列阵线（防线前方） */
+function defenseY(){ return LH-26; }           /* 防线所在高度：底部只留一条血条的高度，其余全给战场 */
+function frontY(){ return LH-158; }            /* 部队列阵线（防线前方，随防线下移） */
 function laneX(lane,routes){ return LW*(routes<=1?0.5:0.12+0.76*lane/(routes-1)); }
 function layoutTowers(){
   if(!B) return;
@@ -2829,7 +2829,7 @@ function drawBattle(){
   for(var bx=8;bx<LW-20;bx+=44) ctx.fillRect(bx,dy-9,26,10);
   ctx.strokeStyle="#c9a227"; ctx.lineWidth=2.5;
   ctx.beginPath(); ctx.moveTo(0,dy); ctx.lineTo(LW,dy); ctx.stroke();
-  drawCampRow(dy+30); /* 营地+血量一排，战场空间最大化 */
+  drawFortHpBar(); /* 底部只保留一条近全宽血条，不再显示营地建筑/名称 */
   /* 塔 */
   B.towers.forEach(function(tw){
     ctx.font="48px serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
@@ -2879,39 +2879,18 @@ function drawBattle(){
     ctx.globalAlpha=1;
   }
 }
-function drawCampRow(cy){
-  /* 一排：[🏛️ 爸爸营地 Lv.x] [🏰 血条 数字] [铭阳营地 Lv.x 🏛️]，主线双营地同排 */
-  var main=B.level&&B.level.line==="main";
+function drawFortHpBar(){
+  /* 底部只保留血条：拉长到屏幕两侧（左右各留 8 边距），带营地血量数字；主线/分线一致 */
   var pct=Math.max(0,Math.min(1,B.fortHp/B.fortMax));
+  var x=8, w=LW-16, h=20, cy=LH-13;
   ctx.textBaseline="middle";
-  function campLabel(v,label,align,x){
-    ctx.textAlign=align;
-    ctx.font="24px serif"; ctx.shadowColor="rgba(255,210,90,.8)"; ctx.shadowBlur=8;
-    ctx.fillText("🏛️",x,cy); ctx.shadowBlur=0;
-    ctx.font="bold 15px sans-serif"; ctx.fillStyle="#ffe9a8";
-    ctx.fillText(label+"营地 Lv."+(v.buildings.hq||1), align==="left"?x+20:x-20, cy);
-  }
-  function hpBarRow(cx,w){
-    var h=20;
-    ctx.fillStyle="rgba(0,0,0,.62)"; roundRect(cx-w/2,cy-h/2,w,h,10); ctx.fill();
-    ctx.strokeStyle="#c9a227"; ctx.lineWidth=2; roundRect(cx-w/2,cy-h/2,w,h,10); ctx.stroke();
-    if(pct>0){ ctx.save(); roundRect(cx-w/2,cy-h/2,w,h,10); ctx.clip();
-      ctx.fillStyle=pct>0.35?"#2e9d5b":"#e05a6b"; ctx.fillRect(cx-w/2,cy-h/2,w*pct,h); ctx.restore(); }
-    ctx.font="bold 13.5px sans-serif"; ctx.textAlign="center"; ctx.fillStyle="#fff3d6";
-    ctx.shadowColor="rgba(0,0,0,.85)"; ctx.shadowBlur=3;
-    ctx.fillText("🏰 营地血量 "+fmt(Math.max(0,B.fortHp))+" / "+fmt(B.fortMax),cx,cy+1); ctx.shadowBlur=0;
-  }
-  if(main){
-    campLabel(v1Of("dad"),"爸爸","left",18);
-    campLabel(v1Of("child"),"铭阳","right",LW-18);
-    hpBarRow(LW/2,Math.min(300,Math.max(190,LW-330)));
-  } else {
-    var label=state.me==="dad"?"爸爸":"铭阳";
-    var barW=Math.min(320,Math.max(210,LW*0.42));
-    var total=170+barW, x0=LW/2-total/2;
-    campLabel(state.mine,label,"left",x0+14);
-    hpBarRow(x0+170+barW/2,barW);
-  }
+  ctx.fillStyle="rgba(0,0,0,.62)"; roundRect(x,cy-h/2,w,h,10); ctx.fill();
+  ctx.strokeStyle="#c9a227"; ctx.lineWidth=2; roundRect(x,cy-h/2,w,h,10); ctx.stroke();
+  if(pct>0){ ctx.save(); roundRect(x,cy-h/2,w,h,10); ctx.clip();
+    ctx.fillStyle=pct>0.35?"#2e9d5b":"#e05a6b"; ctx.fillRect(x,cy-h/2,w*pct,h); ctx.restore(); }
+  ctx.font="bold 13.5px sans-serif"; ctx.textAlign="center"; ctx.fillStyle="#fff3d6";
+  ctx.shadowColor="rgba(0,0,0,.85)"; ctx.shadowBlur=3;
+  ctx.fillText("🏰 营地血量 "+fmt(Math.max(0,B.fortHp))+" / "+fmt(B.fortMax),LW/2,cy+1); ctx.shadowBlur=0;
 }
 function roundRect(x,y,w,h,r){
   ctx.beginPath();
