@@ -28,7 +28,10 @@
   button.big { font-size:18px; padding:10px 22px; border-radius:14px; background:linear-gradient(180deg,#8a2f4b,#5c1a33); border-color:#ffb84d;
                box-shadow:0 0 16px rgba(255,150,60,.55), 0 3px 0 #4d2a05; color:#fff3d6; }
   #res-strip { display:flex; gap:6px; font-size:13px; }
-  #res-strip .pill { padding:2px 10px; font-size:13px; border-width:1px; flex:1; text-align:center; }
+  #res-strip .pill { padding:2px 8px; font-size:13px; border-width:1px; flex:1 1 0; min-width:0; text-align:center;
+                     overflow:hidden; text-overflow:ellipsis; }
+  #res-strip .pill.troop-pill { flex:0.72 1 0; border-color:#7fd0ff; color:#dff2ff;
+                     background:linear-gradient(180deg,#173a5e,#10263f); box-shadow:0 0 8px rgba(127,208,255,.3) inset; }
   #status { font-size:13px; padding:5px 10px; border-radius:8px; background:rgba(20,16,60,.75); border:1px solid #4a4390; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #status.err { border-color:#e05a6b; color:#ffc9d1; }
   #status.ok { border-color:#3fae7a; }
@@ -71,12 +74,6 @@
   .commander { position:absolute; z-index:4; text-align:center; pointer-events:none; transition:left 2s ease, top 2s ease; }
   .commander .face { font-size:30px; filter:drop-shadow(0 0 8px rgba(255,220,120,.9)); }
   .commander small { display:block; font-size:10px; font-weight:800; color:#ffe9a8; text-shadow:0 1px 3px #000; }
-  .troop-badges { position:absolute; bottom:46px; left:0; right:0; display:flex; justify-content:center; gap:8px; z-index:4; pointer-events:none; }
-  .troop-badge { display:inline-flex; align-items:center; gap:4px; background:rgba(16,12,52,.88); border:1.5px solid #c9a227;
-                 border-radius:999px; padding:3px 12px 3px 8px; box-shadow:0 2px 10px rgba(0,0,0,.55), inset 0 0 10px rgba(255,200,80,.25); }
-  .troop-badge .tic { font-size:21px; line-height:1; }
-  .troop-badge .tnum { font-size:17px; font-weight:900; color:#ffe9a8; text-shadow:0 1px 3px #000; }
-  .troop-badge.zero { opacity:.35; filter:grayscale(.8); }
   .flash { animation:flashGold 1.2s ease; }
   @keyframes flashGold { 0%{box-shadow:inset 0 0 0 4px #ffd968, inset 0 0 60px rgba(255,210,90,.8)} 100%{box-shadow:inset 0 0 0 0 transparent} }
   /* ===== 底部操作面板 ===== */
@@ -136,6 +133,9 @@
     .b-pill { font-size:12px; padding:3px 7px; } #cmd-switch button { padding:4px 6px; font-size:12px; }
     #btn-pause, #btn-back { font-size:12px; padding:3px 7px; } #battle-top { gap:4px; left:4px; right:4px; }
     #wave-banner { font-size:26px; }
+    #res-strip { gap:4px; } #res-strip .pill { font-size:11.5px; padding:2px 3px; }
+    #res-strip .pill small { display:none; } .pill { font-size:13px; padding:3px 8px; }
+    #btn-warehouse { padding:5px 8px; font-size:13px; }
   }
 </style>
 </head>
@@ -153,6 +153,8 @@
     <span class="pill" id="res-food">🌾 0</span>
     <span class="pill" id="res-wood">🪵 0</span>
     <span class="pill" id="res-stone">🪨 0</span>
+    <span class="pill troop-pill" id="troop-inf" title="步兵数量">🪖 ×0</span>
+    <span class="pill troop-pill" id="troop-tank" title="坦克数量">🛡️ ×0</span>
   </div>
   <div id="status">正在连接云端…</div>
   <div id="identity">
@@ -443,10 +445,6 @@ function renderHalf(player){
       +'<div class="lbl">'+b.name+(lv>0?" Lv."+lv:"（未建）")+"</div>"
       +'<div class="stars">'+"★".repeat(lv)+"</div></div>";
   });
-  var inf=v.troops.inf||0, tank=v.troops.tank||0;
-  html+='<div class="troop-badges">'
-      +'<span class="troop-badge'+(inf>0?"":" zero")+'"><span class="tic">🪖</span><span class="tnum">×'+inf+"</span></span>"
-      +'<span class="troop-badge'+(tank>0?"":" zero")+'"><span class="tic">🛡️</span><span class="tnum">×'+tank+"</span></span></div>";
   html+='<div class="commander" style="left:'+(player==="dad"?"38%":"52%")+';top:30%">'
       +'<div class="face">'+(player==="dad"?"🎖️":"🌟")+"</div><small>"
       +(player==="dad"?"爸爸指挥官":"铭阳指挥官")+"</small></div>";
@@ -466,6 +464,8 @@ function renderResources(){
   ["food","wood","stone"].forEach(function(r){
     $("res-"+r).innerHTML=RES[r].icon+" "+fmt(v.res[r])+' <small>+'+fmt(prodRate(v,r))+"/分</small>";
   });
+  $("troop-inf").textContent="🪖 ×"+fmt(v.troops.inf||0);
+  $("troop-tank").textContent="🛡️ ×"+fmt(v.troops.tank||0);
 }
 function renderPanel(){
   var info=$("panel-info"), btns=$("panel-btns"); btns.innerHTML="";
@@ -550,8 +550,10 @@ function startBattle(){
     if((v.buildings.cannon||0)>0) towers.push({kind:"cannon",lv:v.buildings.cannon,x:LW/2+(side?120:-120),y:LH/2+95,cd:0});
   });
   var troops=[];
-  if((mine.troops.inf||0)>0) troops.push(makeUnit("inf",LW/2-85,LH/2+150,mine,mine.troops.inf));
-  if((mine.troops.tank||0)>0) troops.push(makeUnit("tank",LW/2+85,LH/2+150,mine,mine.troops.tank));
+  ["inf","tank"].forEach(function(kind){
+    var n=mine.troops[kind]||0, offs=formationOffsets(kind,n);
+    for(var i=0;i<n;i++) troops.push(makeUnit(kind,LW/2+offs[i].x,LH/2+170+offs[i].y,mine,offs[i]));
+  });
   B={
     t:0, wave:0, phase:"banner", phaseT:0, paused:false, over:false,
     fortHp:1500+(mine.buildings.hq+other.buildings.hq)*150,
@@ -565,7 +567,7 @@ function startBattle(){
   /* 按全屏逻辑尺寸重新锚定要塞/塔/部队/英雄 */
   B.hero.x=LW/2; B.hero.y=LH/2+170;
   B.towers.forEach(function(tw,i){ tw.x=LW/2+(i%2?150:-150); tw.y=LH/2+(tw.kind==="mg"?-118:118); });
-  B.troops.forEach(function(u){ u.x=LW/2+(u.kind==="tank"?88:-88); u.y=LH/2+150; u.slotX=u.x; u.slotY=u.y; });
+  relayoutTroops(true);
   document.body.classList.add("battle-open");
   $("battle").classList.add("open");
   $("settle").classList.remove("open");
@@ -576,12 +578,38 @@ function startBattle(){
   nextWave();
   requestAnimationFrame(battleLoop);
 }
-function makeUnit(kind,x,y,v,count){
+function makeUnit(kind,x,y,v,off){
   var d=TROOPS[kind], bonus=1+((v.buildings.barracks||1)-1)*0.18;
-  count=Math.max(1,count||1);
-  return {kind:kind,x:x,y:y,count:count,perHp:d.hp*bonus*1.8,perDmg:d.dmg*bonus*1.3,
-          hp:d.hp*bonus*1.8*count,maxHp:d.hp*bonus*1.8*count,dmg:d.dmg*bonus*1.3*count,range:d.range+40,
-          rate:d.rate,cd:Math.random()*.4,speed:d.speed,r:kind==="tank"?27:20,face:1,slotX:x,slotY:y};
+  return {kind:kind,x:x,y:y,fx:off.x,fy:off.y,size:off.size,
+          hp:d.hp*bonus*1.8,maxHp:d.hp*bonus*1.8,dmg:d.dmg*bonus*1.3,range:d.range+40,
+          rate:d.rate,cd:Math.random()*.4,speed:d.speed,r:off.r,face:1,slotX:x,slotY:y};
+}
+/* 方阵排布：步兵在指挥官左侧、坦克在右侧成方阵，数量越多间距/体型适度缩小，视觉数量与实际一致 */
+function formationOffsets(kind,n){
+  var offs=[]; if(n<=0) return offs;
+  var base=kind==="tank"?50:36, spacing=base;
+  var cols=Math.max(1,Math.min(kind==="tank"?8:12,Math.ceil(Math.sqrt(n*1.8))));
+  var width=(cols-1)*spacing, maxBlock=LW*0.36;
+  if(width>maxBlock){ spacing*=maxBlock/width; width=(cols-1)*spacing; }
+  var rows=Math.ceil(n/cols);
+  var scale=Math.max(0.55,Math.min(1,spacing/base));
+  var side=kind==="tank"?1:-1, cx=side*(width/2+56);
+  for(var i=0;i<n;i++){
+    var col=i%cols, row=Math.floor(i/cols);
+    offs.push({x:cx+(col-(cols-1)/2)*spacing,
+               y:26+(row-(rows-1)/2)*spacing*0.82,
+               size:(kind==="tank"?54:42)*scale, r:(kind==="tank"?23:17)*scale});
+  }
+  return offs;
+}
+function relayoutTroops(snap){
+  ["inf","tank"].forEach(function(kind){
+    var list=B.troops.filter(function(u){return u.kind===kind;});
+    var offs=formationOffsets(kind,list.length);
+    list.forEach(function(u,i){ u.fx=offs[i].x; u.fy=offs[i].y; u.size=offs[i].size; u.r=offs[i].r;
+      if(snap){ u.x=Math.max(20,Math.min(LW-20,B.hero.x+u.fx));
+                u.y=Math.max(56,Math.min(LH-20,B.hero.y+u.fy)); u.slotX=u.x; u.slotY=u.y; } });
+  });
 }
 var WAVES=[
   {label:"第 1 波 · 敌军步兵从上方来袭！", list:[["inf","top",8]]},
@@ -638,15 +666,10 @@ function damageEnemy(e,dmg){
     if(e.kind==="boss"){ B.shake=Math.min(B.shake+5,7); floatText(e.x,e.y-52,"💥 Boss 击破！","#ffb84d"); }
   }
 }
-function damageSquad(u,dmg){
+function damageUnit(u,dmg){
   if(u.hp<=0) return;
   u.hp-=dmg;
-  var left=u.hp>0?Math.ceil(u.hp/u.perHp):0;
-  if(left<u.count){
-    u.count=left; u.dmg=u.perDmg*left;
-    floatText(u.x,u.y-38,TROOPS[u.kind].icon+"×"+left,left>0?"#ffcf9a":"#ff9aa8");
-    if(left<=0) burst(u.x,u.y,"#ff5a6b",20);
-  }
+  if(u.hp<=0){ u.dead=true; burst(u.x,u.y,"#ff5a6b",14); floatText(u.x,u.y-30,"💥","#ff9aa8"); }
 }
 function battleStep(dt){
   B.t+=dt;
@@ -677,33 +700,33 @@ function battleStep(dt){
     var t=nearestEnemy(hero.x,hero.y,hero.range);
     if(t){ shoot(hero,t,hero.dmg,"#ffe27a",640); hero.cd=hero.rate/haste; hero.face=t.x<hero.x?-1:1; }
   }
-  /* 部队 */
-  B.troops.forEach(function(u,idx){
+  /* 部队：每个单位独立跟随方阵、索敌、攻击 */
+  B.troops.forEach(function(u){
     if(u.hp<=0) return;
-    var anchor={x:hero.x,y:hero.y};
+    var anchor;
     if(B.cmd==="hold") anchor={x:u.slotX,y:u.slotY};
-    if(B.cmd==="attack"){
+    else if(B.cmd==="attack"){
       var ne=nearestEnemy(u.x,u.y,9999);
-      anchor=ne?{x:ne.x+(u.kind==="tank"?70:-70),y:ne.y+72}:{x:LW/2+(u.kind==="tank"?88:-88),y:LH/2+150};
-    } else if(B.cmd==="follow"){
-      var side=u.kind==="tank"?1:-1;
-      anchor={x:hero.x+side*78,y:hero.y+34};
+      anchor=ne?{x:ne.x+u.fx*0.55,y:ne.y+56+u.fy*0.55}:{x:hero.x+u.fx,y:hero.y+u.fy};
+    } else {
+      anchor={x:hero.x+u.fx,y:hero.y+u.fy};
       var nearE=nearestEnemy(hero.x,hero.y,360);
-      if(nearE) anchor={x:nearE.x+side*84,y:nearE.y+44};
+      if(nearE) anchor={x:nearE.x+u.fx*0.7,y:nearE.y+52+u.fy*0.7};
     }
+    anchor.x=Math.max(20,Math.min(LW-20,anchor.x));
+    anchor.y=Math.max(56,Math.min(LH-20,anchor.y));
     var d=Math.hypot(anchor.x-u.x,anchor.y-u.y);
     var tgt=nearestEnemy(u.x,u.y,u.range);
-    if(d>26 && !tgt){ u.x+=(anchor.x-u.x)/d*u.speed*dt; u.y+=(anchor.y-u.y)/d*u.speed*dt; u.face=anchor.x<u.x?-1:1; }
+    if(d>14 && (!tgt || d>190)){
+      var sp=Math.min(430,u.speed+Math.max(0,d-90)*1.4); /* 落后加速追上，保持阵型 */
+      u.x+=(anchor.x-u.x)/d*sp*dt; u.y+=(anchor.y-u.y)/d*sp*dt; u.face=anchor.x<u.x?-1:1;
+    }
     u.cd-=dt;
     if(tgt && u.cd<=0){
-      /* 小队火力分散到多个目标（弹道最多 6 条，不刷屏），总 DPS 按人数算 */
-      var inRange=B.enemies.filter(function(e){return !e.dead && dist(e,u)<=u.range;})
-        .sort(function(a,b){return dist(a,u)-dist(b,u);});
-      var nT=Math.max(1,Math.min(u.count,inRange.length,6));
-      for(var ti=0;ti<nT;ti++)
-        shoot(u,inRange[ti],u.dmg/nT,u.kind==="tank"?"#ffb84d":"#a8e6ff",u.kind==="tank"?430:560,u.kind==="tank"?46:0);
+      shoot(u,tgt,u.dmg,u.kind==="tank"?"#ffb84d":"#a8e6ff",u.kind==="tank"?430:560,u.kind==="tank"?46:0);
       u.cd=u.rate/haste; u.face=tgt.x<u.x?-1:1; }
   });
+  B.troops=B.troops.filter(function(u){return u.hp>0;});
   /* 塔 */
   B.towers.forEach(function(tw){
     tw.cd-=dt; if(tw.cd>0) return;
@@ -729,7 +752,7 @@ function battleStep(dt){
         e.cd=e.rate;
         if(victim===hero){ hero.hp-=e.dmg; burst(hero.x,hero.y,"#ff8a7a",5);
           if(hero.hp<=0){ hero.dead=5; floatText(hero.x,hero.y-40,"指挥官倒地，5 秒复活","#ff9aa8"); burst(hero.x,hero.y,"#ff5a6b",18); } }
-        else if(victim){ damageSquad(victim,e.dmg); burst(victim.x,victim.y,"#ff8a7a",4); }
+        else if(victim){ damageUnit(victim,e.dmg); burst(victim.x,victim.y,"#ff8a7a",4); }
         else { B.fortHp-=Math.ceil(e.dmg*0.5); B.shake=Math.min(B.shake+2.2,4); burst(fort.x+(Math.random()-.5)*160,fort.y+(Math.random()-.5)*70,"#ffb84d",7);
                floatText(fort.x,fort.y-86,"要塞 -"+e.dmg,"#ff9aa8"); }
       }
@@ -799,6 +822,7 @@ function resizeCanvas(){
     var sx=LW/oldW, sy=LH/oldH;
     [B.hero].concat(B.troops,B.enemies,B.shots,B.parts,B.floats).forEach(function(u){ u.x*=sx; u.y*=sy; });
     B.troops.forEach(function(u){ u.slotX*=sx; u.slotY*=sy; });
+    relayoutTroops(false);
     B.towers.forEach(function(tw){ tw.x=LW/2+(tw.x<oldW/2?-150:150); tw.y=LH/2+(tw.kind==="mg"?-118:118); });
     if(B.joy){ B.joy.bx*=sx; B.joy.by*=sy; }
   }
@@ -841,7 +865,7 @@ function drawBattle(){
     ctx.fillText((tw.kind==="mg"?"机枪塔":"炮塔")+" Lv."+tw.lv,tw.x,tw.y+28);
   });
   /* 部队与英雄 */
-  B.troops.forEach(function(u){ if(u.hp>0 && u.count>0) drawUnit(u,TROOPS[u.kind].icon,u.kind==="tank"?60:50); });
+  B.troops.forEach(function(u){ if(u.hp>0) drawUnit(u,TROOPS[u.kind].icon,u.size||42); });
   var hero=B.hero;
   if(hero.dead>0){
     ctx.font="34px serif"; ctx.textAlign="center";
@@ -902,17 +926,7 @@ function drawUnit(u,icon,size,isHero){
   ctx.font=size+"px serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
   if(isHero){ ctx.shadowColor="rgba(255,220,120,1)"; ctx.shadowBlur=16; }
   ctx.fillText(icon,u.x,u.y); ctx.shadowBlur=0;
-  hpBar(u.x,u.y-(u.r||16)-15,isHero?56:58,u.hp/u.maxHp,isHero?"#ffd968":"#3fe08a");
-  if(u.count!==undefined){
-    var label="×"+u.count;
-    ctx.font="900 19px sans-serif";
-    var tw=ctx.measureText(label).width+16, bx=u.x+size*0.34, by=u.y-size*0.34;
-    ctx.fillStyle="rgba(16,12,52,.92)"; ctx.strokeStyle="#ffd968"; ctx.lineWidth=1.8;
-    roundRect(bx-tw/2,by-13,tw,26,13); ctx.fill(); ctx.stroke();
-    ctx.fillStyle="#ffe9a8"; ctx.fillText(label,bx,by+1);
-    ctx.font="bold 12px sans-serif"; ctx.fillStyle="#cfe8ff";
-    ctx.fillText(TROOPS[u.kind].name+"小队",u.x,u.y+size*0.5+10);
-  }
+  hpBar(u.x,u.y-(u.r||16)-13,isHero?56:Math.max(26,(u.size||42)*0.85),u.hp/u.maxHp,isHero?"#ffd968":"#3fe08a");
   if(isHero){ ctx.font="bold 13px sans-serif"; ctx.fillStyle="#ffe9a8";
     ctx.fillText(state.me==="dad"?"爸爸指挥官":"铭阳指挥官",u.x,u.y+34); }
 }
