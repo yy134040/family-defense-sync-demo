@@ -1744,6 +1744,24 @@
     #pin-pad{grid-template-columns:repeat(3,70px);gap:8px}
     #pin-pad button{height:52px}
   }
+
+  /* ===== v37 联机等待房间 ===== */
+  #coop-wait{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;
+    background:radial-gradient(900px 600px at 50% 0%,rgba(88,60,180,.55),rgba(5,4,26,.94) 70%);padding:18px}
+  #coop-wait.open{display:flex}
+  #coop-card{width:min(460px,94vw);text-align:center;background:linear-gradient(180deg,rgba(38,30,96,.96),rgba(14,11,48,.97));
+    border:2px solid #c9a227;border-radius:18px;padding:26px 22px;box-shadow:0 0 42px rgba(255,200,80,.28)}
+  #coop-card h2{margin:0 0 6px;color:#ffd968;font-size:27px;letter-spacing:2px}
+  #coop-msg{color:#e8e4ff;font-size:16px;line-height:1.65;margin:10px 0 4px}
+  .coop-vs{display:flex;justify-content:center;align-items:center;gap:16px;margin:16px 0 6px;font-size:17px;font-weight:800;color:#fff3d6}
+  .coop-vs .who{padding:9px 18px;border:1.5px solid #c9a227;border-radius:12px;background:rgba(24,19,66,.85)}
+  .coop-vs .who.wait{opacity:.45}
+  .coop-dots{color:#ffd968;font-weight:900;animation:coopBlink 1.1s infinite}
+  @keyframes coopBlink{0%,100%{opacity:.25}50%{opacity:1}}
+  #coop-card button.big{display:block;width:100%;margin-top:12px}
+  #coop-net{position:absolute;top:calc(46px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);
+    z-index:5;pointer-events:none;font-size:12.5px;font-weight:800;color:#ffe9a8;background:rgba(18,14,54,.78);
+    border:1.2px solid rgba(201,162,39,.8);border-radius:999px;padding:3px 13px;display:none;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1825,6 +1843,13 @@
   <div id="chapter-detail"></div>
 </div>
 
+<div id="coop-wait"><div id="coop-card">
+  <h2>⚔️ 共同主线 · 联机房间</h2>
+  <div class="coop-vs"><span class="who" id="coop-who-dad">🪖 爸爸</span><span class="coop-dots">✦ ✦ ✦</span><span class="who" id="coop-who-child">⭐ 铭阳</span></div>
+  <p id="coop-msg">正在创建房间…</p>
+  <button class="big" id="coop-solo">单人开打（练习）</button>
+  <button class="big" id="coop-cancel">取消返回</button>
+</div></div>
 <div id="battle">
   <canvas id="cv"></canvas>
   <div id="battle-top">
@@ -1837,6 +1862,7 @@
     <button id="btn-pause">⏸</button>
   </div>
   <div id="wave-banner"></div>
+  <div id="coop-net"></div>
   <div id="joy-hint">按住移动</div>
   <button class="skill" id="skill-boom"><span class="skill-art" data-ic="skill_boom"></span><span class="skill-name">星辉轰击</span><span class="cd"></span><span class="cd-num"></span></button>
   <button class="skill" id="skill-haste"><span class="skill-art" data-ic="skill_haste"></span><span class="skill-name">全军加速</span><span class="cd"></span><span class="cd-num"></span></button>
@@ -2831,9 +2857,9 @@ function renderChapterDetail(){
   if(!chapterUnlocked(def.chapter)) note=ic("ic_lock")+" 通关上一章主线解锁";
   else if(!mineLine) note=ic("ic_eye")+" 对方分线 · 只看进度";
   else if(!un) note=ic("ic_lock")+" 通关上一关后解锁";
-  else if(line==="main"&&state.localMode) note="练习无首通";
-  else if(line==="main"&&!otherOnline()) note="对方不在线";
-  else if(line==="main") note="对方在线";
+  else if(line==="main"&&state.localMode&&!COOP_MOCK) note="练习无首通";
+  else if(line==="main"&&!otherOnline()) note="联机房间·等对方加入";
+  else if(line==="main") note="对方在线·可联机";
   var rewardChip = stars>0
     ? "重打奖励 "+resIc("coin")+fmt(def.firstCoin*0.35)+" "+resIc("star")+Math.round(def.firstStar*0.35)
     : "首通奖励 "+resIc("coin")+fmt(def.firstCoin)+" "+resIc("star")+def.firstStar;
@@ -2851,16 +2877,341 @@ function renderChapterDetail(){
   if(btn) btn.onclick=function(){ startLevel(line,idx); };
 }
 function startLevel(line,idx){
-  var practice = line==="main" && (state.localMode || !otherOnline());
+  var coop = line==="main" && (COOP_MOCK || (state.connected && !state.localMode));
+  var practice = line==="main" && !coop;
   var def=levelDef(line,idx);
   closeChapter();
+  var go=function(atkBonus){
+    if(coop) coopStart(idx,atkBonus||1);
+    else startBattle({line:line,idx:idx,practice:practice,atkBonus:atkBonus});
+  };
   if(def.boss||def.miniBoss){
     quizGate(2,(def.boss?"👑 大Boss":"⚡ 小Boss")+" 战前挑战",function(){
-      toast("🔥 战前增益：全队攻击 +30%！"); sfx("horn");
-      startBattle({line:line,idx:idx,practice:practice,atkBonus:1.3});
-    },function(){ startBattle({line:line,idx:idx,practice:practice}); });
-  } else startBattle({line:line,idx:idx,practice:practice});
+      toast("🔥 战前增益：全队攻击 +30%！"); sfx("horn"); go(1.3);
+    },function(){ go(1); });
+  } else go(1);
 }
+
+/* ===== v37 真联机同场战斗：房主权威模拟，云端房间行轮询同步 =====
+   battle 行 = 房主写（房间状态+战斗快照），battle_in 行 = 客方写（加入/输入），互不覆盖。
+   坐标归一化 0~1，两边屏幕比例不同也能对齐；轮询约 400ms，状态只传必要字段。 */
+var COOP_MOCK=/[?&]coopmock=1/.test(location.search);
+var COOP=null;
+function coopNetBadge(){
+  var el=$("coop-net"); if(!el) return;
+  if(B&&B.coop){ el.style.display="block";
+    el.textContent=B.guest?"🟢 联机中 · 与"+(otherOf(state.me)==="dad"?"爸爸":"铭阳")+"同场作战"
+      :(COOP&&COOP.guestJoined?"🟢 联机中 · 与"+(otherOf(state.me)==="dad"?"爸爸":"铭阳")+"同场作战":"🟡 联机房间 · 对方已断线，单人继续");
+  } else el.style.display="none";
+}
+function armySnapshot(v,atkBonus){
+  var gs=gearStats(v), troops={};
+  TROOP_KINDS.forEach(function(kind){
+    var n=v.troops[kind]||0; if(!n) return;
+    var d=TROOPS[kind], bonus=(1+((v.buildings.barracks||1)-1)*0.18)*cardMul(v,kind);
+    troops[kind]={n:n,hp:Math.round(d.hp*bonus*1.5),dmg:Math.round(d.dmg*bonus*1.15*(atkBonus||1)),
+      range:d.range+40,rate:d.rate,speed:d.speed};
+  });
+  var towers=[];
+  if((v.buildings.mg||0)>0) towers.push({kind:"mg",lv:v.buildings.mg});
+  if((v.buildings.cannon||0)>0) towers.push({kind:"cannon",lv:v.buildings.cannon});
+  return {skin:skinOf(v).id,hq:v.buildings.hq||1,towers:towers,troops:troops,
+    hero:{hp:Math.round(32000+gs.hp*0.6),dmg:Math.round((2600+gs.atk*0.55)*(atkBonus||1)),crit:10+gs.crit}};
+}
+async function roomWrite(row,data){
+  if(COOP_MOCK){ try{ localStorage.setItem("fd-room-"+row,JSON.stringify(data)); }catch(e){} return true; }
+  try{
+    var res=await rest("camps",{method:"POST",
+      headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},
+      body:[{player:row,data:data,updated_at:new Date().toISOString()}]});
+    return res.ok;
+  }catch(e){ return false; }
+}
+async function roomRead(row){
+  if(COOP_MOCK){ try{ return JSON.parse(localStorage.getItem("fd-room-"+row)||"null"); }catch(e){ return null; } }
+  try{
+    var res=await rest("camps?player=eq."+row+"&select=data,updated_at");
+    if(res.ok&&res.json&&res.json[0]) return res.json[0].data;
+  }catch(e){}
+  return null;
+}
+function coopWaitShow(msg){
+  $("coop-msg").innerHTML=msg;
+  $("coop-who-dad").className="who"+(state.me==="dad"||(COOP&&COOP.guestJoined&&state.me==="child")?"":" wait");
+  $("coop-who-child").className="who"+(state.me==="child"||(COOP&&COOP.guestJoined&&state.me==="dad")?"":" wait");
+  $("coop-wait").classList.add("open");
+}
+function coopWaitHide(){ $("coop-wait").classList.remove("open"); }
+function coopStopLoops(){
+  if(!COOP) return;
+  ["pollTimer","sendTimer","inTimer"].forEach(function(k){ if(COOP[k]) clearInterval(COOP[k]); COOP[k]=null; });
+}
+async function coopStart(idx,atkBonus){
+  var other=otherOf(state.me), otherName=other==="dad"?"爸爸":"铭阳";
+  COOP={idx:idx,atkBonus:atkBonus||1,role:null,roomId:null,guestJoined:false,guestPos:null,
+        cmd:"hold",speed:1,skillSeq:0,skills:[],pauseSeq:0,retreat:false,lastSkillSeq:0,lastPauseSeq:0,
+        lastSeen:Date.now(),started:false};
+  coopWaitShow("正在连接联机房间…");
+  var room=await roomRead("battle");
+  var fresh=room&&room.ts&&(Date.now()-room.ts<20000);
+  if(fresh&&room.host&&room.host!==state.me&&room.idx!==idx&&(room.status==="wait"||room.status==="play")){
+    COOP.role="blocked";
+    coopWaitShow(otherName+"正在打共同主线第"+(room.idx+1)+"关<br><small>请返回选同一关点开始战斗加入，或单人练习这一关</small>");
+    return;
+  }
+  if(fresh&&room.host&&room.host!==state.me&&room.idx===idx&&(room.status==="wait"||room.status==="play")){
+    /* 加入对方房间（客方） */
+    COOP.role="guest"; COOP.roomId=room.roomId; COOP.host=room.host;
+    await coopSendInput(true);
+    coopWaitShow("已加入"+otherName+"的房间，等待开战…<br><small>你带自己的部队和指挥官一起守防线</small>");
+    COOP.pollTimer=setInterval(coopGuestPoll,400);
+    coopGuestPoll();
+  } else {
+    /* 创建房间（房主） */
+    COOP.role="host"; COOP.roomId="r"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+    await roomWrite("battle_in",{roomId:COOP.roomId,joined:false,ts:Date.now()});
+    await roomWrite("battle",{roomId:COOP.roomId,host:state.me,idx:idx,status:"wait",ts:Date.now()});
+    coopWaitShow("房间已创建，等待"+otherName+"加入…<br><small>让"+otherName+"在另一台设备打开同一关共同主线，点开始战斗即可加入</small>");
+    var waitTick=0;
+    COOP.pollTimer=setInterval(async function(){
+      if(!COOP||COOP.role!=="host"||COOP.started) return;
+      waitTick++;
+      if(waitTick%5===0) roomWrite("battle",{roomId:COOP.roomId,host:state.me,idx:idx,status:"wait",ts:Date.now()});
+      var inp=await roomRead("battle_in");
+      if(inp&&inp.roomId===COOP.roomId&&inp.joined&&inp.army&&inp.guest!==state.me){
+        COOP.guestJoined=true; COOP.guestArmy=inp.army; COOP.lastSeen=Date.now();
+        coopHostBegin();
+      }
+    },500);
+  }
+}
+function coopHostBegin(){
+  if(!COOP||COOP.started) return; COOP.started=true;
+  coopStopLoops(); coopWaitHide();
+  var armies={}; armies[state.me]=armySnapshot(state.mine,COOP.atkBonus);
+  armies[otherOf(state.me)]=COOP.guestArmy;
+  toast("⚔️ "+(otherOf(state.me)==="dad"?"爸爸":"铭阳")+"已加入，同场作战！"); sfx("horn");
+  startBattle({line:"main",idx:COOP.idx,practice:false,coop:"host",armies:armies});
+  COOP.sendTimer=setInterval(coopHostBroadcast,400);
+  COOP.inTimer=setInterval(coopHostReadInput,400);
+  coopHostBroadcast();
+}
+function coopSnapshot(){
+  function nx(x){ return Math.round(x/LW*1000)/1000; }
+  function ny(y){ return Math.round(y/LH*1000)/1000; }
+  return {
+    roomId:COOP.roomId,host:state.me,idx:COOP.idx,status:"play",ts:Date.now(),
+    wave:B.wave,waves:B.waves.length,label:B.waves[B.wave-1]?B.waves[B.wave-1].label:"",
+    fortHp:Math.round(B.fortHp),fortMax:Math.round(B.fortMax),kills:B.kills,
+    heroDied:B.heroDied?1:0,paused:B.paused?1:0,speed:B.speed,
+    cd:{boom:Math.round(B.skillCdBy[otherOf(state.me)].boom*10)/10,
+        haste:Math.round(B.skillCdBy[otherOf(state.me)].haste*10)/10},
+    heroes:Object.keys(B.heroes).map(function(o){ var h=B.heroes[o];
+      return [o,nx(h.x),ny(h.y),Math.round(h.hp/h.maxHp*100),h.face,h.dead>0?Math.ceil(h.dead):0,h.skin,h.moving?1:0]; }),
+    troops:B.troops.filter(function(u){return u.hp>0;}).map(function(u){
+      return [u.id,u.owner,u.kind,nx(u.x),ny(u.y),Math.round(u.hp/u.maxHp*100),u.face,Math.round(u.size||42),u.moving?1:0]; }),
+    enemies:B.enemies.filter(function(e){return !e.dead;}).map(function(e){
+      return [e.id,e.kind,nx(e.x),ny(e.y),Math.round(e.hp/e.maxHp*100),e.face,e.artKey,e.bossTier||"",e.bossName||"",e.moving?1:0,Math.round(e.r)]; }),
+    towers:B.towers.map(function(tw){ return [tw.kind,tw.lv,nx(tw.x),ny(tw.y)]; }),
+    shots:B.shots.slice(-40).map(function(s){ return [nx(s.x),ny(s.y),nx(s.px!=null?s.px:s.x),ny(s.py!=null?s.py:s.y),s.color,s.arc?1:0,Math.round((s.prog||0)*100)/100]; })
+  };
+}
+function coopHostBroadcast(){
+  if(!COOP||!B||B.coop!=="host") return;
+  if(B.over) return;
+  roomWrite("battle",coopSnapshot());
+}
+async function coopHostReadInput(){
+  if(!COOP||!B||B.coop!=="host"||B.over) return;
+  var inp=await roomRead("battle_in");
+  if(!inp||inp.roomId!==COOP.roomId||!inp.joined) return;
+  var wasJoined=COOP.guestJoined;
+  COOP.lastSeen=inp.ts||Date.now();
+  if(!wasJoined){ COOP.guestJoined=true; toast("🟢 对方重新连接"); coopNetBadge(); }
+  if(inp.heroPos) COOP.guestPos=inp.heroPos;
+  var guest=otherOf(state.me);
+  if(inp.cmd) B.cmds[guest]=inp.cmd;
+  if(inp.speed&&inp.speed!==B.speed){ B.speed=inp.speed;
+    document.querySelectorAll("#speed-switch button").forEach(function(b){
+      b.classList.toggle("on",parseInt(b.getAttribute("data-speed"),10)===B.speed); }); }
+  if(inp.pauseSeq&&inp.pauseSeq>COOP.lastPauseSeq){ COOP.lastPauseSeq=inp.pauseSeq;
+    B.paused=!B.paused; $("btn-pause").textContent=B.paused?"▶️":"⏸"; }
+  (inp.skills||[]).forEach(function(ev){
+    if(ev.seq>COOP.lastSkillSeq){ COOP.lastSkillSeq=ev.seq; applySkill(guest,ev.kind); }
+  });
+  if(inp.retreat&&!B.over){ toast("🏳️ 对方选择撤退，一起结算"); endBattle(false,true); }
+}
+function coopHostFinish(win,retreat){
+  coopStopLoops();
+  roomWrite("battle",{roomId:COOP.roomId,host:state.me,idx:COOP.idx,status:"done",ts:Date.now(),
+    win:win?1:0,retreat:retreat?1:0,wave:B.wave,kills:B.kills,
+    fortHp:Math.round(B.fortHp),fortMax:Math.round(B.fortMax),heroDied:B.heroDied?1:0});
+}
+async function coopSendInput(joining){
+  if(!COOP) return;
+  var data={roomId:COOP.roomId,guest:state.me,joined:true,ts:Date.now(),
+    cmd:COOP.cmd,speed:COOP.speed,pauseSeq:COOP.pauseSeq,retreat:COOP.retreat,
+    skills:COOP.skills.slice(-4)};
+  if(joining) data.army=armySnapshot(state.mine,COOP.atkBonus);
+  else if(COOP.armySent&&!COOP.started) data.army=COOP.armySent;
+  if(joining) COOP.armySent=data.army;
+  if(B&&B.hero) data.heroPos={x:Math.round(B.hero.x/LW*1000)/1000,y:Math.round(B.hero.y/LH*1000)/1000};
+  await roomWrite("battle_in",data);
+}
+async function coopGuestPoll(){
+  if(!COOP||COOP.role!=="guest") return;
+  var room=await roomRead("battle");
+  if(!room||room.roomId!==COOP.roomId){
+    if(COOP.started) coopGuestDegrade("房主已退出");
+    return;
+  }
+  COOP.lastSeen=room.ts||Date.now();
+  if(room.status==="play"&&!COOP.started){
+    COOP.started=true; coopWaitHide();
+    var armies={}; armies[state.me]=armySnapshot(state.mine,COOP.atkBonus);
+    armies[otherOf(state.me)]=armySnapshot(v1Of(otherOf(state.me)),1);
+    toast("⚔️ 已进入同一战场，同场作战！"); sfx("horn");
+    startBattle({line:"main",idx:COOP.idx,practice:false,coop:"guest",armies:armies});
+    COOP.sendTimer=setInterval(function(){ coopSendInput(false); },400);
+    coopApplySnapshot(room);
+  } else if(room.status==="play"&&COOP.started){
+    coopApplySnapshot(room);
+  } else if(room.status==="done"){
+    if(!COOP.started){ coopWaitHide(); toast("这一局已经打完了"); openChapter(); coopStopLoops(); COOP=null; return; }
+    if(B&&!B.over){
+      B.wave=room.wave||B.wave; B.kills=room.kills||0;
+      B.fortHp=room.fortHp; B.fortMax=room.fortMax; B.heroDied=!!room.heroDied;
+      endBattle(!!room.win,!!room.retreat);
+    }
+  } else if(room.status==="cancel"||room.status==="closed"){
+    if(COOP.started) coopGuestDegrade("房主已退出");
+    else { coopWaitHide(); toast("对方取消了房间"); coopStopLoops(); COOP=null; openChapter(); }
+  }
+}
+function coopApplySnapshot(snap){
+  if(!B||!B.guest||B.over) return;
+  COOP.lastSnapAt=Date.now();
+  if(snap.wave!==B.wave){
+    B.wave=snap.wave;
+    var bn=$("wave-banner"); bn.textContent=snap.label||("第 "+snap.wave+" 波");
+    bn.classList.add("show"); setTimeout(function(){ bn.classList.remove("show"); },1900);
+    if((snap.label||"").indexOf("Boss")>=0) sfx("bossWarn");
+  }
+  $("wave-txt").textContent=CHAPTERS[B.def.chapter].icon+"第"+(B.def.inChapter+1)+"关 · "+snap.wave+"/"+snap.waves+"波";
+  B.fortHp=snap.fortHp; B.fortMax=snap.fortMax; B.kills=snap.kills; B.heroDied=!!snap.heroDied;
+  B.paused=!!snap.paused; $("btn-pause").textContent=B.paused?"▶️":"⏸";
+  if(snap.speed&&snap.speed!==B.speed){ B.speed=snap.speed;
+    document.querySelectorAll("#speed-switch button").forEach(function(b){
+      b.classList.toggle("on",parseInt(b.getAttribute("data-speed"),10)===B.speed); }); }
+  if(snap.cd){ B.skillCd.boom=snap.cd.boom; B.skillCd.haste=snap.cd.haste; updateSkillUI(); }
+  /* 英雄：自己本地预测位置（只同步血量/倒地），对方插值 */
+  (snap.heroes||[]).forEach(function(a){
+    var h=B.heroes[a[0]]; if(!h) return;
+    h.hp=h.maxHp*a[3]/100; h.face=a[4]; h.dead=a[5]; h.skin=a[6]; h.moving=a[7];
+    if(a[0]!==state.me){ h.tx=a[1]*LW; h.ty=a[2]*LH; }
+  });
+  /* 部队 */
+  var seen={};
+  (snap.troops||[]).forEach(function(a){
+    seen[a[0]]=1;
+    var u=null;
+    for(var i=0;i<B.troops.length;i++) if(B.troops[i].id===a[0]){ u=B.troops[i]; break; }
+    if(!u){ u={id:a[0],owner:a[1],kind:a[2],x:a[3]*LW,y:a[4]*LH,phase:Math.random()*6.28,recoil:0}; B.troops.push(u); }
+    u.tx=a[3]*LW; u.ty=a[4]*LH; u.maxHp=100; u.hp=a[5]; u.face=a[6]; u.size=a[7]; u.moving=a[8];
+    u.r=unitRadius(u.kind,u.size);
+  });
+  B.troops=B.troops.filter(function(u){ return seen[u.id]; });
+  /* 敌人 */
+  var eseen={};
+  (snap.enemies||[]).forEach(function(a){
+    eseen[a[0]]=1;
+    var e=null;
+    for(var i=0;i<B.enemies.length;i++) if(B.enemies[i].id===a[0]){ e=B.enemies[i]; break; }
+    if(!e){ e={id:a[0],kind:a[1],x:a[2]*LW,y:a[3]*LH,phase:Math.random()*6.28,recoil:0,flash:0}; B.enemies.push(e); }
+    e.tx=a[2]*LW; e.ty=a[3]*LH; e.maxHp=100; e.hp=a[4]; e.face=a[5];
+    e.artKey=a[6]; e.bossTier=a[7]; e.bossName=a[8]; e.moving=a[9]; e.r=a[10];
+  });
+  B.enemies.forEach(function(e){ if(!eseen[e.id]&&!e.dead) burst(e.x,e.y,"#ff8a7a",10); });
+  B.enemies=B.enemies.filter(function(e){ return eseen[e.id]; });
+  B.towers=(snap.towers||[]).map(function(a){ return {kind:a[0],lv:a[1],x:a[2]*LW,y:a[3]*LH,cd:0}; });
+  B.shots=(snap.shots||[]).map(function(a){
+    return {x:a[0]*LW,y:a[1]*LH,px:a[2]*LW,py:a[3]*LH,color:a[4],arc:a[5],prog:a[6]}; });
+}
+function guestStep(dt){
+  B.t+=dt;
+  /* 自己指挥官本地走位（摇杆），位置上报房主 */
+  var h=B.hero, mx=0,my=0;
+  if(B.joy&&B.joy.active){ mx=B.joy.dx; my=B.joy.dy; }
+  if(B.keys.ArrowLeft||B.keys.a)mx-=1; if(B.keys.ArrowRight||B.keys.d)mx+=1;
+  if(B.keys.ArrowUp||B.keys.w)my-=1; if(B.keys.ArrowDown||B.keys.s)my+=1;
+  var ml=Math.hypot(mx,my);
+  if(ml>0.12&&h.dead<=0&&!B.paused){
+    h.x+=mx/ml*Math.min(1,ml)*h.speed*dt;
+    h.y+=my/ml*Math.min(1,ml)*h.speed*dt;
+    h.face=mx<0?-1:1; h.moving=1;
+  } else h.moving=0;
+  h.x=Math.max(24,Math.min(LW-24,h.x));
+  h.y=Math.max(60,Math.min(defenseY()-30,h.y));
+  /* 其余单位向快照位置插值，画面顺滑 */
+  var k=Math.min(1,dt*7);
+  B.troops.concat(B.enemies).forEach(function(u){
+    if(u.tx!=null){ u.x+=(u.tx-u.x)*k; u.y+=(u.ty-u.y)*k; } });
+  Object.keys(B.heroes).forEach(function(o){ var hh=B.heroes[o];
+    if(o!==state.me&&hh.tx!=null){ hh.x+=(hh.tx-hh.x)*k; hh.y+=(hh.ty-hh.y)*k; } });
+  B.parts.forEach(function(p){ p.life-=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=260*dt; });
+  B.parts=B.parts.filter(function(p){return p.life>0;});
+  B.floats.forEach(function(f){ f.life-=dt; f.y-=42*dt; });
+  B.floats=B.floats.filter(function(f){return f.life>0;});
+  B.shake=Math.max(0,B.shake-dt*14);
+  /* 房主断线降级：快照超时 9 秒，转单人模拟继续守 */
+  if(COOP&&COOP.lastSnapAt&&Date.now()-COOP.lastSnapAt>9000) coopGuestDegrade("房主断线");
+}
+function coopGuestDegrade(why){
+  if(!B||!B.guest||B.over) return;
+  toast("🟡 "+why+"，降级单人继续守防线");
+  coopStopLoops();
+  /* 用本地数据补齐单位战斗属性，转单人模拟 */
+  ["dad","child"].forEach(function(owner){
+    var snap=armySnapshot(v1Of(owner),1);
+    B.troops.forEach(function(u){ if(u.owner!==owner) return;
+      var st=snap.troops[u.kind]||{hp:10000,dmg:1000,range:150,rate:1,speed:80};
+      u.maxHp=st.hp; u.hp=st.hp*u.hp/100; u.dmg=st.dmg; u.range=st.range; u.rate=st.rate; u.speed=st.speed;
+      u.slotX=u.x; u.slotY=u.y; u.fx=u.x-ownerCenterX(owner); u.fy=0; u.cd=0; });
+    var h=B.heroes[owner];
+    if(h){ var pct=h.hp/h.maxHp; h.maxHp=snap.hero.hp; h.hp=snap.hero.hp*pct; h.dmg=snap.hero.dmg; h.crit=snap.hero.crit; }
+  });
+  B.enemies.forEach(function(e){ var d=ENEMY[e.kind]||ENEMY.inf;
+    var pct=e.hp/100; e.maxHp=d.hp*B.def.hpScale; e.hp=e.maxHp*pct;
+    e.dmg=d.dmg; e.speed=d.speed; e.range=d.range; e.rate=d.rate; e.cd=0; e.reward=d.reward; });
+  B.waves=buildWaves(B.def); B.spawnQueue=[]; B.guest=false; B.coop=null; B.level.practice=true;
+  coopNetBadge();
+}
+function applySkill(player,kind){
+  if(!B||B.over) return;
+  var cd=B.skillCdBy[player]; if(!cd||cd[kind]>0) return;
+  var h=B.heroes[player]||B.hero;
+  if(kind==="boom"){
+    cd.boom=9; sfx("boom");
+    var c=nearestEnemy(h.x,h.y,9999);
+    var cx=c?c.x:LW/2, cy=c?c.y:LH*0.32;
+    burst(cx,cy,"#ffb84d",42); B.shake=Math.min(B.shake+4,6);
+    floatText(cx,cy-50,"💥 炮火覆盖！","#ffb84d");
+    B.enemies.slice().forEach(function(e){
+      if(Math.hypot(e.x-cx,e.y-cy)<=150) damageEnemy(e,12000,true); });
+  } else {
+    cd.haste=14; B.hasteUntil=B.t+6;
+    floatText(h.x,h.y-52,"⚡ 全军加速射击！","#a8e6ff");
+    burst(h.x,h.y,"#a8e6ff",20);
+  }
+  updateSkillUI();
+}
+/* 房主侧断线检测：客方输入超时只提示，部队转驻守 AI 继续 */
+setInterval(function(){
+  if(COOP&&B&&B.coop==="host"&&!B.over&&COOP.guestJoined&&Date.now()-COOP.lastSeen>9000){
+    COOP.guestJoined=false; B.cmds[otherOf(state.me)]="hold";
+    toast("🟡 对方断线，部队自动驻守，单人继续"); coopNetBadge();
+  }
+},2000);
 
 /* ===== 战斗：章节关卡防守 ===== */
 var B=null; /* battle state */
@@ -2870,6 +3221,7 @@ function fitLogic(){
   if(aspect>=1){ LW=Math.round(600*aspect); LH=600; }
   else { LW=600; LH=Math.round(600/aspect); }
 }
+function ownerCenterX(owner){ return (B&&B.coop) ? LW*(owner==="dad"?0.27:0.73) : LW/2; }
 function defenseY(){ return LH-26; }           /* 防线所在高度：底部只留一条血条的高度，其余全给战场 */
 function frontY(){ return LH-158; }            /* 部队列阵线（防线前方，随防线下移） */
 function laneX(lane,routes){ return LW*(routes<=1?0.5:0.12+0.76*lane/(routes-1)); }
@@ -2883,37 +3235,71 @@ function startBattle(level){
   level=level||{line:state.me,idx:0,practice:false};
   var def=levelDef(level.line,level.idx);
   var mine=state.mine, other=v1Of(state.me==="dad"?"child":"dad");
+  var coop = level.coop||null; /* 'host' 房主权威模拟 / 'guest' 客方渲染同步 */
+  var armies = level.armies||null; /* 联机：{dad:armySnapshot, child:armySnapshot} */
   var towers=[];
-  var towerOwners = level.line==="main" ? [["dad",v1Of("dad")],["child",v1Of("child")]] : [[state.me,mine]];
-  towerOwners.forEach(function(pair,side){
-    var v=pair[1];
-    if((v.buildings.mg||0)>0) towers.push({kind:"mg",lv:v.buildings.mg,x:0,y:0,cd:0});
-    if((v.buildings.cannon||0)>0) towers.push({kind:"cannon",lv:v.buildings.cannon,x:0,y:0,cd:0});
-  });
+  if(armies){
+    ["dad","child"].forEach(function(owner){
+      (armies[owner].towers||[]).forEach(function(tw){
+        towers.push({kind:tw.kind,lv:tw.lv,x:0,y:0,cd:0,owner:owner}); });
+    });
+  } else {
+    var towerOwners = level.line==="main" ? [["dad",v1Of("dad")],["child",v1Of("child")]] : [[state.me,mine]];
+    towerOwners.forEach(function(pair,side){
+      var v=pair[1];
+      if((v.buildings.mg||0)>0) towers.push({kind:"mg",lv:v.buildings.mg,x:0,y:0,cd:0,owner:pair[0]});
+      if((v.buildings.cannon||0)>0) towers.push({kind:"cannon",lv:v.buildings.cannon,x:0,y:0,cd:0,owner:pair[0]});
+    });
+  }
   var troops=[];
-  TROOP_KINDS.forEach(function(kind){
-    var n=mine.troops[kind]||0, offs=formationOffsets(kind,n);
-    for(var i=0;i<n;i++) troops.push(makeUnit(kind,LW/2+offs[i].x,frontY()+offs[i].y,mine,offs[i]));
-  });
+  if(armies && coop==="host"){
+    ["dad","child"].forEach(function(owner){
+      var snap=armies[owner];
+      TROOP_KINDS.forEach(function(kind){
+        var st=snap.troops[kind]; if(!st||!st.n) return;
+        var offs=formationOffsets(kind,st.n);
+        for(var i=0;i<st.n;i++){
+          var u=makeUnit(kind,ownerCenterX(owner)+offs[i].x,frontY()+offs[i].y,mine,offs[i]);
+          u.owner=owner; u.hp=u.maxHp=st.hp; u.dmg=st.dmg; u.range=st.range; u.rate=st.rate; u.speed=st.speed;
+          troops.push(u);
+        }
+      });
+    });
+  } else if(!armies) {
+    TROOP_KINDS.forEach(function(kind){
+      var n=mine.troops[kind]||0, offs=formationOffsets(kind,n);
+      for(var i=0;i<n;i++){ var u2=makeUnit(kind,LW/2+offs[i].x,frontY()+offs[i].y,mine,offs[i]); u2.owner=state.me; troops.push(u2); }
+    });
+  }
   var poolLv=poolLevel(poolMerged());
   var fortBase=150000+((level.line==="main"?(bldEff(mine.buildings.hq)+bldEff(other.buildings.hq)):bldEff(mine.buildings.hq)*1.6))*25000
     +poolLv*30000;
+  function mkHero(owner,snap){
+    var gs=snap?null:gearStats(mine);
+    var hp=snap?snap.hero.hp:32000+gs.hp*0.6, dmg=snap?snap.hero.dmg:2600+gs.atk*0.55;
+    return {owner:owner,skin:snap?snap.skin:skinOf(mine).id,x:ownerCenterX(owner),y:frontY()-118,r:30,
+      hp:hp,maxHp:hp,dmg:dmg,crit:snap?snap.hero.crit:10+gs.crit,range:175,rate:.55,cd:0,speed:205,
+      face:owner==="dad"?1:-1,dead:0,phase:0,recoil:0,moving:0};
+  }
+  var heroes={};
+  if(armies){ heroes.dad=mkHero("dad",armies.dad); heroes.child=mkHero("child",armies.child); }
+  else heroes[state.me]=mkHero(state.me,null);
   B={
     t:0, wave:0, phase:"banner", phaseT:0, paused:false, over:false, poolLv:poolLv,
     fortHp:fortBase,
     fortMax:fortBase,
-    level:level, def:def, heroDied:false,
-    hero:(function(){ var gs=gearStats(mine);
-      return {x:LW/2,y:frontY()+6,r:30,hp:32000+gs.hp*0.6,maxHp:32000+gs.hp*0.6,dmg:2600+gs.atk*0.55,
-              crit:10+gs.crit,range:175,rate:.55,cd:0,speed:205,face:1,dead:0,phase:0,recoil:0,moving:0}; })(),
+    level:level, def:def, heroDied:false, coop:coop, guest:coop==="guest",
+    heroes:heroes, hero:heroes[state.me]||heroes.dad,
     troops:troops, towers:towers, enemies:[], shots:[], parts:[], floats:[],
-    spawnQueue:[], spawnT:0, cmd:"hold", speed:1, shake:0, hasteUntil:0,
-    skillCd:{boom:0,haste:0}, kills:0, joy:null, keys:{}
+    spawnQueue:[], spawnT:0, cmd:"hold", cmds:{dad:"hold",child:"hold"}, speed:1, shake:0, hasteUntil:0,
+    skillCdBy:{dad:{boom:0,haste:0},child:{boom:0,haste:0}}, kills:0, joy:null, keys:{}, nextId:1
   };
-  if(level.atkBonus){ B.hero.dmg*=level.atkBonus; B.troops.forEach(function(u){ u.dmg*=level.atkBonus; }); }
+  B.skillCd=B.skillCdBy[state.me];
+  B.troops.forEach(function(u){ u.id=B.nextId++; });
+  if(level.atkBonus && !armies){ B.hero.dmg*=level.atkBonus; B.troops.forEach(function(u){ u.dmg*=level.atkBonus; }); }
   fitLogic();
   /* 按全屏逻辑尺寸重新锚定防线/塔/部队/英雄：营地在下方，敌人只从上方来 */
-  B.hero.x=LW/2; B.hero.y=frontY()-118;
+  Object.keys(B.heroes).forEach(function(o){ B.heroes[o].x=ownerCenterX(o); B.heroes[o].y=frontY()-118; });
   layoutTowers();
   relayoutTroops(true);
   document.querySelectorAll("#cmd-switch button").forEach(function(b){
@@ -2929,7 +3315,10 @@ function startBattle(level){
   try{ var el=$("battle"); if(el.requestFullscreen) el.requestFullscreen().catch(function(){}); }catch(e){}
   B.waves=buildWaves(def);
   resizeCanvas();
-  nextWave();
+  if(B.guest){ /* 客方不模拟出怪，等房主快照；先显示等待同步 */
+    $("wave-txt").textContent="联机同步中…";
+  } else nextWave();
+  coopNetBadge();
   requestAnimationFrame(battleLoop);
 }
 /* 单位占位半径：按兵种体型（步兵小、坦克/火炮大、直升机空中层），列阵缩放时同步缩小 */
@@ -2948,10 +3337,10 @@ function makeUnit(kind,x,y,v,off){
 function formationOffsets(kind,n){
   var offs=[]; if(n<=0) return offs;
   var def=TROOPS[kind], base=def.size||42;
-  var diam=(UNIT_RAD[kind]||18)*2*0.94, maxBlock=LW*0.8;
+  var diam=(UNIT_RAD[kind]||18)*2*0.94, maxBlock=LW*((B&&B.coop)?0.44:0.8);
   var cols=Math.max(1,Math.min(16,Math.ceil(Math.sqrt(n*3.2))));
   cols=Math.min(cols,Math.max(1,Math.floor(maxBlock/diam)+1));
-  var spacing=cols<=1?0:Math.min(150,Math.max(diam,LW*0.62/(cols-1)));
+  var spacing=cols<=1?0:Math.min(150,Math.max(diam,LW*((B&&B.coop)?0.38:0.62)/(cols-1)));
   var width=(cols-1)*spacing;
   if(width>maxBlock){ spacing=maxBlock/(cols-1); width=maxBlock; }
   var rows=Math.ceil(n/cols);
@@ -2970,14 +3359,20 @@ function formationOffsets(kind,n){
    兵越多整阵自动扩散；总高度超限时整阵等比缩小占位，不再叠在一起 */
 var FORM_ORDER=["heli","inf","mg","engineer","medic","sniper","armored","tank","artillery"];
 function relayoutTroops(snap){
+  if(B.guest) return; /* 客方位置以房主快照为准 */
   var bands=[], total=0;
   FORM_ORDER.forEach(function(kind){
-    var list=B.troops.filter(function(u){return u.kind===kind;});
-    if(!list.length) return;
-    var offs=formationOffsets(kind,list.length);
-    var bandH=(offs.rows-1)*offs.rowGap+offs.diameter;
-    bands.push({kind:kind,list:list,offs:offs,bandH:bandH});
-    total+=bandH+10;
+    var owners=B.coop?["dad","child"]:[state.me];
+    var kindBands=[], kindH=0;
+    owners.forEach(function(owner){
+      var list=B.troops.filter(function(u){return u.kind===kind&&u.owner===owner;});
+      if(!list.length) return;
+      var offs=formationOffsets(kind,list.length);
+      var bandH=(offs.rows-1)*offs.rowGap+offs.diameter;
+      kindBands.push({kind:kind,list:list,offs:offs,bandH:bandH,owner:owner});
+      kindH=Math.max(kindH,bandH);
+    });
+    if(kindBands.length){ bands.push({sub:kindBands,bandH:kindH}); total+=kindH+10; }
   });
   if(!bands.length) return;
   total-=10;
@@ -2990,13 +3385,15 @@ function relayoutTroops(snap){
   cursor=Math.max(96,cursor);
   bands.forEach(function(bd){
     var cy=cursor+bd.bandH*gs/2;
-    bd.list.forEach(function(u,i){
-      var o=bd.offs[i];
-      u.fx=o.x; u.fy=o.y*gs; u.size=o.size*Math.pow(gs,0.65);
-      u.r=unitRadius(bd.kind,u.size);
-      u.slotX=Math.max(22,Math.min(LW-22,LW/2+u.fx));
-      u.slotY=Math.max(84,Math.min(defenseY()-36,cy+u.fy));
-      if(snap){ u.x=u.slotX; u.y=u.slotY; }
+    bd.sub.forEach(function(sb){
+      sb.list.forEach(function(u,i){
+        var o=sb.offs[i];
+        u.fx=o.x; u.fy=o.y*gs; u.size=o.size*Math.pow(gs,0.65);
+        u.r=unitRadius(sb.kind,u.size);
+        u.slotX=Math.max(22,Math.min(LW-22,ownerCenterX(sb.owner)+u.fx));
+        u.slotY=Math.max(84,Math.min(defenseY()-36,cy+u.fy));
+        if(snap){ u.x=u.slotX; u.y=u.slotY; }
+      });
     });
     cursor+=(bd.bandH+10)*gs;
   });
@@ -3005,7 +3402,7 @@ function relayoutTroops(snap){
 function separateUnits(){
   var ground=[], air=[];
   B.troops.forEach(function(u){ if(u.hp>0) (u.kind==="heli"?air:ground).push(u); });
-  if(B.hero.dead<=0) ground.push(B.hero);
+  Object.keys(B.heroes).forEach(function(o){ if(B.heroes[o].dead<=0) ground.push(B.heroes[o]); });
   B.enemies.forEach(function(e){ if(!e.dead) ground.push(e); });
   var passes=(ground.length+air.length)>150?1:2;
   for(var pass=0;pass<passes;pass++){
@@ -3032,8 +3429,8 @@ function separateUnits(){
             var push=(minD-d)/d*0.42;
             var ma=(a.r||18)*(a.r||18), mb=(b.r||18)*(b.r||18);
             var wa=mb/(ma+mb), wb=ma/(ma+mb);
-            if(a===B.hero) wa*=0.3;
-            if(b===B.hero) wb*=0.3;
+            if(a.owner&&a.range===175&&a.r===30) wa*=0.3;
+            if(b.owner&&b.range===175&&b.r===30) wb*=0.3;
             a.x-=dx*push*wa; a.y-=dy/1.35*push*wa;
             b.x+=dx*push*wb; b.y+=dy/1.35*push*wb;
           }
@@ -3104,7 +3501,7 @@ function spawnEnemy(kind,lane){
       if(B.def.finalBoss) state.mine.enemiesSeen.final=(state.mine.enemiesSeen.final||0)+1; } }
   var x=laneX(lane,B.def.routes)+(Math.random()-0.5)*54, y=-34;
   var rad=kind==="boss"?(B.def.miniBoss?52:60):kind==="heavy"?37:kind==="armor"?30:kind==="fast"?18:20;
-  B.enemies.push({kind:kind,x:x,y:y,hp:d.hp*scale,maxHp:d.hp*scale,dmg:Math.round(d.dmg*(B.def.dmgScale||1)),speed:d.speed*(0.9+Math.random()*0.25)*(LH>700?1.4:1),
+  B.enemies.push({id:B.nextId++,kind:kind,x:x,y:y,hp:d.hp*scale,maxHp:d.hp*scale,dmg:Math.round(d.dmg*(B.def.dmgScale||1)),speed:d.speed*(0.9+Math.random()*0.25)*(LH>700?1.4:1),
                   range:d.range,rate:d.rate,cd:0,r:rad,reward:d.reward,flash:0,
                   icon:bossEntry?bossEntry.icon:d.icon,bossName:bossEntry?bossEntry.name:"",artKey:bossEntry?bossEntry.kind:enemyArtKey(kind),bossTier:bossEntry?(B.def.miniBoss?"mini":"big"):"",face:-1,phase:Math.random()*6.28,recoil:0});
 }
@@ -3160,43 +3557,55 @@ function battleStep(dt){
     var s=B.spawnQueue.shift(); spawnEnemy(s.kind,s.lane);
   }
   var hero=B.hero, haste=B.t<B.hasteUntil?1.7:1;
-  /* 英雄移动：隐藏摇杆 / 键盘 */
-  var mx=0,my=0;
-  if(B.joy && B.joy.active){ mx=B.joy.dx; my=B.joy.dy; }
-  if(B.keys.ArrowLeft||B.keys.a)mx-=1; if(B.keys.ArrowRight||B.keys.d)mx+=1;
-  if(B.keys.ArrowUp||B.keys.w)my-=1; if(B.keys.ArrowDown||B.keys.s)my+=1;
-  var ml=Math.hypot(mx,my);
-  if(ml>0.12 && hero.dead<=0){
-    hero.x+=mx/ml*Math.min(1,ml)*hero.speed*dt;
-    hero.y+=my/ml*Math.min(1,ml)*hero.speed*dt;
-    hero.face=mx<0?-1:1; hero.moving=1;
-  } else hero.moving=0;
-  hero.x=Math.max(24,Math.min(LW-24,hero.x));
-  hero.y=Math.max(60,Math.min(defenseY()-30,hero.y));
-  if(hero.dead>0){ hero.dead-=dt; if(hero.dead<=0){ hero.hp=hero.maxHp; hero.x=LW/2; hero.y=frontY()-118; floatText(hero.x,hero.y-40,"指挥官复活！","#9af0b6"); } }
-  /* 英雄自动攻击 */
-  hero.recoil=Math.max(0,(hero.recoil||0)-dt*7);
-  hero.cd-=dt;
-  if(hero.dead<=0 && hero.cd<=0){
-    var t=nearestEnemy(hero.x,hero.y,hero.range);
-    if(t){ shoot(hero,t,hero.dmg,"#ffe27a",640,0,hero.crit); hero.cd=hero.rate/haste; hero.face=t.x<hero.x?-1:1; }
-  }
+  /* 双指挥官：自己摇杆走位；联机对方位置由客方上报（房主权威） */
+  Object.keys(B.heroes).forEach(function(owner){
+    var h=B.heroes[owner];
+    if(owner===state.me){
+      var mx=0,my=0;
+      if(B.joy && B.joy.active){ mx=B.joy.dx; my=B.joy.dy; }
+      if(B.keys.ArrowLeft||B.keys.a)mx-=1; if(B.keys.ArrowRight||B.keys.d)mx+=1;
+      if(B.keys.ArrowUp||B.keys.w)my-=1; if(B.keys.ArrowDown||B.keys.s)my+=1;
+      var ml=Math.hypot(mx,my);
+      if(ml>0.12 && h.dead<=0){
+        h.x+=mx/ml*Math.min(1,ml)*h.speed*dt;
+        h.y+=my/ml*Math.min(1,ml)*h.speed*dt;
+        h.face=mx<0?-1:1; h.moving=1;
+      } else h.moving=0;
+    } else if(COOP && COOP.guestPos){
+      var gx=COOP.guestPos.x*LW, gy=COOP.guestPos.y*LH;
+      var gd=Math.hypot(gx-h.x,gy-h.y);
+      if(gd>3 && h.dead<=0){
+        var step=Math.min(gd,h.speed*1.6*dt);
+        h.face=gx<h.x?-1:1; h.moving=1;
+        h.x+=(gx-h.x)/gd*step; h.y+=(gy-h.y)/gd*step;
+      } else h.moving=0;
+    }
+    h.x=Math.max(24,Math.min(LW-24,h.x));
+    h.y=Math.max(60,Math.min(defenseY()-30,h.y));
+    if(h.dead>0){ h.dead-=dt; if(h.dead<=0){ h.hp=h.maxHp; h.x=ownerCenterX(owner); h.y=frontY()-118; floatText(h.x,h.y-40,"指挥官复活！","#9af0b6"); } }
+    h.recoil=Math.max(0,(h.recoil||0)-dt*7);
+    h.cd-=dt;
+    if(h.dead<=0 && h.cd<=0){
+      var t=nearestEnemy(h.x,h.y,h.range);
+      if(t){ shoot(h,t,h.dmg,"#ffe27a",640,0,h.crit); h.cd=h.rate/haste; h.face=t.x<h.x?-1:1; }
+    }
+  });
   /* 部队站位：驻守=防线列阵（默认），跟随=跟指挥官，进攻=向前推进压制；
      自动索敌，优先集火最靠近防线的敌人 */
   B.troops.forEach(function(u){
     if(u.hp<=0) return;
-    var anchor;
-    if(B.cmd==="attack"){
+    var uHero=B.heroes[u.owner]||hero, uCmd=B.cmds[u.owner]||"hold", anchor;
+    if(uCmd==="attack"){
       var ne=nearestEnemy(u.slotX,frontY()-160,9999);
       anchor={x:ne?u.slotX*0.55+ne.x*0.45:u.slotX, y:Math.max(96,u.slotY-185)};
-    } else if(B.cmd==="follow"){
-      anchor={x:hero.x+u.fx*0.92,y:hero.y+u.fy*0.92};
+    } else if(uCmd==="follow"){
+      anchor={x:uHero.x+u.fx*0.92,y:uHero.y+u.fy*0.92};
     } else {
       anchor={x:u.slotX,y:u.slotY};
       /* 驻守拦截：敌人逼近时整段列阵横向移向来敌路线，不让敌人绕过直扑城墙 */
       var threat=null,td=560;
       B.enemies.forEach(function(e){ if(!e.dead&&e.y>u.slotY-360){ var d=Math.hypot(e.x-u.x,e.y-u.y); if(d<td){td=d;threat=e;} } });
-      if(threat) anchor={x:threat.x+(u.slotX-LW/2)*0.78,y:u.slotY};
+      if(threat) anchor={x:threat.x+(u.slotX-ownerCenterX(u.owner))*0.78,y:u.slotY};
     }
     anchor.x=Math.max(20,Math.min(LW-20,anchor.x));
     anchor.y=Math.max(64,Math.min(defenseY()-30,anchor.y));
@@ -3213,9 +3622,9 @@ function battleStep(dt){
     u.cd-=dt;
     if(u.kind==="medic" && u.cd<=0){
       var patient=null,worst=0.999;
-      B.troops.forEach(function(a){ if(a.hp>0&&a.hp/a.maxHp<worst){worst=a.hp/a.maxHp;patient=a;} });
-      if(hero.dead<=0&&hero.hp/hero.maxHp<worst){ patient=hero; }
-      if(patient){ var heal=Math.round(TROOPS.medic.heal*cardMul(state.mine,"medic"));
+      B.troops.forEach(function(a){ if(a.owner===u.owner&&a.hp>0&&a.hp/a.maxHp<worst){worst=a.hp/a.maxHp;patient=a;} });
+      if(uHero.dead<=0&&uHero.hp/uHero.maxHp<worst){ patient=uHero; }
+      if(patient){ var heal=Math.round(TROOPS.medic.heal*(B.coop?1:cardMul(state.mine,"medic")));
         patient.hp=Math.min(patient.maxHp,patient.hp+heal);
         floatText(patient.x,patient.y-36,"💚+"+fmt(heal),"#9af0b6",19);
         burst(patient.x,patient.y,"#3fe08a",6); u.cd=u.rate/haste; }
@@ -3243,7 +3652,8 @@ function battleStep(dt){
     e.flash=Math.max(0,e.flash-dt);
     var victim=null, vd=150;
     B.troops.forEach(function(u){ if(u.hp>0){ var d=dist(e,u); if(d<vd){vd=d;victim=u;} } });
-    if(hero.dead<=0 && dist(e,hero)<vd){ victim=hero; vd=dist(e,hero); }
+    Object.keys(B.heroes).forEach(function(o){ var h=B.heroes[o];
+      if(h.dead<=0 && dist(e,h)<vd){ victim=h; vd=dist(e,h); } });
     if(!victim) fort={x:Math.max(70,Math.min(LW-70,e.x)),y:defenseY()};
     var goal=victim||fort, gd=dist(e,goal);
     var reach=victim?e.range+ (victim.r||16) : e.range+14;
@@ -3252,8 +3662,8 @@ function battleStep(dt){
       e.cd-=dt;
       if(e.cd<=0){
         e.cd=e.rate;
-        if(victim===hero){ hero.hp-=e.dmg; burst(hero.x,hero.y,"#ff8a7a",5);
-          if(hero.hp<=0){ hero.dead=5; B.heroDied=true; floatText(hero.x,hero.y-40,"指挥官倒地，5 秒复活","#ff9aa8"); burst(hero.x,hero.y,"#ff5a6b",18); } }
+        if(victim && victim.r===30 && victim.owner){ victim.hp-=e.dmg; burst(victim.x,victim.y,"#ff8a7a",5);
+          if(victim.hp<=0){ victim.dead=5; B.heroDied=true; floatText(victim.x,victim.y-40,"指挥官倒地，5 秒复活","#ff9aa8"); burst(victim.x,victim.y,"#ff5a6b",18); } }
         else if(victim){ e.recoil=1; damageUnit(victim,e.dmg); burst(victim.x,victim.y,"#ff8a7a",4); }
         else { B.fortHp-=Math.ceil(e.dmg*0.5); B.shake=Math.min(B.shake+2.2,4); burst(e.x,defenseY()-6,"#ffb84d",7);
                floatText(e.x,defenseY()-42,"营地 -"+fmt(Math.ceil(e.dmg*0.5)),"#ff9aa8",20); }
@@ -3280,8 +3690,9 @@ function battleStep(dt){
   B.floats=B.floats.filter(function(f){return f.life>0;});
   B.shake=Math.max(0,B.shake-dt*14);
   /* 技能冷却 UI */
-  B.skillCd.boom=Math.max(0,B.skillCd.boom-dt);
-  B.skillCd.haste=Math.max(0,B.skillCd.haste-dt);
+  ["dad","child"].forEach(function(o){
+    B.skillCdBy[o].boom=Math.max(0,B.skillCdBy[o].boom-dt);
+    B.skillCdBy[o].haste=Math.max(0,B.skillCdBy[o].haste-dt); });
   updateSkillUI();
   /* 胜负 */
   if(B.fortHp<=0){ B.fortHp=0; endBattle(false); return; }
@@ -3298,6 +3709,8 @@ function updateSkillUI(){
 }
 function endBattle(win,retreat){
   if(B.over) return; B.over=true;
+  if(B.coop==="host" && COOP) coopHostFinish(win,retreat);
+  if(B.guest) coopStopLoops();
   var v=state.mine, def=B.def, line=B.level.line, idx=B.level.idx;
   var rankBefore=rankOf(v);
   v.battles=(v.battles||0)+1;
@@ -3356,7 +3769,7 @@ function resizeCanvas(){
   fitLogic();
   if(B && (oldW!==LW || oldH!==LH)){
     var sx=LW/oldW, sy=LH/oldH;
-    [B.hero].concat(B.troops,B.enemies,B.shots,B.parts,B.floats).forEach(function(u){ u.x*=sx; u.y*=sy; });
+    Object.keys(B.heroes).map(function(o){return B.heroes[o];}).concat(B.troops,B.enemies,B.shots,B.parts,B.floats).forEach(function(u){ u.x*=sx; u.y*=sy; if(u.tx!=null){u.tx*=sx;u.ty*=sy;} });
     B.troops.forEach(function(u){ u.slotX*=sx; u.slotY*=sy; });
     relayoutTroops(false);
     layoutTowers();
@@ -3587,20 +4000,21 @@ function drawBattle(){
     ctx.fillText((tw.kind==="mg"?"机枪塔":"炮塔")+" Lv."+tw.lv,tw.x,tw.y-52);
   });
   /* 单位按地面纵深排序绘制（直升机空中层最上），占位分开后前后遮挡自然 */
-  var hero=B.hero, drawList=[];
+  var drawList=[];
   B.troops.forEach(function(u){ if(u.hp>0) drawList.push({y:u.y+(u.kind==="heli"?10000:0),u:u}); });
-  drawList.push({y:hero.y,hero:true});
+  Object.keys(B.heroes).forEach(function(o){ drawList.push({y:B.heroes[o].y,hero:B.heroes[o]}); });
   B.enemies.forEach(function(e){ drawList.push({y:e.y,e:e}); });
   drawList.sort(function(a,b){return a.y-b.y;});
   drawList.forEach(function(it){
     if(it.u){ drawUnit(it.u,troopArt(it.u.kind),it.u.size||42); return; }
     if(it.hero){
-      if(hero.dead>0){
+      var hh=it.hero;
+      if(hh.dead>0){
         ctx.font="34px serif"; ctx.textAlign="center";
-        ctx.fillText("💫",hero.x,hero.y);
+        ctx.fillText("💫",hh.x,hh.y);
         ctx.font="bold 15px sans-serif"; ctx.fillStyle="#ff9aa8";
-        ctx.fillText("复活 "+Math.ceil(hero.dead),hero.x,hero.y+30);
-      } else { drawUnit(hero,"skin_"+skinOf(state.mine).id,58,true); }
+        ctx.fillText("复活 "+Math.ceil(hh.dead),hh.x,hh.y+30);
+      } else { drawUnit(hh,"skin_"+(hh.skin||skinOf(state.mine).id),58,true); }
       return;
     }
     var e=it.e;
@@ -3695,13 +4109,14 @@ function drawUnit(u,artKey,size,isHero){
   if(isHero) drawOrbit(u.x,u.y-8,56,12,"rgba(255,226,122,.98)",2.9,7);
   hpBar(u.x,u.y-h*.62,isHero?60:Math.max(26,(u.size||42)*0.85),u.hp/u.maxHp,isHero?"#ffd968":"#3fe08a");
   if(isHero){ ctx.font="bold 13px sans-serif"; ctx.textAlign="center"; ctx.fillStyle="#ffe9a8";
-    ctx.fillText(state.me==="dad"?"爸爸指挥官":"铭阳指挥官",u.x,u.y+h*.55); }
+    ctx.fillText((u.owner||state.me)==="dad"?"爸爸指挥官":"铭阳指挥官",u.x,u.y+h*.55); }
 }
 var lastTs=0;
 function battleLoop(ts){
   if(!B || !$("battle").classList.contains("open")) return;
   var dt=Math.min(0.05,(ts-lastTs)/1000||0.016); lastTs=ts;
-  if(!B.paused && !B.over){ var sp=B.speed||1; for(var si=0;si<sp && !B.over;si++) battleStep(dt); }
+  if(B.guest && !B.over) guestStep(dt);
+  else if(!B.paused && !B.over){ var sp=B.speed||1; for(var si=0;si<sp && !B.over;si++) battleStep(dt); }
   drawBattle();
   requestAnimationFrame(battleLoop);
 }
@@ -4656,13 +5071,16 @@ $("btn-sound").onclick=function(){
   if(!on){ sfx("right"); var m=bgmMode; bgmMode=""; setBgm(m||"base"); }
 };
 $("btn-pause").onclick=function(){
-  if(!B) return; B.paused=!B.paused;
+  if(!B) return;
+  if(B.guest&&COOP){ COOP.pauseSeq++; coopSendInput(false); toast("已请求"+(B.paused?"继续":"暂停")); return; }
+  B.paused=!B.paused;
   $("btn-pause").textContent=B.paused?"▶️":"⏸";
   toast(B.paused?"已暂停":"继续战斗");
 };
 document.querySelectorAll("#cmd-switch button").forEach(function(btn){
   btn.onclick=function(){
-    if(!B) return; B.cmd=btn.getAttribute("data-cmd");
+    if(!B) return; B.cmd=btn.getAttribute("data-cmd"); B.cmds[state.me]=B.cmd;
+    if(COOP){ COOP.cmd=B.cmd; if(B.guest) coopSendInput(false); }
     document.querySelectorAll("#cmd-switch button").forEach(function(b){b.classList.toggle("on",b===btn);});
     toast("部队指挥："+btn.textContent);
   };
@@ -4670,28 +5088,44 @@ document.querySelectorAll("#cmd-switch button").forEach(function(btn){
 document.querySelectorAll("#speed-switch button").forEach(function(btn){
   btn.onclick=function(){
     if(!B) return; B.speed=parseInt(btn.getAttribute("data-speed"),10)||1;
+    if(COOP){ COOP.speed=B.speed; if(B.guest) coopSendInput(false); }
     document.querySelectorAll("#speed-switch button").forEach(function(b){b.classList.toggle("on",b===btn);});
     toast("战斗速度 ×"+B.speed);
   };
 });
 $("skill-boom").onclick=function(){
   if(!B || B.over || B.skillCd.boom>0) return;
-  B.skillCd.boom=9; sfx("boom");
-  var c=nearestEnemy(B.hero.x,B.hero.y,9999);
-  var cx=c?c.x:LW/2, cy=c?c.y:LH*0.32;
-  burst(cx,cy,"#ffb84d",42); B.shake=Math.min(B.shake+4,6);
-  floatText(cx,cy-50,"💥 炮火覆盖！","#ffb84d");
-  B.enemies.slice().forEach(function(e){
-    if(Math.hypot(e.x-cx,e.y-cy)<=150) damageEnemy(e,12000,true);
-  });
+  if(B.guest&&COOP){ B.skillCd.boom=9; updateSkillUI();
+    COOP.skills.push({seq:++COOP.skillSeq,kind:"boom"}); coopSendInput(false); sfx("boom"); return; }
+  applySkill(state.me,"boom");
 };
 $("skill-haste").onclick=function(){
   if(!B || B.over || B.skillCd.haste>0) return;
-  B.skillCd.haste=14; B.hasteUntil=B.t+6;
-  floatText(B.hero.x,B.hero.y-52,"⚡ 全军加速射击！","#a8e6ff");
-  burst(B.hero.x,B.hero.y,"#a8e6ff",20);
+  if(B.guest&&COOP){ B.skillCd.haste=14; updateSkillUI();
+    COOP.skills.push({seq:++COOP.skillSeq,kind:"haste"}); coopSendInput(false); return; }
+  applySkill(state.me,"haste");
+};
+$("coop-solo").onclick=function(){
+  if(!COOP) return;
+  var idx=COOP.idx, atk=COOP.atkBonus;
+  if(COOP.role==="host") roomWrite("battle",{roomId:COOP.roomId,host:state.me,idx:idx,status:"cancel",ts:Date.now()});
+  if(COOP.role==="guest") roomWrite("battle_in",{roomId:COOP.roomId,guest:state.me,joined:false,ts:Date.now()});
+  coopStopLoops(); COOP=null; coopWaitHide();
+  toast("单人练习开打（无首通奖励）");
+  startBattle({line:"main",idx:idx,practice:true,atkBonus:atk});
+};
+$("coop-cancel").onclick=function(){
+  if(!COOP){ coopWaitHide(); return; }
+  if(COOP.role==="host") roomWrite("battle",{roomId:COOP.roomId,host:state.me,idx:COOP.idx,status:"cancel",ts:Date.now()});
+  if(COOP.role==="guest") roomWrite("battle_in",{roomId:COOP.roomId,guest:state.me,joined:false,ts:Date.now()});
+  coopStopLoops(); COOP=null; coopWaitHide(); openChapter();
 };
 function closeBattle(){
+  if(COOP){ coopStopLoops();
+    if(COOP.role==="host") roomWrite("battle",{roomId:COOP.roomId,host:state.me,idx:COOP.idx,status:"closed",ts:Date.now()});
+    COOP=null; }
+  coopWaitHide();
+  var cn=$("coop-net"); if(cn) cn.style.display="none";
   $("battle").classList.remove("open");
   $("retreat").classList.remove("open");
   document.body.classList.remove("battle-open");
@@ -4711,7 +5145,10 @@ $("btn-retreat-no").onclick=function(){
 };
 $("btn-retreat-yes").onclick=function(){
   $("retreat").classList.remove("open");
-  if(B) endBattle(false,true);
+  if(!B) return;
+  if(B.guest&&COOP){ COOP.retreat=true; coopSendInput(false); toast("已通知对方撤退结算…");
+    setTimeout(function(){ if(B&&!B.over) endBattle(false,true); },3500); return; }
+  endBattle(false,true);
 };
 setInterval(function(){ if(state.key && !state.localMode && !$("battle").classList.contains("open")) loadCamps(false).catch(function(){ enterLocalMode(); }); },2000);
 setInterval(heartbeat,10000);
