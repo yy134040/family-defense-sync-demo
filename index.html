@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>双子防线 · 双设备同步小样</title>
+<style>
+  * { box-sizing: border-box; margin: 0; font-family: "PingFang SC", "Microsoft YaHei", sans-serif; }
+  body { background: #0b1226; color: #eef2ff; min-height: 100vh; padding: 12px; }
+  header { text-align: center; padding: 8px 0 4px; }
+  h1 { font-size: 22px; letter-spacing: 2px; color: #ffd977; }
+  .sub { color: #93a5d8; font-size: 13px; margin-top: 4px; }
+  #status { max-width: 960px; margin: 12px auto; padding: 12px 16px; border-radius: 12px;
+    border: 2px solid #4d6fd6; background: #101a3d; font-size: 15px; line-height: 1.6; }
+  #status.ok { border-color: #4ade80; }
+  #status.err { border-color: #ff7a7a; }
+  #status b { color: #ffd977; }
+  #identity { max-width: 960px; margin: 0 auto 12px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .idbtn { flex: 1 1 200px; max-width: 320px; padding: 16px; font-size: 19px; font-weight: 900;
+    border-radius: 14px; border: 2px solid #7ea2ff; background: linear-gradient(180deg,#24356e,#141f47);
+    color: #fff; cursor: pointer; }
+  .idbtn.active { border-color: #ffd977; color: #ffd977; box-shadow: 0 0 16px #d9a44166; }
+  #keybox { max-width: 960px; margin: 0 auto 12px; padding: 14px 16px; border-radius: 12px;
+    border: 2px dashed #d9a441; background: #1a1408; display: none; }
+  #keybox p { font-size: 14px; line-height: 1.6; margin-bottom: 10px; }
+  #keybox input { width: 100%; padding: 12px; font-size: 14px; border-radius: 10px;
+    border: 1.5px solid #7ea2ff; background: #0a1028; color: #fff; }
+  #keybox button { margin-top: 10px; width: 100%; padding: 13px; font-size: 16px; font-weight: 900;
+    border-radius: 12px; border: 2px solid #ffd977; background: #3d2a08; color: #ffd977; cursor: pointer; }
+  #map { max-width: 960px; margin: 0 auto; display: flex; border: 2px solid #d9a441;
+    border-radius: 16px; overflow: hidden; }
+  .camp { flex: 1; padding: 18px 14px 20px; text-align: center; transition: background .4s; }
+  .camp.dad { background: linear-gradient(180deg,#2c4a33,#223d2a); border-right: 4px solid #3f7fbf; }
+  .camp.child { background: linear-gradient(180deg,#35603a,#2a4d30); }
+  .camp.flash { background: linear-gradient(180deg,#7a6a1e,#5c5016) !important; }
+  .camp h2 { font-size: 21px; margin-bottom: 4px; }
+  .camp.dad h2 { color: #bcd4ff; } .camp.child h2 { color: #ffe1ae; }
+  .online { font-size: 13px; color: #93a5d8; margin-bottom: 14px; }
+  .online .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+    background: #666; vertical-align: -1px; margin-right: 4px; }
+  .online.on .dot { background: #4ade80; box-shadow: 0 0 8px #4ade80; }
+  .stat { background: #0a102866; border: 1.5px solid #ffffff33; border-radius: 12px;
+    padding: 12px 8px; margin: 8px auto; max-width: 300px; font-size: 16px; }
+  .stat b { font-size: 24px; color: #ffd977; }
+  .updated { font-size: 12px; color: #93a5d8; margin-top: 10px; min-height: 16px; }
+  #actions { max-width: 960px; margin: 14px auto 0; display: flex; gap: 10px; flex-wrap: wrap; }
+  .act { flex: 1 1 180px; padding: 18px 10px; font-size: 18px; font-weight: 900; border-radius: 14px;
+    border: 2px solid #ffd977; background: linear-gradient(180deg,#3d2a08,#2a1d05); color: #ffd977; cursor: pointer; }
+  .act:disabled { opacity: .45; cursor: not-allowed; }
+  #toast { max-width: 960px; margin: 12px auto 0; text-align: center; font-size: 15px;
+    color: #bbf7d0; min-height: 22px; }
+  .note { max-width: 960px; margin: 10px auto 0; text-align: center; color: #93a5d8; font-size: 13px; line-height: 1.7; }
+  @media (max-width: 560px) { .camp h2 { font-size: 18px; } .stat b { font-size: 20px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>🪖 双子防线 · 同步小样</h1>
+  <div class="sub">手机和 iPad 同时打开这个页面，一边点按钮，另一边应该在几秒内自动变化</div>
+</header>
+
+<div id="status">正在连接云端…</div>
+
+<div id="keybox">
+  <p><b>还差一步：填入 Publishable Key。</b>在腾讯云 CloudBase 控制台 → 环境 family-defense → API Key 页面复制 Publishable Key，粘贴到下面保存（只存这台设备，下次不用再填）。</p>
+  <input id="keyinput" type="text" placeholder="粘贴 Publishable Key（eyJ 开头的一长串）" autocomplete="off">
+  <button id="keysave">保存并连接</button>
+</div>
+
+<div id="identity">
+  <button class="idbtn" id="id-dad">🪖 我是爸爸</button>
+  <button class="idbtn" id="id-child">⭐ 我是铭阳</button>
+</div>
+
+<div id="map">
+  <section class="camp dad" id="camp-dad">
+    <h2>🪖 爸爸基地</h2>
+    <div class="online" id="online-dad"><span class="dot"></span><span>未连接</span></div>
+    <div class="stat">🏛️ 指挥部<br><b id="dad-hq">Lv.1</b></div>
+    <div class="stat">🛡️ 坦克<br><b id="dad-tanks">0 辆</b></div>
+    <div class="stat">🎖️ 指挥官<br><b id="dad-gear">少尉 · 绿色涂装</b></div>
+    <div class="updated" id="dad-updated"></div>
+  </section>
+  <section class="camp child" id="camp-child">
+    <h2>⭐ 铭阳基地</h2>
+    <div class="online" id="online-child"><span class="dot"></span><span>未连接</span></div>
+    <div class="stat">🏛️ 指挥部<br><b id="child-hq">Lv.1</b></div>
+    <div class="stat">🛡️ 坦克<br><b id="child-tanks">0 辆</b></div>
+    <div class="stat">🎖️ 指挥官<br><b id="child-gear">少尉 · 绿色涂装</b></div>
+    <div class="updated" id="child-updated"></div>
+  </section>
+</div>
+
+<div id="actions">
+  <button class="act" id="btn-hq" disabled>🏛️ 升级指挥部</button>
+  <button class="act" id="btn-tank" disabled>🛡️ 造一辆坦克</button>
+  <button class="act" id="btn-gear" disabled>🎖️ 换装备</button>
+</div>
+<div id="toast"></div>
+<p class="note">先选身份，再点按钮改自己的基地；对方设备每 2 秒自动刷新，变化时会闪金色并提示。<br>只能改自己一侧，这正是正式游戏的规则。</p>
+
+<script>
+"use strict";
+// ===== 配置 =====
+var ENV_ID = "family-defense-d5gtau0qyc29e06b2";
+var API_BASE = "https://" + ENV_ID + ".api.tcloudbasegateway.com";
+// Publishable Key：可直接填在这里（设计为放浏览器里的公开钥匙）；留空则页面会让使用者粘贴一次并存本机。
+var PUBLISHABLE_KEY = "";
+
+var RANKS = ["少尉","中尉","上尉","少校","中校","上校","少将","中将","上将"];
+var CAMOS = ["绿色涂装","沙漠涂装","雪地涂装","海洋涂装","金色涂装"];
+
+var state = {
+  me: localStorage.getItem("fd-me") || "",
+  key: PUBLISHABLE_KEY || new URLSearchParams(location.search).get("key") || localStorage.getItem("fd-key") || "",
+  token: "",
+  camps: { dad: null, child: null },
+  connected: false,
+  busy: false
+};
+if (state.key) localStorage.setItem("fd-key", state.key);
+
+function $(id) { return document.getElementById(id); }
+function deviceId() {
+  var d = localStorage.getItem("fd-device");
+  if (!d) { d = "dev-" + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem("fd-device", d); }
+  return d;
+}
+function setStatus(html, cls) { var s = $("status"); s.innerHTML = html; s.className = cls || ""; }
+function toast(msg) { $("toast").textContent = msg; }
+
+function headers(extra) {
+  var h = { "apikey": state.key, "Authorization": "Bearer " + (state.token || state.key),
+            "Content-Type": "application/json" };
+  if (extra) for (var k in extra) h[k] = extra[k];
+  return h;
+}
+
+async function signInAnonymously() {
+  var r = await fetch(API_BASE + "/auth/v1/signin/anonymously", {
+    method: "POST",
+    headers: { "apikey": state.key, "x-device-id": deviceId(), "Content-Type": "application/json" },
+    body: "{}"
+  });
+  var j = await r.json().catch(function(){ return {}; });
+  if (r.ok && j.access_token) { state.token = j.access_token; return { ok: true }; }
+  return { ok: false, code: j.code || j.error || ("HTTP " + r.status), body: j };
+}
+
+async function rest(path, opts) {
+  opts = opts || {};
+  var r = await fetch(API_BASE + "/v1/rdb/rest/" + path, {
+    method: opts.method || "GET",
+    headers: headers(opts.headers),
+    body: opts.body ? JSON.stringify(opts.body) : undefined
+  });
+  var text = await r.text();
+  var j = null; try { j = JSON.parse(text); } catch (e) {}
+  return { status: r.status, ok: r.ok, json: j, text: text };
+}
+
+function defaultData() { return { hq: 1, tanks: 0, gear: 0 }; }
+
+function render() {
+  ["dad", "child"].forEach(function (p) {
+    var row = state.camps[p];
+    var d = row && row.data ? row.data : defaultData();
+    $(p + "-hq").textContent = "Lv." + d.hq;
+    $(p + "-tanks").textContent = d.tanks + " 辆";
+    $(p + "-gear").textContent = RANKS[d.gear % RANKS.length] + " · " + CAMOS[d.gear % CAMOS.length];
+    var on = $("online-" + p);
+    if (row && row.updated_at) {
+      var age = (Date.now() - new Date(row.updated_at).getTime()) / 1000;
+      var isOn = age < 15;
+      on.className = "online" + (isOn ? " on" : "");
+      on.querySelector("span:last-child").textContent = isOn ? "在线" : "离线";
+      $(p + "-updated").textContent = "最后更新 " + new Date(row.updated_at).toLocaleTimeString("zh-CN");
+    } else {
+      on.className = "online";
+      on.querySelector("span:last-child").textContent = state.connected ? "还没建设过" : "未连接";
+      $(p + "-updated").textContent = "";
+    }
+  });
+  $("id-dad").classList.toggle("active", state.me === "dad");
+  $("id-child").classList.toggle("active", state.me === "child");
+  var canAct = state.connected && !!state.me && !state.busy;
+  ["btn-hq", "btn-tank", "btn-gear"].forEach(function (id) { $(id).disabled = !canAct; });
+}
+
+function describeError(res, signin) {
+  var body = (res && res.json) || {};
+  var code = body.code || "";
+  var msg = body.message || body.hint || res.text || "";
+  if (signin && !signin.ok && signin.code === "LOGIN_TYPE_DISABLED") {
+    return "⚠️ <b>匿名登录还没开启。</b>请在腾讯云 CloudBase 控制台 → 身份认证/登录方式里开启「匿名登录」，然后刷新本页。";
+  }
+  if (res && (res.status === 404 || /relation .* does not exist|Could not find the table/i.test(msg))) {
+    return "⚠️ <b>数据表 camps 还不存在。</b>请在 CloudBase 控制台的 SQL 编辑器里执行建表 SQL（已发给爸爸），然后刷新本页。";
+  }
+  if (res && (res.status === 401 || res.status === 403)) {
+    return "⚠️ <b>云端拒绝访问（" + res.status + "）。</b>多半是 Publishable Key 不对，或建表 SQL 里的授权/RLS 策略还没执行。详情：" + msg;
+  }
+  return "⚠️ <b>连接云端失败。</b>" + (msg || "请检查网络后刷新。");
+}
+
+async function loadCamps(first) {
+  var res = await rest("camps?select=player,data,updated_at");
+  if (!res.ok) {
+    state.connected = false;
+    setStatus(describeError(res, state._signin), "err");
+    render();
+    return false;
+  }
+  var prev = JSON.stringify(state.camps);
+  var next = { dad: null, child: null };
+  (res.json || []).forEach(function (row) { if (next.hasOwnProperty(row.player)) next[row.player] = row; });
+  state.camps = next;
+  state.connected = true;
+  setStatus("✅ <b>已连接云端。</b>" + (state.me
+    ? "你是" + (state.me === "dad" ? "爸爸" : "铭阳") + "，点下面按钮改自己的基地，另一台设备会自动看到。"
+    : "先点「我是爸爸」或「我是铭阳」选身份。"), "ok");
+  if (!first && prev !== JSON.stringify(next)) {
+    ["dad", "child"].forEach(function (p) {
+      var before = JSON.parse(prev)[p], after = next[p];
+      if (JSON.stringify(before) !== JSON.stringify(after) && p !== state.me) {
+        var el = $("camp-" + p);
+        el.classList.add("flash");
+        setTimeout(function () { el.classList.remove("flash"); }, 1600);
+        toast("🔔 " + (p === "dad" ? "爸爸" : "铭阳") + "的基地刚刚更新了！");
+      }
+    });
+  }
+  render();
+  return true;
+}
+
+async function heartbeat() {
+  // 用 updated_at 当在线心跳：每 10 秒把自己一行的时间刷新（数据不变）
+  if (!state.connected || !state.me || state.busy) return;
+  var row = state.camps[state.me];
+  var data = row && row.data ? row.data : defaultData();
+  await rest("camps", {
+    method: "POST",
+    headers: { "Prefer": "resolution=merge-duplicates,return=representation" },
+    body: [{ player: state.me, data: data, updated_at: new Date().toISOString() }]
+  }).then(function (res) {
+    if (res.ok && res.json && res.json[0]) { state.camps[state.me] = res.json[0]; render(); }
+  }).catch(function(){});
+}
+
+async function act(kind) {
+  if (!state.me || state.busy) return;
+  state.busy = true; render();
+  var row = state.camps[state.me];
+  var d = row && row.data ? Object.assign({}, row.data) : defaultData();
+  if (kind === "hq") d.hq += 1;
+  if (kind === "tank") d.tanks += 1;
+  if (kind === "gear") d.gear += 1;
+  try {
+    var res = await rest("camps", {
+      method: "POST",
+      headers: { "Prefer": "resolution=merge-duplicates,return=representation" },
+      body: [{ player: state.me, data: d, updated_at: new Date().toISOString() }]
+    });
+    if (res.ok) {
+      if (res.json && res.json[0]) state.camps[state.me] = res.json[0];
+      else state.camps[state.me] = { player: state.me, data: d, updated_at: new Date().toISOString() };
+      toast("✅ 已保存到云端，看另一台设备变了没有！");
+      setStatus("✅ <b>已连接云端。</b>刚刚的修改已写入，另一台设备几秒内自动刷新。", "ok");
+    } else {
+      setStatus(describeError(res, state._signin), "err");
+    }
+  } catch (e) {
+    setStatus("⚠️ <b>网络错误。</b>请检查网络后重试。", "err");
+  }
+  state.busy = false; render();
+}
+
+async function connect() {
+  if (!state.key) {
+    $("keybox").style.display = "block";
+    setStatus("⚠️ <b>还差 Publishable Key。</b>按下面说明粘贴保存一次即可。", "err");
+    render();
+    return;
+  }
+  $("keybox").style.display = "none";
+  setStatus("正在连接云端…");
+  try {
+    state._signin = await signInAnonymously();
+  } catch (e) {
+    state._signin = { ok: false, code: "NETWORK" };
+  }
+  var ok = await loadCamps(true).catch(function () {
+    setStatus("⚠️ <b>网络错误。</b>请检查网络后刷新。", "err");
+    return false;
+  });
+  if (ok && state.me) heartbeat();
+}
+
+$("id-dad").onclick = function () { state.me = "dad"; localStorage.setItem("fd-me", "dad"); render(); heartbeat(); loadCamps(false); };
+$("id-child").onclick = function () { state.me = "child"; localStorage.setItem("fd-me", "child"); render(); heartbeat(); loadCamps(false); };
+$("btn-hq").onclick = function () { act("hq"); };
+$("btn-tank").onclick = function () { act("tank"); };
+$("btn-gear").onclick = function () { act("gear"); };
+$("keysave").onclick = function () {
+  var v = $("keyinput").value.trim();
+  if (!v) { toast("请先粘贴 Publishable Key"); return; }
+  state.key = v; localStorage.setItem("fd-key", v);
+  connect();
+};
+
+render();
+connect();
+setInterval(function () { if (state.key) loadCamps(false).catch(function(){}); }, 2000);
+setInterval(heartbeat, 10000);
+</script>
+</body>
+</html>
