@@ -126,6 +126,44 @@
   #toast.show { opacity:1; }
   .pop { position:fixed; z-index:61; font-weight:900; color:#ffd968; text-shadow:0 2px 6px #000; pointer-events:none; animation:rise 1.1s ease-out forwards; font-size:18px; }
   @keyframes rise { from{opacity:1; transform:translate(-50%,0) scale(1)} to{opacity:0; transform:translate(-50%,-56px) scale(1.25)} }
+  /* ===== 章节地图 ===== */
+  #chapter { position:fixed; inset:0; z-index:45; display:none; flex-direction:column; gap:8px;
+             padding:calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom));
+             background:radial-gradient(1100px 700px at 50% -10%, #23402e 0%, #17143d 55%, #0b0926 100%); }
+  #chapter.open { display:flex; }
+  body.chapter-open #app { display:none; }
+  #chapter-head { display:flex; align-items:center; gap:10px; }
+  #chapter-head h2 { margin:0; font-size:23px; color:#ffd968; text-shadow:0 0 14px rgba(255,190,60,.6); white-space:nowrap; }
+  #chapter-head .sub { color:#b9b3e6; font-size:13px; font-weight:700; }
+  #btn-chapter-back { border-radius:999px; }
+  #routes { flex:1; min-height:0; display:grid; grid-template-columns:1fr 1.15fr 1fr; gap:10px; max-width:980px; width:100%; margin:0 auto; }
+  .route { display:flex; flex-direction:column; align-items:center; gap:4px; min-height:0;
+           background:rgba(16,12,52,.55); border:1.5px solid #4a4390; border-radius:16px; padding:8px 4px; }
+  .route.main { border-color:#c9a227; box-shadow:0 0 18px rgba(201,162,39,.35); }
+  .route h3 { margin:0 0 2px; font-size:15px; color:#ffe9a8; white-space:nowrap; }
+  .route .nodes { flex:1; width:100%; display:flex; flex-direction:column-reverse; align-items:center; justify-content:space-between; min-height:0; position:relative; }
+  .route .nodes::before { content:""; position:absolute; top:4%; bottom:4%; left:50%; width:3px; transform:translateX(-50%);
+           background:repeating-linear-gradient(180deg,rgba(255,217,104,.55) 0 7px,transparent 7px 14px); }
+  .node { position:relative; z-index:1; width:52px; height:52px; border-radius:50%; padding:0; font-size:17px; flex:none;
+          display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.05; }
+  .node small { font-size:10px; color:#ffd968; letter-spacing:1px; min-height:11px; }
+  .node.locked { opacity:.45; filter:grayscale(.8); }
+  .node.cleared { background:linear-gradient(180deg,#2e7d4f,#17402a); border-color:#3fe08a; }
+  .node.boss { width:60px; height:60px; border-color:#ffb84d; background:linear-gradient(180deg,#8a2f4b,#5c1a33); }
+  .node.sel { outline:3px solid #ffd968; outline-offset:2px; }
+  .node.readonly { cursor:default; }
+  #chapter-detail { max-width:980px; width:100%; margin:0 auto; background:linear-gradient(180deg,#211c58,#141038);
+           border:1.5px solid #c9a227; border-radius:14px; padding:8px 12px; display:flex; align-items:center; gap:12px; min-height:86px; }
+  #chapter-detail .info { flex:1; min-width:0; font-size:13.5px; line-height:1.45; }
+  #chapter-detail .info b { color:#ffd968; font-size:17px; }
+  #btn-start-level { flex:none; }
+  @media (max-width:640px) {
+    #chapter-head h2 { font-size:18px; } #chapter-head .sub { display:none; }
+    #routes { gap:6px; } .route h3 { font-size:12.5px; }
+    .node { width:42px; height:42px; font-size:15px; } .node.boss { width:48px; height:48px; }
+    #chapter-detail { min-height:96px; padding:7px 9px; gap:8px; }
+    #chapter-detail .info { font-size:12.5px; } #btn-start-level { padding:9px 13px; font-size:15px; }
+  }
   /* ===== 战斗 ===== */
   #battle { position:fixed; inset:0; width:100dvw; height:100dvh; z-index:50; display:none; background:#0b0926; overflow:hidden; }
   body.battle-open #app { display:none; }
@@ -239,6 +277,16 @@
 </div>
 <div id="toast"></div>
 
+<div id="chapter">
+  <div id="chapter-head">
+    <button id="btn-chapter-back">← 返回基地</button>
+    <h2>🌿 第一章 · 草原防线</h2>
+    <span class="sub">中间主线父子共同作战 · 左右分线各自推进</span>
+  </div>
+  <div id="routes"></div>
+  <div id="chapter-detail"></div>
+</div>
+
 <div id="battle">
   <canvas id="cv"></canvas>
   <div id="battle-top">
@@ -263,7 +311,7 @@
   <div id="settle"><div id="settle-card">
     <h2 id="settle-title">胜利！</h2>
     <p id="settle-body"></p>
-    <button class="big" id="btn-settle-ok">回营地</button>
+    <button class="big" id="btn-settle-ok">回章节地图</button>
   </div></div>
 </div>
 
@@ -311,7 +359,7 @@ function defaultV1(){
     buildings:{hq:1,barracks:1,farm:1,lumber:1,quarry:1,vault:1,mg:0,cannon:0},
     troops:{inf:5,tank:2},
     pending:{coin:0,food:0,wood:0,stone:0},
-    lastTick:Date.now(), wins:0, battles:0, eco:2, pin:""
+    lastTick:Date.now(), wins:0, battles:0, eco:2, pin:"", progress:{main:[],dad:[],child:[]}
   };
 }
 function fmt(n){ n=Math.floor(n||0);
@@ -330,6 +378,11 @@ function normalizeV1(raw){
   d.eco=2;
   if (typeof raw.lastTick==="number") d.lastTick=raw.lastTick;
   if (typeof raw.pin==="string") d.pin=raw.pin;
+  if (raw.progress && typeof raw.progress==="object")
+    ["main","dad","child"].forEach(function(line){
+      var a=raw.progress[line]; d.progress[line]=[];
+      for(var i=0;i<10;i++) d.progress[line].push(a&&typeof a[i]==="number"?Math.max(0,Math.min(3,Math.floor(a[i]))):0);
+    });
   if (typeof raw.wins==="number") d.wins=raw.wins;
   if (typeof raw.battles==="number") d.battles=raw.battles;
   return d;
@@ -411,8 +464,17 @@ function describeError(res, signin){
 }
 /* 保存自己 v1：合并进已有 data，保留 hq/tanks/gear 等旧字段 */
 var saveTimer=null;
+function mergeMainProgress(){
+  if(!state.mine) return;
+  var other=v1Of(otherOf(state.me||"dad"));
+  if(!state.mine.progress) state.mine.progress={main:[],dad:[],child:[]};
+  for(var i=0;i<10;i++)
+    state.mine.progress.main[i]=Math.max(state.mine.progress.main[i]||0,
+      (other.progress&&other.progress.main[i])||0);
+}
 function saveMine(immediate){
   if(!state.me || !state.mine) return;
+  mergeMainProgress();
   localStorage.setItem("fd-v1-"+state.me, JSON.stringify(state.mine));
   if(!state.connected) return;
   clearTimeout(saveTimer);
@@ -602,6 +664,7 @@ function renderAll(){
   $("btn-observe").textContent = observing ? "← 回我的基地" : "👀 观察对方基地";
   $("btn-gift").style.display = observing ? "" : "none";
   $("btn-battle").style.display = observing ? "none" : "";
+  if($("chapter")&&$("chapter").classList.contains("open")) renderChapter();
 }
 
 /* ===== 经营动作 ===== */
@@ -726,7 +789,117 @@ async function giftCoins(){
   saveMine(true); renderAll();
   toast("🎁 已赠送 "+fmt(AMT)+" 军费给"+(other==="dad"?"爸爸":"铭阳")+"！");
 }
-/* ===== 战斗：一关防守（上/下两面，5 波含小 Boss） ===== */
+
+/* ===== 章节地图：第一章草原防线（主线+双分线） ===== */
+var LEVEL_NAMES={
+  main:["草原哨所","河滩防线","风车高地","双桥守卫","牧场防线","丘陵炮阵","夜袭营地","装甲洪流","草原要塞","巨型坦克 Boss"],
+  dad:["爸爸的哨所","西坡巡逻","老桥防线","粮仓守卫","山丘瞭望","铁轨防线","夜哨","装甲突袭","西线要塞","巨型坦克 Boss"],
+  child:["铭阳的哨所","东坡巡逻","小河防线","果园守卫","风车瞭望","草场防线","夜哨","装甲突袭","东线要塞","巨型坦克 Boss"]
+};
+function levelDef(line,idx){
+  var main=line==="main", boss=idx===9;
+  var dirs = main ? (idx<3?2:idx<7?3:4) : (idx<5?2:3);
+  if(boss) dirs=main?4:3;
+  return {line:line, idx:idx, name:LEVEL_NAMES[line][idx], boss:boss,
+    waves: boss?5:Math.min(6,3+Math.ceil(idx/2)),
+    dirs:dirs,
+    hpScale:(0.72+idx*0.15)*(main?1.12:1),
+    countScale:0.8+idx*0.09,
+    firstCoin:Math.round((15000+idx*6000)*(main?1.5:1)),
+    firstStar:40+idx*10};
+}
+function progressOf(line){
+  if(line==="main"){
+    var a=(state.mine&&state.mine.progress&&state.mine.progress.main)||[],
+        b=(v1Of(otherOf(state.me||"dad")).progress||{}).main||[], out=[];
+    for(var i=0;i<10;i++) out.push(Math.max(a[i]||0,b[i]||0));
+    return out;
+  }
+  var v=v1Of(line); return (v.progress&&v.progress[line])||[];
+}
+function levelUnlocked(line,idx){ return idx===0 || (progressOf(line)[idx-1]||0)>0; }
+function otherOnline(){
+  var row=state.camps[otherOf(state.me||"dad")];
+  return !!(row&&row.updated_at&&(Date.now()-new Date(row.updated_at).getTime())<20000);
+}
+var chapterSel={line:"main",idx:0};
+function openChapter(){
+  if(!state.loggedIn||!state.mine){ toast("先登录自己的基地再出征"); return; }
+  /* 默认选中自己分线/主线第一个未通关关 */
+  var lines=[state.me,"main"];
+  for(var li=0;li<lines.length;li++){
+    var pr=progressOf(lines[li]), found=false;
+    for(var i=0;i<10;i++) if(levelUnlocked(lines[li],i)&&!(pr[i]>0)){ chapterSel={line:lines[li],idx:i}; found=true; break; }
+    if(found) break;
+  }
+  document.body.classList.add("chapter-open");
+  $("chapter").classList.add("open");
+  renderChapter();
+}
+function closeChapter(){
+  document.body.classList.remove("chapter-open");
+  $("chapter").classList.remove("open");
+  renderAll();
+}
+function renderChapter(){
+  if(!$("chapter").classList.contains("open")) return;
+  var routes=$("routes"); routes.innerHTML="";
+  [["dad","🪖 爸爸分线"],["main","⚔️ 共同主线"],["child","⭐ 铭阳分线"]].forEach(function(pair){
+    var line=pair[0], pr=progressOf(line);
+    var col=document.createElement("div"); col.className="route"+(line==="main"?" main":"");
+    var total=pr.reduce(function(a,b){return a+(b||0);},0);
+    col.innerHTML="<h3>"+pair[1]+" "+total+"★</h3>";
+    var nodes=document.createElement("div"); nodes.className="nodes";
+    for(var i=0;i<10;i++){
+      (function(idx){
+        var un=levelUnlocked(line,idx), stars=pr[idx]||0;
+        var b=document.createElement("button");
+        b.className="node"+(idx===9?" boss":"")+(stars>0?" cleared":"")+(un?"":" locked")
+          +(chapterSel.line===line&&chapterSel.idx===idx?" sel":"")
+          +((line!=="main"&&line!==state.me)?" readonly":"");
+        b.innerHTML=(idx===9?"👑":(idx+1))+"<small>"+(un?("★".repeat(stars)+"☆".repeat(3-stars)):"🔒")+"</small>";
+        b.title=LEVEL_NAMES[line][idx];
+        b.onclick=function(){ chapterSel={line:line,idx:idx}; renderChapter(); };
+        nodes.appendChild(b);
+      })(i);
+    }
+    col.appendChild(nodes); routes.appendChild(col);
+  });
+  renderChapterDetail();
+}
+function renderChapterDetail(){
+  var line=chapterSel.line, idx=chapterSel.idx, def=levelDef(line,idx);
+  var stars=progressOf(line)[idx]||0, un=levelUnlocked(line,idx);
+  var mineLine = line==="main"||line===state.me;
+  var lineName = line==="main"?"共同主线":(line==="dad"?"爸爸分线":"铭阳分线");
+  var dirTxt=["","","上下两面","三面来袭","四面齐攻"][def.dirs];
+  var note="";
+  if(!mineLine) note="👀 这是对方的分线，只能看进度，不能替打。";
+  else if(!un) note="🔒 先通关上一关解锁。";
+  else if(line==="main"&&state.localMode) note="🧪 本地测试模式：单人练习主线（记录星级，无首通奖励）。";
+  else if(line==="main"&&!otherOnline()) note="⚠️ 对方不在线，可先打分线，或单人练习主线（无首通奖励）。";
+  else if(line==="main") note="🟢 对方在线！共同主线进度共享（真联机同场指挥 v3 开放，本小样单人指挥）。";
+  var rewardTxt = stars>0
+    ? "重打奖励约 🪙 "+fmt(def.firstCoin*0.35)+" · ⭐ "+Math.round(def.firstStar*0.35)
+    : "首通奖励 🪙 "+fmt(def.firstCoin)+" · ⭐ "+def.firstStar;
+  $("chapter-detail").innerHTML=
+    '<div class="info"><b>'+(def.boss?"👑 ":"")+(idx+1)+". "+def.name+'</b> · '+lineName
+    +(stars>0?' · '+"★".repeat(stars)+"☆".repeat(3-stars):"")
+    +'<br>🌊 '+def.waves+' 波 · '+dirTxt+(def.boss?" · 巨型坦克 Boss":"")
+    +' · '+rewardTxt
+    +'<br>三星：⭐守住要塞 ⭐要塞血量过半 ⭐指挥官无倒地'
+    +(note?'<br>'+note:"")+'</div>'
+    +'<button class="big" id="btn-start-level" '+((mineLine&&un)?"":"disabled")+'>⚔️ 开始战斗</button>';
+  var btn=$("btn-start-level");
+  if(btn) btn.onclick=function(){ startLevel(line,idx); };
+}
+function startLevel(line,idx){
+  var practice = line==="main" && (state.localMode || !otherOnline());
+  closeChapter();
+  startBattle({line:line,idx:idx,practice:practice});
+}
+
+/* ===== 战斗：章节关卡防守 ===== */
 var B=null; /* battle state */
 var LW=960, LH=600; /* 逻辑坐标：按全屏比例动态适配，短边恒为 600，单位不变形 */
 function fitLogic(){
@@ -734,11 +907,14 @@ function fitLogic(){
   if(aspect>=1){ LW=Math.round(600*aspect); LH=600; }
   else { LW=600; LH=Math.round(600/aspect); }
 }
-function startBattle(){
+function startBattle(level){
   if(!state.loggedIn || !state.me || !state.mine){ toast("先登录自己的基地再出征"); return; }
+  level=level||{line:state.me,idx:0,practice:false};
+  var def=levelDef(level.line,level.idx);
   var mine=state.mine, other=v1Of(state.me==="dad"?"child":"dad");
   var towers=[];
-  [["dad",v1Of("dad")],["child",v1Of("child")]].forEach(function(pair,side){
+  var towerOwners = level.line==="main" ? [["dad",v1Of("dad")],["child",v1Of("child")]] : [[state.me,mine]];
+  towerOwners.forEach(function(pair,side){
     var v=pair[1];
     if((v.buildings.mg||0)>0) towers.push({kind:"mg",lv:v.buildings.mg,x:LW/2+(side?120:-120),y:LH/2-95,cd:0});
     if((v.buildings.cannon||0)>0) towers.push({kind:"cannon",lv:v.buildings.cannon,x:LW/2+(side?120:-120),y:LH/2+95,cd:0});
@@ -750,8 +926,9 @@ function startBattle(){
   });
   B={
     t:0, wave:0, phase:"banner", phaseT:0, paused:false, over:false,
-    fortHp:1500+(mine.buildings.hq+other.buildings.hq)*150,
-    fortMax:1500+(mine.buildings.hq+other.buildings.hq)*150,
+    fortHp:1500+((level.line==="main"?(mine.buildings.hq+other.buildings.hq):mine.buildings.hq*1.6))*150,
+    fortMax:1500+((level.line==="main"?(mine.buildings.hq+other.buildings.hq):mine.buildings.hq*1.6))*150,
+    level:level, def:def, heroDied:false,
     hero:{x:LW/2,y:LH/2+170,r:26,hp:380,maxHp:380,dmg:36,range:175,rate:.55,cd:0,speed:250,face:1,dead:0},
     troops:troops, towers:towers, enemies:[], shots:[], parts:[], floats:[],
     spawnQueue:[], spawnT:0, cmd:"follow", shake:0, hasteUntil:0,
@@ -760,7 +937,7 @@ function startBattle(){
   fitLogic();
   /* 按全屏逻辑尺寸重新锚定要塞/塔/部队/英雄 */
   B.hero.x=LW/2; B.hero.y=LH/2+170;
-  B.towers.forEach(function(tw,i){ tw.x=LW/2+(i%2?150:-150); tw.y=LH/2+(tw.kind==="mg"?-118:118); });
+  B.towers.forEach(function(tw,i){ tw.x=LW/2+(B.level.line==="main"?(i%2?150:-150):(tw.kind==="mg"?-150:150)); tw.y=LH/2+(tw.kind==="mg"?-118:118); });
   relayoutTroops(true);
   document.body.classList.add("battle-open");
   $("battle").classList.add("open");
@@ -768,6 +945,7 @@ function startBattle(){
   $("retreat").classList.remove("open");
   $("btn-pause").textContent="⏸";
   try{ var el=$("battle"); if(el.requestFullscreen) el.requestFullscreen().catch(function(){}); }catch(e){}
+  B.waves=buildWaves(def);
   resizeCanvas();
   nextWave();
   requestAnimationFrame(battleLoop);
@@ -805,35 +983,55 @@ function relayoutTroops(snap){
                 u.y=Math.max(56,Math.min(LH-20,B.hero.y+u.fy)); u.slotX=u.x; u.slotY=u.y; } });
   });
 }
-var WAVES=[
-  {label:"第 1 波 · 敌军步兵从上方来袭！", list:[["inf","top",8]]},
-  {label:"第 2 波 · 上下两面夹击！",       list:[["inf","top",7],["inf","bottom",7]]},
-  {label:"第 3 波 · 装甲车出现！",         list:[["armor","top",4],["inf","bottom",8]]},
-  {label:"第 4 波 · 精英部队压境！",       list:[["armor","bottom",5],["inf","top",10]]},
-  {label:"⚠️ 最终波 · 巨型坦克 Boss！",   list:[["boss","top",1],["inf","bottom",8],["armor","top",3]]}
-];
 var ENEMY={
   inf:  {icon:"👾",hp:70, dmg:8, speed:58,range:40,rate:1,  r:18,reward:6},
   armor:{icon:"🚙",hp:225,dmg:18,speed:40,range:52,rate:1.4,r:26,reward:16},
   boss: {icon:"🦖",hp:1450,dmg:55,speed:27,range:76,rate:1.8,r:48,reward:120}
 };
+function buildWaves(def){
+  var sides=["top","bottom","left","right"].slice(0,def.dirs), waves=[];
+  for(var w=0;w<def.waves;w++){
+    var last=w===def.waves-1, list=[];
+    if(last&&def.boss){
+      list.push(["boss",sides[0],1]);
+      list.push(["inf",sides[1%sides.length],Math.round(7*def.countScale)]);
+      list.push(["armor",sides[0],3]);
+    } else {
+      sides.forEach(function(side,si){
+        var n=Math.max(3,Math.round((5+w*1.6)*def.countScale/Math.sqrt(def.dirs)));
+        list.push(["inf",side,n]);
+        if(w>=2&&si===w%sides.length) list.push(["armor",side,Math.max(1,Math.round((w-1)*def.countScale))]);
+      });
+    }
+    var label = last&&def.boss ? "⚠️ 最终波 · 巨型坦克 Boss！"
+      : "第 "+(w+1)+" 波 · "+(def.dirs>=4?"四面齐攻！":def.dirs===3?"三面来袭！":"上下两面夹击！");
+    if(w===0&&def.dirs===2) label="第 1 波 · 敌军从上方来袭！";
+    waves.push({label:label,list:list});
+  }
+  return waves;
+}
 function nextWave(){
   B.wave++;
-  if(B.wave>WAVES.length){ endBattle(true); return; }
-  var w=WAVES[B.wave-1];
+  if(B.wave>B.waves.length){ endBattle(true); return; }
+  var w=B.waves[B.wave-1];
   B.spawnQueue=[];
   w.list.forEach(function(g){
     for(var i=0;i<g[2];i++) B.spawnQueue.push({kind:g[0],side:g[1],delay:i*0.9+Math.random()*0.4});
   });
+  B.spawnQueue.sort(function(a,b){return a.delay-b.delay;});
   B.spawnT=0; B.phase="fight";
-  $("wave-txt").textContent="第 "+B.wave+" / "+WAVES.length+" 波";
+  $("wave-txt").textContent=(B.def.idx+1)+"."+B.def.name+" · 第 "+B.wave+" / "+B.waves.length+" 波";
   var bn=$("wave-banner"); bn.textContent=w.label; bn.classList.add("show");
   setTimeout(function(){ bn.classList.remove("show"); },1900);
 }
 function spawnEnemy(kind,side){
-  var d=ENEMY[kind], scale=1+(B.wave-1)*0.12;
-  var x=LW/2+(Math.random()-0.5)*Math.min(760,LW*0.72);
-  var y=side==="top"?-30:LH+30;
+  var d=ENEMY[kind], scale=(1+(B.wave-1)*0.12)*B.def.hpScale;
+  var x,y;
+  if(side==="top"||side==="bottom"){
+    x=LW/2+(Math.random()-0.5)*Math.min(760,LW*0.72); y=side==="top"?-30:LH+30;
+  } else {
+    x=side==="left"?-30:LW+30; y=LH/2+(Math.random()-0.5)*Math.min(420,LH*0.6);
+  }
   B.enemies.push({kind:kind,x:x,y:y,hp:d.hp*scale,maxHp:d.hp*scale,dmg:d.dmg,speed:d.speed*(0.9+Math.random()*0.25),
                   range:d.range,rate:d.rate,cd:0,r:d.r,reward:d.reward,flash:0});
 }
@@ -945,7 +1143,7 @@ function battleStep(dt){
       if(e.cd<=0){
         e.cd=e.rate;
         if(victim===hero){ hero.hp-=e.dmg; burst(hero.x,hero.y,"#ff8a7a",5);
-          if(hero.hp<=0){ hero.dead=5; floatText(hero.x,hero.y-40,"指挥官倒地，5 秒复活","#ff9aa8"); burst(hero.x,hero.y,"#ff5a6b",18); } }
+          if(hero.hp<=0){ hero.dead=5; B.heroDied=true; floatText(hero.x,hero.y-40,"指挥官倒地，5 秒复活","#ff9aa8"); burst(hero.x,hero.y,"#ff5a6b",18); } }
         else if(victim){ damageUnit(victim,e.dmg); burst(victim.x,victim.y,"#ff8a7a",4); }
         else { B.fortHp-=Math.ceil(e.dmg*0.5); B.shake=Math.min(B.shake+2.2,4); burst(fort.x+(Math.random()-.5)*160,fort.y+(Math.random()-.5)*70,"#ffb84d",7);
                floatText(fort.x,fort.y-86,"要塞 -"+e.dmg,"#ff9aa8"); }
@@ -986,25 +1184,39 @@ function updateSkillUI(){
   h.classList.toggle("ready",B.skillCd.haste<=0);
   var pct=Math.max(0,B.fortHp/B.fortMax*100);
   $("fort-bar").style.width=pct+"%";
-  $("fort-txt").textContent="双子要塞 "+Math.ceil(B.fortHp)+" / "+B.fortMax;
+  $("fort-txt").textContent=(B.level&&B.level.line==="main"?"双子要塞":(state.me==="dad"?"爸爸营地":"铭阳营地"))+" "+Math.ceil(B.fortHp)+" / "+B.fortMax;
 }
 function endBattle(win,retreat){
   if(B.over) return; B.over=true;
-  var v=state.mine;
+  var v=state.mine, def=B.def, line=B.level.line, idx=B.level.idx;
   v.battles=(v.battles||0)+1;
-  var coin, star, cleared=Math.max(0,B.wave-1);
-  if(win){ v.wins=(v.wins||0)+1; coin=20000+B.kills*500; star=50; }
+  var coin, star, cleared=Math.max(0,B.wave-1), stars=0, first=false;
+  if(win){
+    v.wins=(v.wins||0)+1;
+    stars=1+(B.fortHp>B.fortMax/2?1:0)+(!B.heroDied?1:0);
+    first=(progressOf(line)[idx]||0)===0;
+    if(!v.progress) v.progress={main:[],dad:[],child:[]};
+    if(!v.progress[line]) v.progress[line]=[];
+    v.progress[line][idx]=Math.max(v.progress[line][idx]||0,stars);
+    if(first&&!B.level.practice){ coin=def.firstCoin+B.kills*300; star=def.firstStar; }
+    else { coin=Math.round(def.firstCoin*0.35)+B.kills*300; star=Math.round(def.firstStar*0.35); }
+  }
   else if(retreat){ coin=3000+cleared*3000+B.kills*300; star=5+cleared*5; }
   else { coin=5000+B.kills*200; star=10; }
   v.res.coin+=coin; v.res.star+=star;
   saveMine(true); renderAll();
-  $("settle-title").textContent=win?"🏆 防守胜利！":retreat?"🏳️ 已撤退回营":"💪 防线被突破";
-  $("settle-body").innerHTML=(retreat
+  $("settle-title").textContent=win?("🏆 "+def.name+" 守住了！"):retreat?"🏳️ 已撤退回营":"💪 防线被突破";
+  $("settle-body").innerHTML=(win
+    ? '<span style="font-size:34px;color:#ffd968">'+"★".repeat(stars)+"☆".repeat(3-stars)+"</span><br>"
+      +(stars>=1?"⭐ 守住要塞 ":"")+(B.fortHp>B.fortMax/2?"⭐ 血量过半 ":"")+(!B.heroDied?"⭐ 指挥官无倒地":"")
+      +"<br>击破敌人 "+B.kills+" 个"
+      +(first?(B.level.practice?"<br>练习通关，无首通奖励":"<br>🎉 首通奖励！"):"<br>重打奖励")
+      +(idx<9?"<br>🔓 已解锁下一关「"+LEVEL_NAMES[line][idx+1]+"」":"<br>👑 第一章通关！")
+      +"<br>奖励 🪙 军费 +"+fmt(coin)+"　⭐ 星辉 +"+star
+    : retreat
     ? "已守住 "+cleared+" 波，击破敌人 "+B.kills+" 个，营地完好无损。<br>撤退结算 🪙 军费 +"+fmt(coin)+"　⭐ 星辉 +"+star
-    : win
-    ? "双子要塞守住了！击破敌人 "+B.kills+" 个。<br>奖励 🪙 军费 +"+fmt(coin)+"　⭐ 星辉 +"+star
     : "营地完好无损，建筑没有掉级，修整一下再战！<br>安慰奖励 🪙 军费 +"+fmt(coin)+"　⭐ 星辉 +"+star)
-    +"<br><small>"+(state.localMode?"本地测试模式：奖励存在本机，云同步需在腾讯云版验证。":"奖励已同步，对方能看到你的胜场变化。")+"</small>";
+    +"<br><small>"+(state.localMode?"本地测试模式：进度存在本机，云同步需在腾讯云版验证。":"进度已同步，对方能在章节地图看到。")+"</small>";
   $("settle").classList.add("open");
 }
 /* ===== 战斗绘制 ===== */
@@ -1017,7 +1229,7 @@ function resizeCanvas(){
     [B.hero].concat(B.troops,B.enemies,B.shots,B.parts,B.floats).forEach(function(u){ u.x*=sx; u.y*=sy; });
     B.troops.forEach(function(u){ u.slotX*=sx; u.slotY*=sy; });
     relayoutTroops(false);
-    B.towers.forEach(function(tw){ tw.x=LW/2+(tw.x<oldW/2?-150:150); tw.y=LH/2+(tw.kind==="mg"?-118:118); });
+    B.towers.forEach(function(tw){ tw.x=LW/2+(B.level&&B.level.line!=="main"?(tw.kind==="mg"?-150:150):(tw.x<oldW/2?-150:150)); tw.y=LH/2+(tw.kind==="mg"?-118:118); });
     if(B.joy){ B.joy.bx*=sx; B.joy.by*=sy; }
   }
   var dpr=Math.min(window.devicePixelRatio||1,2);
@@ -1038,16 +1250,27 @@ function drawBattle(){
   ctx.strokeStyle="rgba(255,255,255,.05)"; ctx.lineWidth=1;
   for(var x=0;x<=LW;x+=60){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,LH); ctx.stroke(); }
   for(var y=0;y<=LH;y+=60){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(LW,y); ctx.stroke(); }
-  /* 上下进攻路线 */
-  [0,LH].forEach(function(edgeY){
-    ctx.fillStyle="rgba(224,90,107,.13)";
-    ctx.fillRect(LW/2-Math.min(430,LW*0.42), edgeY===0?0:LH-64, Math.min(860,LW*0.84), 64);
-    ctx.fillStyle="rgba(255,170,180,.9)"; ctx.font="bold 17px sans-serif"; ctx.textAlign="center";
-    ctx.fillText(edgeY===0?"▼ 敌军入口 ▼":"▲ 敌军入口 ▲",LW/2,edgeY===0?26:LH-14);
+  /* 进攻路线（按关卡来袭方向） */
+  var sides=["top","bottom","left","right"].slice(0,B.def?B.def.dirs:2);
+  ctx.fillStyle="rgba(224,90,107,.13)";
+  sides.forEach(function(side){
+    if(side==="top") ctx.fillRect(LW/2-Math.min(430,LW*0.42),0,Math.min(860,LW*0.84),64);
+    if(side==="bottom") ctx.fillRect(LW/2-Math.min(430,LW*0.42),LH-64,Math.min(860,LW*0.84),64);
+    if(side==="left") ctx.fillRect(0,LH/2-190,64,380);
+    if(side==="right") ctx.fillRect(LW-64,LH/2-190,64,380);
   });
-  /* 双子要塞：双营地缩小版 */
-  drawMiniCamp(LW/2-96,LH/2,v1Of("dad"),"爸爸");
-  drawMiniCamp(LW/2+96,LH/2,v1Of("child"),"铭阳");
+  ctx.fillStyle="rgba(255,170,180,.9)"; ctx.font="bold 17px sans-serif"; ctx.textAlign="center";
+  if(sides.indexOf("top")>=0) ctx.fillText("▼ 敌军入口 ▼",LW/2,26);
+  if(sides.indexOf("bottom")>=0) ctx.fillText("▲ 敌军入口 ▲",LW/2,LH-14);
+  if(sides.indexOf("left")>=0) ctx.fillText("▶",26,LH/2);
+  if(sides.indexOf("right")>=0) ctx.fillText("◀",LW-26,LH/2);
+  /* 中央要塞：主线双子要塞，分线自己营地缩小版 */
+  if(B.level&&B.level.line==="main"){
+    drawMiniCamp(LW/2-96,LH/2,v1Of("dad"),"爸爸");
+    drawMiniCamp(LW/2+96,LH/2,v1Of("child"),"铭阳");
+  } else {
+    drawMiniCamp(LW/2,LH/2,state.mine,state.me==="dad"?"爸爸":"铭阳");
+  }
   ctx.strokeStyle="rgba(255,217,104,.55)"; ctx.lineWidth=2; ctx.setLineDash([8,7]);
   ctx.beginPath(); ctx.ellipse(LW/2,LH/2,222,146,0,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
   /* 塔 */
@@ -1183,7 +1406,8 @@ $("btn-warehouse").onclick=function(){
   toast("📦 资源总览（无上限，自动入账）："+["coin","food","wood","stone"].map(function(r){
     return RES[r].icon+fmt(v.res[r])+"（+"+fmt(prodRate(v,r))+"/分）";}).join(" "));
 };
-$("btn-battle").onclick=startBattle;
+$("btn-battle").onclick=openChapter;
+$("btn-chapter-back").onclick=closeChapter;
 $("btn-pause").onclick=function(){
   if(!B) return; B.paused=!B.paused;
   $("btn-pause").textContent=B.paused?"▶️":"⏸";
@@ -1221,7 +1445,7 @@ function closeBattle(){
   B=null; renderAll();
   if(state.connected) loadCamps(false);
 }
-$("btn-settle-ok").onclick=closeBattle;
+$("btn-settle-ok").onclick=function(){ closeBattle(); openChapter(); };
 $("btn-back").onclick=function(){
   if(!B || B.over) { closeBattle(); return; }
   B.paused=true; $("btn-pause").textContent="▶️";
