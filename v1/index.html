@@ -85,15 +85,16 @@
           display:flex; flex-direction:column; align-items:center; justify-content:center;
           border:1.5px dashed rgba(255,217,104,.38); border-radius:14px; background:rgba(10,8,40,.28); padding:2px; overflow:hidden; }
   .slot .lbl { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
-  .slot .icon { font-size:56px; line-height:1; filter:drop-shadow(0 3px 4px rgba(0,0,0,.6)); transition:transform .2s; }
+  .slot { --ic:56px; --tier:1; }
+  .slot .icon { font-size:calc(var(--ic)*var(--tier)); line-height:1; filter:drop-shadow(0 3px 4px rgba(0,0,0,.6)); transition:transform .2s; }
   .slot .lbl { font-size:13.5px; font-weight:700; text-shadow:0 1px 3px #000; margin-top:1px; }
   .slot .stars { font-size:10px; color:#ffd968; letter-spacing:1px; text-shadow:0 1px 2px #000; min-height:12px; }
   .slot .badge { position:absolute; top:-8px; right:2px; background:#e0a81e; color:#231a00; font-size:11px; font-weight:800;
                  border-radius:999px; padding:1px 7px; box-shadow:0 0 10px rgba(255,200,60,.9); animation:bob 1s infinite alternate; }
   @keyframes bob { from{transform:translateY(0)} to{transform:translateY(-3px)} }
   .slot.built .icon { text-shadow:0 0 14px rgba(255,210,90,.8); }
-  .slot.lv3 .icon { font-size:66px; filter:drop-shadow(0 0 10px rgba(255,200,60,.95)); }
-  .slot.lv5 .icon { font-size:76px; filter:drop-shadow(0 0 16px rgba(255,170,40,1)); }
+  .slot.lv3 .icon { font-size:calc(var(--ic)*var(--tier)*1.18); filter:drop-shadow(0 0 10px rgba(255,200,60,.95)); }
+  .slot.lv5 .icon { font-size:calc(var(--ic)*var(--tier)*1.36); filter:drop-shadow(0 0 16px rgba(255,170,40,1)); }
   .slot.empty .icon { opacity:.45; filter:grayscale(.7); }
   .slot.mine { cursor:pointer; }
   .slot.mine:active .icon { transform:scale(1.15); }
@@ -177,7 +178,7 @@
   #chapter-detail { max-width:980px; width:100%; margin:0 auto; background:linear-gradient(180deg,#211c58,#141038);
            border:1.5px solid #c9a227; border-radius:14px; padding:8px 12px; display:flex; align-items:center; gap:12px; min-height:86px; }
   #chapter-detail .info { flex:1; min-width:0; font-size:13.5px; display:grid;
-           grid-template-rows:26px 24px 22px 22px; align-content:center; }
+           grid-template-rows:26px 24px 22px 22px 22px; align-content:center; }
   #chapter-detail .info b { color:#ffd968; font-size:17px; }
   .d-row { display:flex; align-items:center; gap:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
   .d-row .chip { background:rgba(20,16,60,.8); border:1px solid #4a4390; border-radius:999px; padding:1px 9px; font-weight:700; flex:none; }
@@ -229,9 +230,9 @@
   #settle-card h2 { margin:0 0 8px; font-size:30px; color:#ffd968; }
   #settle-card p { margin:6px 0; font-size:17px; line-height:1.6; }
   @media (max-width:640px) {
-    #title { font-size:15px; } .slot .icon { font-size:38px; } .base-grid { gap:5px; padding:32px 6px 2px; }
+    #title { font-size:15px; } .slot { --ic:38px; } .base-grid { gap:5px; padding:32px 6px 2px; }
     .slot .lbl { font-size:11px; } .commander .face { font-size:34px; }
-    .slot.lv3 .icon { font-size:50px; } .slot.lv5 .icon { font-size:58px; }
+    
     #home h1 { font-size:34px; } .login-card { width:142px; }
     .camp-name { font-size:14px; }
     .skill { width:58px; height:58px; } #skill-boom { width:70px; height:70px; }
@@ -257,6 +258,142 @@
     .panel-btns button { height:40px; }
     #map { min-height:0; }
   }
+
+  /* ===== 四种屏幕适配：手机竖/横、iPad竖/横，等比缩放不变形 ===== */
+  #app { width:100%; }
+  #home { overflow-y:auto; }
+  /* 关卡详情：说明与开始按钮严格分栏，文字永不钻到按钮下面 */
+  #chapter-detail { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; }
+  #chapter-detail .info { min-width:0; overflow:hidden; padding-right:2px; }
+  .d-row { min-width:0; }
+  .d-row > * { min-width:0; }
+  .d-row .chip { flex:0 1 auto; overflow:hidden; text-overflow:ellipsis; }
+  .d-row b { overflow:hidden; text-overflow:ellipsis; }
+  .d-stars { color:#d8d2f5; overflow:hidden; text-overflow:ellipsis; }
+  #btn-start-level { justify-self:end; }
+
+  /* ① 手机竖屏 390×844 */
+  @media (max-width:640px) and (orientation:portrait) {
+    #chapter-detail { min-height:124px; grid-template-columns:minmax(0,1fr) 104px; gap:8px; }
+    #chapter-detail .info { font-size:11.5px; grid-template-rows:24px 22px 22px 20px 20px; }
+    #btn-start-level { width:104px; padding:10px 4px; font-size:14.5px; white-space:nowrap; }
+    .node { width:44px; height:44px; } .node.boss { width:50px; height:50px; }
+    #overview-card { width:min(400px,94vw); }
+  }
+  /* ② 手机横屏 844×390：高度紧凑，章节详情移到右侧栏 */
+  @media (max-height:520px) and (orientation:landscape) {
+    #app { gap:4px; padding:4px 8px calc(4px + env(safe-area-inset-bottom)); }
+    #title { font-size:14px; } .pill { font-size:12.5px; padding:2px 9px; }
+    #res-strip .pill { font-size:11.5px; } #status { font-size:11px; padding:2px 8px; }
+    #base-bar button { font-size:12px; padding:3px 10px; } #btn-battle { font-size:14px; padding:5px 15px; }
+    .base-grid { padding:24px 8px 2px; gap:5px; }
+    .slot { --ic:27px; }
+    .slot .lbl { font-size:10.5px; } .slot .stars { display:none; }
+    .camp-name { font-size:13px; top:3px; } .gate { font-size:20px; padding:0; } .gate small { display:none; }
+    .commander .face { font-size:28px; }
+    #panel { height:112px; grid-template-rows:minmax(0,1fr) 36px; padding:6px 8px; }
+    #panel-info { grid-template-rows:22px 28px 22px; font-size:11.5px; }
+    .p-title b { font-size:15px; } .panel-btns button { height:36px; font-size:11.5px; }
+    #home { gap:8px; padding:10px; } #home h1 { font-size:30px; } #home .sub { display:none; }
+    .login-card { width:150px; padding:10px 8px; font-size:17px; } .login-card .face { font-size:34px; margin-bottom:2px; }
+    #pin-pad { grid-template-columns:repeat(3,58px); gap:6px; } #pin-pad button { height:42px; font-size:19px; }
+    #pin-dots { font-size:24px; min-height:30px; } #pin-box { gap:6px; }
+    #chapter { gap:6px; padding:6px 10px calc(6px + env(safe-area-inset-bottom)); }
+    #chapter.open { display:grid; grid-template-columns:minmax(0,1fr) 296px; grid-template-rows:auto minmax(0,1fr); }
+    #chapter-head { grid-column:1/-1; } #chapter-head h2 { font-size:18px; } #chapter-head .sub { display:none; }
+    #routes { min-height:0; }
+    .route { padding:5px 4px; } .route h3 { font-size:12.5px; }
+    .node { width:27px; height:27px; font-size:12px; border-width:1.5px; } .node small { font-size:7.5px; min-height:8px; }
+    .node.boss { width:31px; height:31px; }
+    #chapter-detail { min-height:0; height:100%; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; gap:8px; padding:10px; }
+    #chapter-detail .info { font-size:12.5px; grid-template-rows:26px 24px 24px 22px 22px; align-content:center; }
+    #btn-start-level { width:100%; padding:11px 4px; font-size:16px; }
+    .skill { width:52px; height:52px; font-size:22px; }
+    #skill-boom { width:62px; height:62px; font-size:30px; bottom:calc(80px + env(safe-area-inset-bottom)); }
+    #skill-haste { bottom:calc(14px + env(safe-area-inset-bottom)); }
+    #joy-hint { width:84px; height:84px; }
+    #overview-card { width:min(460px,94vw); padding:10px 16px; } .ov-row { padding:4px 2px; font-size:14px; }
+    #settle-card { padding:16px 24px; } #settle-card h2 { font-size:24px; } #settle-card p { font-size:15px; }
+  }
+  /* ③ iPad 竖屏 820×1180：整体放大舒展 */
+  @media (min-width:641px) and (max-width:1024px) and (orientation:portrait) {
+    #app { max-width:920px; gap:8px; padding:10px 12px calc(10px + env(safe-area-inset-bottom)); }
+    #title { font-size:20px; } .pill { font-size:17px; padding:4px 14px; }
+    #res-strip .pill { font-size:15px; } #status { font-size:14px; }
+    #base-bar button { font-size:15.5px; padding:7px 16px; } #btn-battle { font-size:18px; padding:9px 24px; }
+    .base-grid { gap:12px; padding:44px 16px 6px; }
+    .slot { --ic:66px; }
+    .slot .lbl { font-size:16px; } .slot .stars { font-size:12px; }
+    .camp-name { font-size:22px; } .gate { font-size:42px; } .commander .face { font-size:54px; }
+    #panel { height:182px; grid-template-rows:minmax(0,1fr) 54px; }
+    #panel-info { grid-template-rows:32px 48px 32px; font-size:15px; }
+    .p-title b { font-size:19px; } .panel-btns button { height:54px; font-size:15px; max-width:none; }
+    #home h1 { font-size:56px; } #home .sub { font-size:17px; }
+    .login-card { width:205px; font-size:23px; padding:28px 12px 22px; } .login-card .face { font-size:72px; }
+    #pin-pad { grid-template-columns:repeat(3,84px); } #pin-pad button { height:64px; font-size:25px; }
+    #routes, #chapter-detail { max-width:860px; }
+    #chapter-head h2 { font-size:27px; } .route h3 { font-size:17px; }
+    .node { width:58px; height:58px; font-size:19px; } .node.boss { width:66px; height:66px; }
+    #chapter-detail { min-height:142px; grid-template-columns:minmax(0,1fr) 176px; }
+    #chapter-detail .info { font-size:15px; grid-template-rows:30px 27px 25px 24px 24px; }
+    #chapter-detail .info b { font-size:19px; }
+    #btn-start-level { width:176px; font-size:19px; padding:14px 6px; }
+    .b-pill { font-size:16px; } #cmd-switch button { font-size:15px; padding:6px 12px; }
+    #btn-pause, #btn-back { font-size:16px; padding:5px 14px; }
+    .skill { width:74px; height:74px; font-size:31px; }
+    #skill-boom { width:90px; height:90px; font-size:42px; bottom:calc(122px + env(safe-area-inset-bottom)); }
+    #joy-hint { width:122px; height:122px; } #wave-banner { font-size:42px; }
+    #overview-card { width:min(500px,92vw); } .ov-row { font-size:16.5px; padding:9px 2px; }
+  }
+  /* ④ iPad 横屏 1180×820 */
+  @media (min-width:641px) and (min-height:521px) and (orientation:landscape) {
+    #app { max-width:1180px; gap:7px; padding:8px 12px calc(8px + env(safe-area-inset-bottom)); }
+    #title { font-size:19px; } .pill { font-size:16px; }
+    #res-strip .pill { font-size:14.5px; } #status { font-size:13.5px; }
+    #base-bar button { font-size:15px; } #btn-battle { font-size:17.5px; padding:8px 22px; }
+    .base-grid { gap:10px; padding:40px 14px 4px; }
+    .slot { --ic:58px; }
+    .slot .lbl { font-size:15px; } .camp-name { font-size:21px; } .gate { font-size:38px; }
+    .commander .face { font-size:50px; }
+    #panel { height:168px; grid-template-rows:minmax(0,1fr) 50px; }
+    #panel-info { grid-template-rows:30px 44px 30px; font-size:14.5px; }
+    .panel-btns button { height:50px; font-size:14.5px; }
+    #home h1 { font-size:52px; }
+    .login-card { width:195px; font-size:22px; } .login-card .face { font-size:66px; }
+    #chapter-head h2 { font-size:26px; } .route h3 { font-size:16.5px; }
+    .node { width:54px; height:54px; font-size:18px; } .node.boss { width:62px; height:62px; }
+    #chapter-detail { min-height:130px; grid-template-columns:minmax(0,1fr) 168px; }
+    #chapter-detail .info { font-size:14.5px; grid-template-rows:28px 26px 24px 23px 23px; }
+    #btn-start-level { width:168px; font-size:18px; padding:13px 6px; }
+    .b-pill { font-size:15.5px; } #cmd-switch button { font-size:14.5px; padding:5px 11px; }
+    #btn-pause, #btn-back { font-size:15.5px; padding:4px 13px; }
+    .skill { width:70px; height:70px; font-size:29px; }
+    #skill-boom { width:86px; height:86px; font-size:40px; bottom:calc(116px + env(safe-area-inset-bottom)); }
+    #joy-hint { width:116px; height:116px; } #wave-banner { font-size:40px; }
+    #overview-card { width:min(480px,92vw); } .ov-row { font-size:16px; }
+  }
+
+  /* ===== 基地地块主次布局：指挥部居中最大，重要建筑靠城门前排，资源建筑小块两侧 ===== */
+  .base-grid { grid-template-columns:repeat(6,minmax(0,1fr));
+               grid-template-rows:1fr 1fr 1.28fr;
+               grid-template-areas:
+                 "farm farm hq hq lumber lumber"
+                 "quarry quarry hq hq vault vault"
+                 "barracks barracks mg mg cannon cannon"; }
+  .slot[data-b="hq"] { grid-area:hq; --tier:1.42; border:2px solid rgba(255,217,104,.85);
+               background:radial-gradient(ellipse at 50% 42%, rgba(255,200,80,.20), rgba(10,8,40,.34) 72%);
+               box-shadow:0 0 22px rgba(255,190,60,.35) inset, 0 0 14px rgba(255,190,60,.25); }
+  .slot[data-b="barracks"] { grid-area:barracks; }
+  .slot[data-b="mg"] { grid-area:mg; }
+  .slot[data-b="cannon"] { grid-area:cannon; }
+  .slot[data-b="farm"] { grid-area:farm; }
+  .slot[data-b="lumber"] { grid-area:lumber; }
+  .slot[data-b="quarry"] { grid-area:quarry; }
+  .slot[data-b="vault"] { grid-area:vault; }
+  .slot.tier-main { --tier:1.14; border-color:rgba(255,217,104,.6); background:rgba(16,12,54,.4); }
+  .slot.tier-res { --tier:0.8; border-color:rgba(185,179,230,.32); background:rgba(10,8,40,.2); }
+  .slot.tier-hq .lbl { font-size:1.22em; color:#ffe9a8; }
+  .slot.tier-res .lbl { font-size:0.92em; opacity:.92; }
 </style>
 </head>
 <body>
@@ -597,7 +734,7 @@ function costChips(cost, v){
 function canAfford(v,cost){ return Object.keys(cost).every(function(r){ return (v.res[r]||0)>=cost[r]; }); }
 function pay(v,cost){ Object.keys(cost).forEach(function(r){ v.res[r]-=cost[r]; }); }
 
-var patrolPos={x:50,y:52};
+var patrolPos={x:50,y:67};
 function renderBase(player){
   var half=$("base-view"), v=v1Of(player), mine = player===state.me;
   half.className="half "+player;
@@ -609,7 +746,8 @@ function renderBase(player){
   html+='<div class="base-grid">';
   ORDER.forEach(function(k){
     var b=BUILDINGS[k], lv=v.buildings[k]||0;
-    html+='<div class="slot '+(lv>0?"built":"empty")+(lv>=3?" lv3":"")+(lv>=5?" lv5":"")
+    var tier = k==="hq" ? " tier-hq" : (k==="barracks"||k==="mg"||k==="cannon") ? " tier-main" : " tier-res";
+    html+='<div class="slot'+tier+(lv>0?" built":" empty")+(lv>=3?" lv3":"")+(lv>=5?" lv5":"")
       +(mine?" mine":"")+(mine&&state.selected===k?" selected":"")+'" data-b="'+k+'" data-p="'+player+'">'
       +'<div class="icon">'+b.icon+"</div>"
       +'<div class="lbl">'+b.name+(lv>0?" Lv."+lv:"（未建）")+"</div>"
@@ -630,7 +768,7 @@ function renderBase(player){
 }
 setInterval(function(){ /* 指挥官巡视：沿建筑格之间的通道来回走 */
   var el=$("patrol"); if(!el || document.body.classList.contains("at-home")) return;
-  var lanes=[{x:14,y:52},{x:38,y:52},{x:62,y:52},{x:86,y:52},{x:50,y:26},{x:50,y:80},{x:26,y:80},{x:74,y:26}];
+  var lanes=[{x:18,y:67},{x:38,y:67},{x:62,y:67},{x:82,y:67},{x:50,y:88},{x:8,y:38},{x:92,y:38},{x:50,y:67}];
   var next=lanes[Math.floor(Math.random()*lanes.length)];
   if(next.x===patrolPos.x && next.y===patrolPos.y) next=lanes[(lanes.indexOf(next)+3)%lanes.length];
   patrolPos=next; el.style.left=next.x+"%"; el.style.top=next.y+"%";
@@ -915,22 +1053,23 @@ function renderChapterDetail(){
   var mineLine = line==="main"||line===state.me;
   var lineName = line==="main"?"共同主线":(line==="dad"?"爸爸分线":"铭阳分线");
   var note="";
-  if(!mineLine) note="👀 对方分线，只看进度";
-  else if(!un) note="🔒 先通关上一关解锁";
-  else if(line==="main"&&state.localMode) note="🧪 本地练习主线，无首通奖励";
-  else if(line==="main"&&!otherOnline()) note="⚠️ 对方不在线，可单人练习（无首通奖励）";
-  else if(line==="main") note="🟢 对方在线，主线进度共享";
-  else note="🛡️ 营地在下方，敌人只从上方来袭";
+  if(!mineLine) note="👀 对方分线 · 只看进度";
+  else if(!un) note="🔒 通关上一关后解锁";
+  else if(line==="main"&&state.localMode) note="🧪 本地练习 · 无首通奖励";
+  else if(line==="main"&&!otherOnline()) note="⚠️ 对方不在线 · 练习无首通";
+  else if(line==="main") note="🟢 对方在线 · 进度共享";
+  else note="🛡️ 守住下方营地防线";
   var rewardChip = stars>0
-    ? "重打 🪙 "+fmt(def.firstCoin*0.35)+" · ⭐ "+Math.round(def.firstStar*0.35)
-    : "首通 🪙 "+fmt(def.firstCoin)+" · ⭐ "+def.firstStar;
+    ? "重打奖励 🪙"+fmt(def.firstCoin*0.35)+" ⭐"+Math.round(def.firstStar*0.35)
+    : "首通奖励 🪙"+fmt(def.firstCoin)+" ⭐"+def.firstStar;
   $("chapter-detail").innerHTML=
     '<div class="info">'
     +'<div class="d-row"><b>'+(def.boss?"👑 ":"")+(idx+1)+". "+def.name+'</b><span class="chip">'+lineName+'</span>'
     +(stars>0?'<span class="chip">'+"★".repeat(stars)+"☆".repeat(3-stars)+'</span>':"")+'</div>'
-    +'<div class="d-row"><span class="chip">🌊 '+def.waves+' 波</span><span class="chip">⬇️ 上方 '+def.routes+' 条路线</span>'
-    +(def.boss?'<span class="chip">🦖 Boss</span>':"")+'<span class="chip">'+rewardChip+'</span></div>'
-    +'<div class="d-row">三星：⭐守住营地 ⭐血量过半 ⭐指挥官无倒地</div>'
+    +'<div class="d-row"><span class="chip">🌊 '+def.waves+'波</span><span class="chip">⬇️ 上方'+def.routes+'路线</span>'
+    +(def.boss?'<span class="chip">👑 Boss战</span>':"")+'</div>'
+    +'<div class="d-row"><span class="chip">'+rewardChip+'</span></div>'
+    +'<div class="d-row d-stars">三星 ⭐守住营地 ⭐血量过半 ⭐无倒地</div>'
     +'<div class="d-row d-note">'+note+'</div></div>'
     +'<button class="big" id="btn-start-level" '+((mineLine&&un)?"":"disabled")+'>⚔️ 开始战斗</button>';
   var btn=$("btn-start-level");
@@ -1295,6 +1434,7 @@ function resizeCanvas(){
   view.ox=(cv.width-LW*view.s)/2; view.oy=(cv.height-LH*view.s)/2;
 }
 window.addEventListener("resize",function(){ if(B) resizeCanvas(); });
+window.addEventListener("orientationchange",function(){ setTimeout(function(){ if(B) resizeCanvas(); },120); });
 function drawBattle(){
   ctx.setTransform(1,0,0,1,0,0);
   ctx.fillStyle="#0b0926"; ctx.fillRect(0,0,cv.width,cv.height);
