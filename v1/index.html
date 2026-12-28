@@ -554,6 +554,77 @@
     #quiz-opts button { height:48px; font-size:17px; }
     #chapter-tabs button { padding:3px 9px; font-size:12px; }
   }
+
+  /* ===== UI 整体设计 v2（gamedev-game-ui-ux / game-ui-design / gamedev-game-visuals） =====
+     统一视觉语言：深紫蓝星穹底 + 金边 + 军事蓝点缀；容器布局+安全区；四屏等比缩放不出格 */
+  :root{ --gold:#c9a227; --gold-l:#ffd968; --ink:#f3ecd8; --mut:#b9b3e6;
+         --card:linear-gradient(180deg,rgba(38,33,92,.92),rgba(20,16,56,.94));
+         --radius:14px; --gap:8px; }
+  #app{ padding:5px 7px calc(5px + env(safe-area-inset-bottom)); gap:5px; }
+  button:focus-visible, input:focus-visible, select:focus-visible{ outline:2px solid var(--gold-l); outline-offset:2px; }
+  /* 基地大一点：面板收紧去空行，经营区占比提高 */
+  #panel{ height:132px; padding:7px 10px; gap:5px 10px; grid-template-rows:minmax(0,1fr) 42px; border-radius:var(--radius); }
+  #panel-info{ grid-template-rows:26px 21px 26px; gap:1px; align-content:center; }
+  .p-desc{ line-height:1.35; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+           display:block; -webkit-line-clamp:unset; }
+  .panel-btns button{ height:42px; }
+  .slot{ --ic:62px; }
+  .base-grid{ padding:34px 10px 2px; gap:7px; }
+  #status{ padding:4px 10px; font-size:12.5px; }
+  /* 页面统一：标题栏/卡片/行距 */
+  .page-head, .sheet-head{ gap:10px; }
+  .set-card{ background:var(--card); border:1.5px solid rgba(201,162,39,.65); border-radius:var(--radius);
+             padding:12px 14px; margin-bottom:10px; box-shadow:0 4px 18px rgba(0,0,0,.35); }
+  .set-card h3{ margin:0 0 8px; color:var(--gold-l); font-size:16px; letter-spacing:.5px; }
+  .set-row{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:4px 0; }
+  .set-row .grow{ flex:1 1 160px; min-width:0; }
+  .set-row .grow small{ display:block; color:var(--mut); font-size:12px; margin-top:2px; }
+  .set-row button.on, .adj-row button.on{ background:linear-gradient(180deg,#8a6d1a,#5c4708); color:#fff3d6; border-color:var(--gold-l); }
+  /* 资源调整行：固定列对齐不跳动 */
+  .adj-row{ display:grid; grid-template-columns:86px minmax(64px,1fr) auto; align-items:center;
+            gap:8px; padding:5px 0; border-top:1px dashed rgba(185,179,230,.25); }
+  .adj-name{ font-weight:800; white-space:nowrap; }
+  .adj-val{ font-weight:800; color:#b9f0c9; text-align:right; font-variant-numeric:tabular-nums;
+            white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .adj-btns{ display:flex; gap:6px; }
+  .adj-btns button{ padding:6px 10px; font-size:13px; min-width:64px; }
+  .adj-custom{ grid-template-columns:86px auto minmax(0,1fr) auto; }
+  .adj-custom select, .adj-custom input{ height:38px; border-radius:10px; border:1.5px solid var(--gold);
+    background:#141038; color:var(--ink); font-family:inherit; font-size:14px; padding:0 8px; min-width:0; }
+  /* 首页/图鉴/装备/章节/学院/共同池：卡片与网格统一 */
+  .login-card{ background:var(--card); box-shadow:0 10px 30px rgba(0,0,0,.45), 0 0 18px rgba(201,162,39,.25); }
+  #card-grid, #bag-grid{ scrollbar-width:thin; scrollbar-color:var(--gold) transparent; }
+  .ucard, .bag-item, .gear-slot{ border-radius:16px; }
+  #chapter-tabs button{ border-radius:999px; }
+  /* 四屏：基地放大+面板收紧（覆盖旧断点同名规则） */
+  @media (max-width:640px) and (orientation:portrait){
+    .slot{ --ic:44px; } .base-grid{ padding:30px 6px 2px; gap:5px; }
+    #panel{ height:140px; grid-template-rows:minmax(0,1fr) 40px; padding:7px 8px; }
+    #panel-info{ grid-template-rows:24px 20px 24px; }
+    .panel-btns button{ height:40px; }
+    .adj-row{ grid-template-columns:74px minmax(52px,1fr) auto; gap:6px; }
+    .adj-btns button{ min-width:54px; padding:6px 6px; font-size:12px; }
+    .adj-custom{ grid-template-columns:64px auto minmax(0,1fr) auto; }
+  }
+  @media (max-height:520px) and (orientation:landscape){
+    .slot{ --ic:30px; } .base-grid{ padding:26px 8px 0; gap:4px; }
+    #panel{ height:98px; grid-template-rows:minmax(0,1fr) 34px; padding:5px 8px; }
+    #panel-info{ grid-template-rows:21px 18px 21px; }
+    .panel-btns button{ height:34px; }
+    .adj-row{ padding:3px 0; }
+  }
+  @media (min-width:641px) and (max-width:1024px) and (orientation:portrait){
+    .slot{ --ic:74px; } .base-grid{ padding:40px 16px 4px; }
+    #panel{ height:152px; grid-template-rows:minmax(0,1fr) 48px; }
+    #panel-info{ grid-template-rows:29px 23px 29px; }
+    .panel-btns button{ height:48px; }
+  }
+  @media (min-width:641px) and (min-height:521px) and (orientation:landscape){
+    .slot{ --ic:66px; } .base-grid{ padding:38px 16px 4px; }
+    #panel{ height:142px; grid-template-rows:minmax(0,1fr) 46px; }
+    #panel-info{ grid-template-rows:27px 22px 27px; }
+    .panel-btns button{ height:46px; }
+  }
 </style>
 </head>
 <body>
@@ -857,10 +928,6 @@ function quizEnabled(){
   var dad=v1Of("dad");
   return !(dad.settings && dad.settings.quiz===false);
 }
-function remindMin(){
-  var dad=v1Of("dad");
-  return (dad.settings&&dad.settings.remindMin)||0;
-}
 /* 合成音效：WebAudio 无外部文件，音量克制，可静音 */
 var audioCtx=null, lastShootSfx=0;
 function soundOn(){ return localStorage.getItem("fd-sound")!=="off"; }
@@ -898,7 +965,7 @@ function defaultV1(){
     pending:{coin:0,food:0,wood:0,stone:0},
     lastTick:Date.now(), wins:0, battles:0, eco:2, pin:"",
     progress:{main:[],dad:[],child:[]},
-    settings:{quiz:true,remindMin:0},
+    settings:{quiz:true},
     pool:{coin:0,star:0,dadCoin:0,childCoin:0,dadStar:0,childStar:0}
   };
 }
@@ -936,7 +1003,6 @@ function normalizeV1(raw){
     });
   if (raw.settings && typeof raw.settings==="object"){
     if (typeof raw.settings.quiz==="boolean") d.settings.quiz=raw.settings.quiz;
-    if (typeof raw.settings.remindMin==="number") d.settings.remindMin=raw.settings.remindMin;
   }
   if (raw.pool && typeof raw.pool==="object")
     ["coin","star","dadCoin","childCoin","dadStar","childStar"].forEach(function(k){
@@ -2451,16 +2517,12 @@ function renderParent(){
     };
     return;
   }
-  var st=state.mine.settings||{quiz:true,remindMin:0};
+  var st=state.mine.settings||{quiz:true};
   body.innerHTML=
     '<div class="set-card"><h3>🎓 答题学院</h3>'
     +'<div class="set-row"><span class="grow">开启答题<small>关掉后学院入口隐藏，不影响其他玩法进度</small></span>'
     +'<button id="btn-set-quiz" class="'+(st.quiz?"on":"")+'">'+(st.quiz?"✅ 已开启":"⛔ 已关闭")+'</button></div></div>'
-    +'<div class="set-card"><h3>⏰ 每日时长提醒</h3>'
-    +'<div class="set-row"><span class="grow">连续玩多久提醒休息<small>到时弹窗提醒，不强制退出</small></span>'
-    +[0,15,30,60].map(function(m){
-        return '<button data-remind="'+m+'" class="'+(st.remindMin===m?"on":"")+'">'
-          +(m===0?"不提醒":m+"分钟")+'</button>'; }).join("")+'</div></div>'
+    +resAdjustHtml()
     +'<div class="set-card"><h3>🧹 清记录</h3>'
     +'<div class="set-row"><span class="grow">清爸爸关卡记录<small>章节进度/胜场清零，建筑资源保留</small></span>'
     +'<button class="danger" id="btn-clear-dad">'+(clearArm==="dad"?"⚠️ 再点一次确认":"清爸爸")+'</button></div>'
@@ -2471,12 +2533,90 @@ function renderParent(){
     saveMine(true); renderParent(); renderAll();
     toast(state.mine.settings.quiz?"🎓 答题学院已开启":"⛔ 答题学院已关闭，入口隐藏");
   };
-  document.querySelectorAll("[data-remind]").forEach(function(b){
-    b.onclick=function(){ state.mine.settings.remindMin=+b.getAttribute("data-remind");
-      saveMine(true); renderParent(); toast("⏰ 时长提醒已设置"); };
-  });
+  bindResAdjust();
   $("btn-clear-dad").onclick=function(){ clearRecord("dad"); };
   $("btn-clear-child").onclick=function(){ clearRecord("child"); };
+}
+
+/* ===== 家长设置：资源调整 ===== */
+var adjTarget="dad", adjArm="";
+var ADJ_RES=["coin","food","wood","stone","star"];
+function adjSteps(k){ return k==="star"?[100,1000,-100]:[10000,100000,-10000]; }
+function adjCurrent(player){
+  if(player===state.me) return state.mine;
+  if(state.connected && !state.localMode){
+    var row=state.camps[player];
+    return normalizeV1(row&&row.data?row.data.v1:null);
+  }
+  var local=null; try{ local=JSON.parse(localStorage.getItem("fd-v1-"+player)||"null"); }catch(e){}
+  return normalizeV1(local);
+}
+function resAdjustHtml(){
+  var v=adjCurrent(adjTarget);
+  var rows=ADJ_RES.map(function(k){
+    var btns=adjSteps(k).map(function(d){
+      var id=adjTarget+":"+k+":"+d;
+      return '<button data-adj="'+id+'" class="'+(adjArm===id?"on":"")+'">'
+        +(adjArm===id?"⚠️确认":(d>0?"+":"−")+fmt(Math.abs(d)))+'</button>';
+    }).join("");
+    return '<div class="adj-row"><span class="adj-name">'+RES[k].icon+" "+RES[k].name+'</span>'
+      +'<span class="adj-val">'+fmt(v.res[k])+'</span><span class="adj-btns">'+btns+'</span></div>';
+  }).join("");
+  return '<div class="set-card"><h3>💰 资源调整</h3>'
+    +'<div class="set-row adj-target"><span class="grow">调整对象<small>点加减后需再点一次确认</small></span>'
+    +'<button data-adj-target="dad" class="'+(adjTarget==="dad"?"on":"")+'">👨 爸爸</button>'
+    +'<button data-adj-target="child" class="'+(adjTarget==="child"?"on":"")+'">🧒 铭阳</button></div>'
+    +rows
+    +'<div class="adj-row adj-custom"><span class="adj-name">自定义</span>'
+    +'<select id="adj-custom-res">'+ADJ_RES.map(function(k){
+        return '<option value="'+k+'">'+RES[k].icon+RES[k].name+'</option>'; }).join("")+'</select>'
+    +'<input id="adj-custom-amt" type="number" inputmode="numeric" placeholder="如 50000 或 -5000">'
+    +'<button id="btn-adj-custom" class="'+(adjArm==="custom"?"on":"")+'">'
+    +(adjArm==="custom"?"⚠️ 再点确认":"应用")+'</button></div></div>';
+}
+function bindResAdjust(){
+  document.querySelectorAll("[data-adj-target]").forEach(function(b){
+    b.onclick=function(){ adjTarget=b.getAttribute("data-adj-target"); adjArm=""; renderParent(); };
+  });
+  document.querySelectorAll("[data-adj]").forEach(function(b){
+    b.onclick=function(){
+      var id=b.getAttribute("data-adj");
+      if(adjArm!==id){ adjArm=id; renderParent(); toast("⚠️ 再点一次确认调整"); return; }
+      var parts=id.split(":"); adjArm="";
+      applyResAdjust(parts[0], parts[1], +parts[2]);
+    };
+  });
+  var cb=$("btn-adj-custom");
+  if(cb) cb.onclick=function(){
+    var amt=parseInt(($("adj-custom-amt")||{}).value,10);
+    if(!amt){ toast("先输入要调整的数字"); return; }
+    if(adjArm!=="custom"){ adjArm="custom"; renderParent();
+      var i2=$("adj-custom-amt"); if(i2) i2.value=amt;
+      toast("⚠️ 再点一次确认调整"); return; }
+    adjArm=""; applyResAdjust(adjTarget, $("adj-custom-res").value, amt);
+  };
+}
+async function applyResAdjust(player,key,delta){
+  function bump(v){ v.res[key]=Math.max(0,(v.res[key]||0)+delta); return v; }
+  if(player===state.me){ bump(state.mine); saveMine(true); }
+  else if(state.connected && !state.localMode){
+    var row=state.camps[player];
+    var data=Object.assign({}, row&&row.data?row.data:{});
+    data.v1=bump(normalizeV1(data.v1));
+    try{
+      var res=await rest("camps",{method:"POST",
+        headers:{"Prefer":"resolution=merge-duplicates,return=representation"},
+        body:[{player:player,data:data,updated_at:new Date().toISOString()}]});
+      if(res.ok && res.json && res.json[0]) state.camps[player]=res.json[0];
+      else throw new Error("bad");
+    }catch(e){ toast("调整失败，网络恢复后再试"); renderParent(); return; }
+  } else {
+    var local=null; try{ local=JSON.parse(localStorage.getItem("fd-v1-"+player)||"null"); }catch(e){}
+    localStorage.setItem("fd-v1-"+player, JSON.stringify(bump(normalizeV1(local))));
+  }
+  renderParent(); renderAll();
+  toast("💰 已给"+(player==="dad"?"爸爸":"铭阳")+" "+RES[key].icon+RES[key].name
+    +(delta>0?" +":" −")+fmt(Math.abs(delta)));
 }
 async function clearRecord(player){
   if(clearArm!==player){ clearArm=player; renderParent();
@@ -2501,18 +2641,6 @@ async function clearRecord(player){
   renderParent(); renderAll();
   toast("🧹 已清除"+(player==="dad"?"爸爸":"铭阳")+"的关卡记录");
 }
-/* 时长提醒：连续游玩到时弹窗，不强制踢 */
-var playStart=Date.now(), remindShownAt=0;
-setInterval(function(){
-  if(!state.loggedIn) { playStart=Date.now(); return; }
-  var m=remindMin(); if(!m) return;
-  if(Date.now()-playStart>=m*60000 && Date.now()-remindShownAt>m*60000){
-    remindShownAt=Date.now(); playStart=Date.now();
-    $("rank-pop-title").textContent="⏰ 休息一下吧";
-    $("rank-pop-body").innerHTML="已经连续玩了 "+m+" 分钟啦，<br>站起来活动活动、看看远处，回来再战！";
-    $("rank-pop").classList.add("open"); sfx("right");
-  }
-},30000);
 
 /* ===== 绑定与启动 ===== */
 $("login-dad").onclick=function(){ openPin("dad"); };
