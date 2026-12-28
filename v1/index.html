@@ -1632,15 +1632,79 @@
   .ach-pop-img{filter:drop-shadow(0 0 14px rgba(255,200,60,.65))}
   .rank-img{height:96px;width:96px;object-fit:contain;filter:drop-shadow(0 0 14px rgba(255,200,60,.6));animation:starIn .55s cubic-bezier(.2,1.6,.4,1) both}
   @media(max-width:640px){#home h1{font-size:40px;letter-spacing:4px}.login-card{width:158px}.login-card .login-img{height:88px}.settle-stars{font-size:36px}}
+
+  /* ===== 登录封面 v34：星穹感双人面对面 ===== */
+  #home{gap:8px;padding:18px 14px;overflow:hidden;
+    background:radial-gradient(760px 460px at 50% 62%,rgba(255,190,60,.20),transparent 62%),
+    radial-gradient(900px 560px at 18% 30%,rgba(90,70,220,.35),transparent 60%),
+    radial-gradient(900px 560px at 82% 30%,rgba(220,60,140,.22),transparent 60%),
+    radial-gradient(1200px 760px at 50% -12%,#3d368f 0%,#17143d 54%,#08061f 100%)}
+  .cover-beams{position:absolute;left:50%;top:56%;width:130vmax;height:130vmax;transform:translate(-50%,-50%);
+    pointer-events:none;opacity:.16;border-radius:50%;
+    background:repeating-conic-gradient(from 0deg,rgba(255,217,104,.55) 0 3deg,transparent 3deg 14deg);
+    -webkit-mask-image:radial-gradient(circle,#000 0 34%,transparent 62%);mask-image:radial-gradient(circle,#000 0 34%,transparent 62%);
+    animation:beamSpin 70s linear infinite}
+  @keyframes beamSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+  #home h1.cover-title{position:relative;z-index:3;margin:0;font-size:clamp(46px,9vw,84px);line-height:1.08;
+    font-family:"Kaiti SC","STKaiti","KaiTi","PingFang SC","Microsoft YaHei",serif;font-weight:900;letter-spacing:.14em;
+    transform:skewX(-7deg);
+    background:linear-gradient(180deg,#fffbe9 0%,#ffe9a8 30%,#ffd968 52%,#e8a83c 74%,#fff0bd 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    -webkit-text-stroke:1.5px rgba(122,74,8,.55);
+    filter:drop-shadow(0 3px 0 rgba(90,52,4,.85)) drop-shadow(0 7px 14px rgba(0,0,0,.65)) drop-shadow(0 0 22px rgba(255,190,60,.45))}
+  .cover-en{position:relative;z-index:3;color:#ffe9a8;font-size:clamp(11px,2vw,15px);font-weight:800;letter-spacing:.62em;
+    text-indent:.62em;text-shadow:0 0 12px rgba(255,200,80,.65);margin-top:-2px}
+  #home .sub{position:relative;z-index:3}
+  #cover-stage{position:relative;z-index:2;width:min(940px,97vw);height:min(47vh,480px);min-height:250px;flex:none}
+  .cover-ground{position:absolute;left:50%;bottom:1%;width:78%;height:13%;transform:translateX(-50%);border-radius:50%;
+    background:radial-gradient(ellipse,rgba(255,205,90,.5),rgba(120,90,255,.22) 55%,transparent 72%);filter:blur(6px)}
+  .cover-fig{position:absolute;bottom:0;height:100%;display:flex;align-items:flex-end;pointer-events:none}
+  .cover-fig span{display:block;height:100%}
+  .cover-fig .login-img{height:100%!important;width:auto;display:block;
+    filter:drop-shadow(0 10px 18px rgba(0,0,0,.65)) drop-shadow(0 0 26px rgba(255,205,90,.38))}
+  .cover-dad{left:50%;transform:translateX(-84%);z-index:2;
+    -webkit-mask-image:linear-gradient(90deg,#000 66%,rgba(0,0,0,.55) 84%,transparent 99%);
+    mask-image:linear-gradient(90deg,#000 66%,rgba(0,0,0,.55) 84%,transparent 99%)}
+  .cover-child{left:50%;transform:translateX(-16%) scaleX(-1);z-index:3;
+    -webkit-mask-image:linear-gradient(90deg,#000 66%,rgba(0,0,0,.55) 84%,transparent 99%);
+    mask-image:linear-gradient(90deg,#000 66%,rgba(0,0,0,.55) 84%,transparent 99%)}
+  .cover-child .login-img{filter:drop-shadow(0 10px 18px rgba(0,0,0,.65)) drop-shadow(0 0 26px rgba(255,110,180,.42))}
+  .cover-core{position:absolute;left:50%;top:6%;bottom:4%;width:120px;transform:translateX(-50%);z-index:4;pointer-events:none;
+    background:linear-gradient(90deg,transparent,rgba(255,233,168,.20) 38%,rgba(255,255,255,.5) 50%,rgba(255,233,168,.20) 62%,transparent);
+    filter:blur(7px);mix-blend-mode:screen;animation:corePulse 3.2s ease-in-out infinite}
+  @keyframes corePulse{0%,100%{opacity:.55}50%{opacity:1}}
+  .cover-sparks i{position:absolute;z-index:5;width:5px;height:5px;border-radius:50%;background:#ffe9a8;
+    box-shadow:0 0 10px 3px rgba(255,205,90,.75);animation:sparkFloat 3.6s ease-in-out infinite}
+  .cover-sparks i:nth-child(1){left:20%;top:22%}.cover-sparks i:nth-child(2){left:34%;top:8%;animation-delay:.5s}
+  .cover-sparks i:nth-child(3){left:47%;top:30%;animation-delay:1s}.cover-sparks i:nth-child(4){left:55%;top:12%;animation-delay:.3s}
+  .cover-sparks i:nth-child(5){left:66%;top:34%;animation-delay:1.4s}.cover-sparks i:nth-child(6){left:79%;top:16%;animation-delay:.8s}
+  .cover-sparks i:nth-child(7){left:28%;top:52%;animation-delay:1.8s}.cover-sparks i:nth-child(8){left:72%;top:56%;animation-delay:2.2s}
+  @keyframes sparkFloat{0%,100%{transform:translateY(0);opacity:.45}50%{transform:translateY(-16px);opacity:1}}
+  #login-cards{position:relative;z-index:6;gap:18px}
+  .login-card{width:212px!important;padding:14px 12px 12px!important;border-radius:12px!important;font-size:22px!important}
+  .login-card::before,.login-card::after{content:none!important}
+  #home:has(#pin-box.open) #cover-stage{height:min(30vh,300px);min-height:180px}
+  @media(max-width:640px){#home{gap:6px;padding:14px 10px}#cover-stage{height:min(42vh,380px);min-height:230px}
+    .login-card{width:44vw!important;max-width:190px;font-size:19px!important}}
+  @media(min-width:900px) and (orientation:landscape){#cover-stage{height:min(52vh,520px)}.cover-dad{transform:translateX(-79%)}.cover-child{transform:translateX(-21%) scaleX(-1)}}
 </style>
 </head>
 <body>
 <div id="home">
-  <h1><span data-ic="ic_medal"></span> 双子防线</h1>
+  <div class="cover-beams"></div>
+  <h1 class="cover-title">双子防线</h1>
+  <div class="cover-en">TWIN&nbsp;DEFENSE</div>
   <div class="sub">父子同守一座要塞 · 各自建设自己的基地</div>
+  <div id="cover-stage">
+    <div class="cover-ground"></div>
+    <div class="cover-fig cover-dad"><span id="login-dad-img"></span></div>
+    <div class="cover-core"></div>
+    <div class="cover-fig cover-child"><span id="login-child-img"></span></div>
+    <div class="cover-sparks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
   <div id="login-cards">
-    <button class="login-card" id="login-dad"><span id="login-dad-img"></span>爸爸基地<small>点我登录</small></button>
-    <button class="login-card" id="login-child"><span id="login-child-img"></span>铭阳基地<small>点我登录</small></button>
+    <button class="login-card" id="login-dad">爸爸基地<small>点我登录</small></button>
+    <button class="login-card" id="login-child">铭阳基地<small>点我登录</small></button>
   </div>
   <div id="pin-box">
     <div id="pin-title">输入密码</div>
