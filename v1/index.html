@@ -83,7 +83,8 @@
                grid-template-rows:repeat(2,minmax(0,1fr)); gap:8px; padding:36px 12px 4px; position:relative; z-index:3; }
   .slot { position:relative; text-align:center; z-index:3; min-width:0; min-height:0;
           display:flex; flex-direction:column; align-items:center; justify-content:center;
-          border:1.5px dashed rgba(255,217,104,.38); border-radius:14px; background:rgba(10,8,40,.28); padding:2px; overflow:hidden; }
+          border:none; border-radius:18px; padding:2px; overflow:hidden;
+          background:radial-gradient(ellipse 88% 76% at 50% 54%, rgba(255,244,200,.13), rgba(10,8,40,.10) 62%, transparent 78%); }
   .slot .lbl { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
   .slot { --ic:56px; --tier:1; }
   .slot .icon { font-size:calc(var(--ic)*var(--tier)); line-height:1; filter:drop-shadow(0 3px 4px rgba(0,0,0,.6)); transition:transform .2s; }
@@ -98,9 +99,9 @@
   .slot.empty .icon { opacity:.45; filter:grayscale(.7); }
   .slot.mine { cursor:pointer; }
   .slot.mine:active .icon { transform:scale(1.15); }
-  .slot.selected .icon { outline:2px dashed #ffd968; outline-offset:3px; border-radius:12px; }
-  .gate { position:relative; z-index:3; font-size:34px; text-align:center; pointer-events:none; line-height:1; padding:2px 0 5px; }
-  .gate small { display:block; font-size:10px; font-weight:700; text-shadow:0 1px 3px #000; }
+  .slot.selected { background:radial-gradient(ellipse 92% 80% at 50% 54%, rgba(255,217,104,.34), rgba(255,190,60,.12) 58%, transparent 80%);
+                   box-shadow:0 0 26px rgba(255,200,80,.45) inset; }
+  .slot.selected .icon { filter:drop-shadow(0 0 14px rgba(255,217,104,.95)); transform:scale(1.08); }
   .commander { position:absolute; z-index:4; text-align:center; pointer-events:none; transform:translate(-50%,-50%);
                transition:left 2.6s ease-in-out, top 2.6s ease-in-out; }
   .commander .face { font-size:44px; filter:drop-shadow(0 0 8px rgba(255,220,120,.9)); }
@@ -178,7 +179,7 @@
   #chapter-detail { max-width:980px; width:100%; margin:0 auto; background:linear-gradient(180deg,#211c58,#141038);
            border:1.5px solid #c9a227; border-radius:14px; padding:8px 12px; display:flex; align-items:center; gap:12px; min-height:86px; }
   #chapter-detail .info { flex:1; min-width:0; font-size:13.5px; display:grid;
-           grid-template-rows:26px 24px 22px 22px 22px; align-content:center; }
+           grid-template-rows:26px 24px 22px 22px; align-content:center; }
   #chapter-detail .info b { color:#ffd968; font-size:17px; }
   .d-row { display:flex; align-items:center; gap:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
   .d-row .chip { background:rgba(20,16,60,.8); border:1px solid #4a4390; border-radius:999px; padding:1px 9px; font-weight:700; flex:none; }
@@ -274,8 +275,8 @@
 
   /* ① 手机竖屏 390×844 */
   @media (max-width:640px) and (orientation:portrait) {
-    #chapter-detail { min-height:124px; grid-template-columns:minmax(0,1fr) 104px; gap:8px; }
-    #chapter-detail .info { font-size:11.5px; grid-template-rows:24px 22px 22px 20px 20px; }
+    #chapter-detail { min-height:108px; grid-template-columns:minmax(0,1fr) 104px; gap:8px; }
+    #chapter-detail .info { font-size:11.5px; grid-template-rows:24px 22px 22px 20px; }
     #btn-start-level { width:104px; padding:10px 4px; font-size:14.5px; white-space:nowrap; }
     .node { width:44px; height:44px; } .node.boss { width:50px; height:50px; }
     #overview-card { width:min(400px,94vw); }
@@ -289,7 +290,7 @@
     .base-grid { padding:24px 8px 2px; gap:5px; }
     .slot { --ic:27px; }
     .slot .lbl { font-size:10.5px; } .slot .stars { display:none; }
-    .camp-name { font-size:13px; top:3px; } .gate { font-size:20px; padding:0; } .gate small { display:none; }
+    .camp-name { font-size:13px; top:3px; }
     .commander .face { font-size:28px; }
     #panel { height:112px; grid-template-rows:minmax(0,1fr) 36px; padding:6px 8px; }
     #panel-info { grid-template-rows:22px 28px 22px; font-size:11.5px; }
@@ -306,7 +307,7 @@
     .node { width:27px; height:27px; font-size:12px; border-width:1.5px; } .node small { font-size:7.5px; min-height:8px; }
     .node.boss { width:31px; height:31px; }
     #chapter-detail { min-height:0; height:100%; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; gap:8px; padding:10px; }
-    #chapter-detail .info { font-size:12.5px; grid-template-rows:26px 24px 24px 22px 22px; align-content:center; }
+    #chapter-detail .info { font-size:12.5px; grid-template-rows:26px 24px 24px 22px; align-content:center; }
     #btn-start-level { width:100%; padding:11px 4px; font-size:16px; }
     .skill { width:52px; height:52px; font-size:22px; }
     #skill-boom { width:62px; height:62px; font-size:30px; bottom:calc(80px + env(safe-area-inset-bottom)); }
@@ -324,7 +325,7 @@
     .base-grid { gap:12px; padding:44px 16px 6px; }
     .slot { --ic:66px; }
     .slot .lbl { font-size:16px; } .slot .stars { font-size:12px; }
-    .camp-name { font-size:22px; } .gate { font-size:42px; } .commander .face { font-size:54px; }
+    .camp-name { font-size:22px; } .commander .face { font-size:54px; }
     #panel { height:182px; grid-template-rows:minmax(0,1fr) 54px; }
     #panel-info { grid-template-rows:32px 48px 32px; font-size:15px; }
     .p-title b { font-size:19px; } .panel-btns button { height:54px; font-size:15px; max-width:none; }
@@ -334,8 +335,8 @@
     #routes, #chapter-detail { max-width:860px; }
     #chapter-head h2 { font-size:27px; } .route h3 { font-size:17px; }
     .node { width:58px; height:58px; font-size:19px; } .node.boss { width:66px; height:66px; }
-    #chapter-detail { min-height:142px; grid-template-columns:minmax(0,1fr) 176px; }
-    #chapter-detail .info { font-size:15px; grid-template-rows:30px 27px 25px 24px 24px; }
+    #chapter-detail { min-height:126px; grid-template-columns:minmax(0,1fr) 176px; }
+    #chapter-detail .info { font-size:15px; grid-template-rows:30px 27px 25px 24px; }
     #chapter-detail .info b { font-size:19px; }
     #btn-start-level { width:176px; font-size:19px; padding:14px 6px; }
     .b-pill { font-size:16px; } #cmd-switch button { font-size:15px; padding:6px 12px; }
@@ -353,7 +354,7 @@
     #base-bar button { font-size:15px; } #btn-battle { font-size:17.5px; padding:8px 22px; }
     .base-grid { gap:10px; padding:40px 14px 4px; }
     .slot { --ic:58px; }
-    .slot .lbl { font-size:15px; } .camp-name { font-size:21px; } .gate { font-size:38px; }
+    .slot .lbl { font-size:15px; } .camp-name { font-size:21px; }
     .commander .face { font-size:50px; }
     #panel { height:168px; grid-template-rows:minmax(0,1fr) 50px; }
     #panel-info { grid-template-rows:30px 44px 30px; font-size:14.5px; }
@@ -362,8 +363,8 @@
     .login-card { width:195px; font-size:22px; } .login-card .face { font-size:66px; }
     #chapter-head h2 { font-size:26px; } .route h3 { font-size:16.5px; }
     .node { width:54px; height:54px; font-size:18px; } .node.boss { width:62px; height:62px; }
-    #chapter-detail { min-height:130px; grid-template-columns:minmax(0,1fr) 168px; }
-    #chapter-detail .info { font-size:14.5px; grid-template-rows:28px 26px 24px 23px 23px; }
+    #chapter-detail { min-height:116px; grid-template-columns:minmax(0,1fr) 168px; }
+    #chapter-detail .info { font-size:14.5px; grid-template-rows:28px 26px 24px 23px; }
     #btn-start-level { width:168px; font-size:18px; padding:13px 6px; }
     .b-pill { font-size:15.5px; } #cmd-switch button { font-size:14.5px; padding:5px 11px; }
     #btn-pause, #btn-back { font-size:15.5px; padding:4px 13px; }
@@ -373,25 +374,30 @@
     #overview-card { width:min(480px,92vw); } .ov-row { font-size:16px; }
   }
 
-  /* ===== 基地地块主次布局：指挥部居中最大，重要建筑靠城门前排，资源建筑小块两侧 ===== */
-  .base-grid { grid-template-columns:repeat(6,minmax(0,1fr));
+  /* ===== 基地地块主次布局：指挥部居中最大，重要建筑前排，装备库中等，资源建筑小块两侧；地块无方框，柔和地面色块区分 ===== */
+  .base-grid { grid-template-columns:repeat(12,minmax(0,1fr));
                grid-template-rows:1fr 1fr 1.28fr;
                grid-template-areas:
-                 "farm farm hq hq lumber lumber"
-                 "quarry quarry hq hq vault vault"
-                 "barracks barracks mg mg cannon cannon"; }
-  .slot[data-b="hq"] { grid-area:hq; --tier:1.42; border:2px solid rgba(255,217,104,.85);
-               background:radial-gradient(ellipse at 50% 42%, rgba(255,200,80,.20), rgba(10,8,40,.34) 72%);
-               box-shadow:0 0 22px rgba(255,190,60,.35) inset, 0 0 14px rgba(255,190,60,.25); }
+                 "farm farm farm hq hq hq hq hq hq lumber lumber lumber"
+                 "quarry quarry quarry hq hq hq hq hq hq vault vault vault"
+                 "barracks barracks barracks equip equip equip mg mg mg cannon cannon cannon"; }
+  .slot[data-b="hq"] { grid-area:hq; --tier:1.42;
+               background:radial-gradient(ellipse 86% 78% at 50% 48%, rgba(255,205,90,.30), rgba(255,190,60,.10) 55%, transparent 78%);
+               box-shadow:0 0 34px rgba(255,190,60,.30) inset; }
   .slot[data-b="barracks"] { grid-area:barracks; }
+  .slot[data-b="equip"] { grid-area:equip; }
   .slot[data-b="mg"] { grid-area:mg; }
   .slot[data-b="cannon"] { grid-area:cannon; }
   .slot[data-b="farm"] { grid-area:farm; }
   .slot[data-b="lumber"] { grid-area:lumber; }
   .slot[data-b="quarry"] { grid-area:quarry; }
   .slot[data-b="vault"] { grid-area:vault; }
-  .slot.tier-main { --tier:1.14; border-color:rgba(255,217,104,.6); background:rgba(16,12,54,.4); }
-  .slot.tier-res { --tier:0.8; border-color:rgba(185,179,230,.32); background:rgba(10,8,40,.2); }
+  .slot.tier-main { --tier:1.14;
+               background:radial-gradient(ellipse 88% 76% at 50% 54%, rgba(255,233,168,.18), rgba(16,12,54,.10) 62%, transparent 80%); }
+  .slot.tier-mid { --tier:1.0;
+               background:radial-gradient(ellipse 88% 76% at 50% 54%, rgba(170,210,255,.16), rgba(16,12,54,.08) 62%, transparent 80%); }
+  .slot.tier-res { --tier:0.8;
+               background:radial-gradient(ellipse 88% 76% at 50% 54%, rgba(220,230,200,.10), rgba(10,8,40,.06) 62%, transparent 80%); }
   .slot.tier-hq .lbl { font-size:1.22em; color:#ffe9a8; }
   .slot.tier-res .lbl { font-size:0.92em; opacity:.92; }
 </style>
@@ -501,6 +507,7 @@ var RES = {
 var BUILDINGS = {
   hq:      {icon:"🏛️",name:"指挥部",pos:[50,15],max:5,desc:"营地核心，等级越高建筑上限越高"},
   barracks:{icon:"🛖",name:"兵营",  pos:[15,36],max:5,desc:"招募步兵与坦克，等级越高部队越强"},
+  equip:   {icon:"🛡️",name:"装备库",pos:[38,83],max:5,desc:"存放指挥官装备，以后在这里换装备"},
   farm:    {icon:"🌾",name:"农场",  pos:[85,36],max:5,prod:{food:600}, desc:"产出军粮"},
   lumber:  {icon:"🪵",name:"伐木场",pos:[15,62],max:5,prod:{wood:600}, desc:"产出原木"},
   quarry:  {icon:"⛏️",name:"采石场",pos:[85,62],max:5,prod:{stone:500},desc:"产出石料"},
@@ -508,13 +515,14 @@ var BUILDINGS = {
   mg:      {icon:"🔫",name:"机枪塔",pos:[27,83],max:5,desc:"战斗中快速射击，克制步兵"},
   cannon:  {icon:"💣",name:"炮塔",  pos:[73,83],max:5,desc:"战斗中范围炮击，克制装甲"}
 };
-var ORDER = ["hq","barracks","farm","lumber","quarry","vault","mg","cannon"];
+var ORDER = ["hq","barracks","equip","farm","lumber","quarry","vault","mg","cannon"];
 /* 建造/升级花费：按目标等级 */
 function buildCost(key, toLv){
   var base = {
     hq:{coin:6000,wood:4000,stone:3000}, barracks:{coin:4000,wood:5000},
     farm:{coin:2500,wood:3000}, lumber:{coin:2500,wood:2000}, quarry:{coin:3000,wood:3500},
-    vault:{coin:4000,stone:4000}, mg:{coin:5000,stone:3500}, cannon:{coin:8000,stone:6000}
+    vault:{coin:4000,stone:4000}, mg:{coin:5000,stone:3500}, cannon:{coin:8000,stone:6000},
+    equip:{coin:6000,wood:3000,stone:3000}
   }[key];
   var mul = [0,1,2.2,4.5,8,14][toLv] || toLv*1.6, out = {};
   for (var r in base) out[r] = Math.round(base[r]*mul);
@@ -527,7 +535,8 @@ var TROOPS = {
 function defaultV1(){
   return {
     res:{coin:8000,food:5000,wood:5000,stone:4000,star:20},
-    buildings:{hq:1,barracks:1,farm:1,lumber:1,quarry:1,vault:1,mg:0,cannon:0},
+    buildings:{hq:1,barracks:1,equip:0,farm:1,lumber:1,quarry:1,vault:1,mg:0,cannon:0},
+    gear:{weapon:"🗡️ 制式军刀",armor:"🦺 防弹背心",charm:"🎖️ 荣誉徽章"},
     troops:{inf:5,tank:2},
     pending:{coin:0,food:0,wood:0,stone:0},
     lastTick:Date.now(), wins:0, battles:0, eco:2, pin:"", progress:{main:[],dad:[],child:[]}
@@ -549,6 +558,8 @@ function normalizeV1(raw){
   d.eco=2;
   if (typeof raw.lastTick==="number") d.lastTick=raw.lastTick;
   if (typeof raw.pin==="string") d.pin=raw.pin;
+  if (raw.gear && typeof raw.gear==="object")
+    ["weapon","armor","charm"].forEach(function(g){ if(typeof raw.gear[g]==="string"&&raw.gear[g]) d.gear[g]=raw.gear[g]; });
   if (raw.progress && typeof raw.progress==="object")
     ["main","dad","child"].forEach(function(line){
       var a=raw.progress[line]; d.progress[line]=[];
@@ -735,20 +746,40 @@ function canAfford(v,cost){ return Object.keys(cost).every(function(r){ return (
 function pay(v,cost){ Object.keys(cost).forEach(function(r){ v.res[r]-=cost[r]; }); }
 
 var patrolPos={x:50,y:67};
+function slotTier(k){ return k==="hq" ? " tier-hq" : (k==="barracks"||k==="mg"||k==="cannon") ? " tier-main"
+  : k==="equip" ? " tier-mid" : " tier-res"; }
+function slotClass(k,lv,mine){
+  return "slot"+slotTier(k)+(lv>0?" built":" empty")+(lv>=3?" lv3":"")+(lv>=5?" lv5":"")
+    +(mine?" mine":"")+(mine&&state.selected===k?" selected":"");
+}
 function renderBase(player){
   var half=$("base-view"), v=v1Of(player), mine = player===state.me;
-  half.className="half "+player;
   var row=state.camps[player];
   var online = row && row.updated_at && (Date.now()-new Date(row.updated_at).getTime())<20000;
-  var html='<div class="camp-name"><span class="online-dot'+(online?" on":"")+'"></span>'
+  var campHtml='<span class="online-dot'+(online?" on":"")+'"></span>'
     +(player==="dad"?"🪖 爸爸基地":"⭐ 铭阳基地")
-    +' <small style="font-size:11px;opacity:.85">'+(online?"在线":"离线")+" · 胜场 "+(v.wins||0)+"</small></div>";
+    +' <small style="font-size:11px;opacity:.85">'+(online?"在线":"离线")+" · 胜场 "+(v.wins||0)+"</small>";
+  /* 同一基地已在显示：只原地更新建筑格与标题，绝不重建指挥官元素，
+     否则每 2 秒轮询/点建筑都会打断巡视走动动画（卡住/瞬移的根源） */
+  if(half.getAttribute("data-player")===player && $("patrol")){
+    half.className="half "+player;
+    var cn=half.querySelector(".camp-name"); if(cn) cn.innerHTML=campHtml;
+    half.querySelectorAll(".slot").forEach(function(el){
+      var k=el.getAttribute("data-b"), lv=v.buildings[k]||0;
+      el.className=slotClass(k,lv,mine);
+      el.querySelector(".lbl").textContent=BUILDINGS[k].name+(lv>0?" Lv."+lv:"（未建）");
+      el.querySelector(".stars").textContent="★".repeat(lv);
+      el.onclick = mine ? function(){ selectBuilding(k); } : null;
+    });
+    return;
+  }
+  half.className="half "+player;
+  half.setAttribute("data-player",player);
+  var html='<div class="camp-name">'+campHtml+"</div>";
   html+='<div class="base-grid">';
   ORDER.forEach(function(k){
     var b=BUILDINGS[k], lv=v.buildings[k]||0;
-    var tier = k==="hq" ? " tier-hq" : (k==="barracks"||k==="mg"||k==="cannon") ? " tier-main" : " tier-res";
-    html+='<div class="slot'+tier+(lv>0?" built":" empty")+(lv>=3?" lv3":"")+(lv>=5?" lv5":"")
-      +(mine?" mine":"")+(mine&&state.selected===k?" selected":"")+'" data-b="'+k+'" data-p="'+player+'">'
+    html+='<div class="'+slotClass(k,lv,mine)+'" data-b="'+k+'" data-p="'+player+'">'
       +'<div class="icon">'+b.icon+"</div>"
       +'<div class="lbl">'+b.name+(lv>0?" Lv."+lv:"（未建）")+"</div>"
       +'<div class="stars">'+"★".repeat(lv)+"</div></div>";
@@ -758,13 +789,20 @@ function renderBase(player){
   html+='<div class="commander" id="patrol" style="left:'+patrolPos.x+'%;top:'+patrolPos.y+'%">'
       +'<div class="face">'+(player==="dad"?"🎖️":"🌟")+"</div><small>"
       +(player==="dad"?"爸爸指挥官":"铭阳指挥官")+"</small></div>";
-  html+='<div class="gate">🚪<small>城门</small></div>';
   half.innerHTML=html;
   if(mine){
     half.querySelectorAll(".slot").forEach(function(el){
-      el.onclick=function(){ state.selected=el.getAttribute("data-b"); renderAll(); };
+      el.onclick=function(){ selectBuilding(el.getAttribute("data-b")); };
     });
   }
+}
+/* 点建筑只切换选中高亮+面板，不重绘基地，指挥官巡视不受影响 */
+function selectBuilding(k){
+  state.selected=k;
+  document.querySelectorAll("#base-view .slot").forEach(function(el){
+    el.classList.toggle("selected", el.getAttribute("data-b")===k);
+  });
+  renderPanel();
 }
 setInterval(function(){ /* 指挥官巡视：沿建筑格之间的通道来回走 */
   var el=$("patrol"); if(!el || document.body.classList.contains("at-home")) return;
@@ -806,6 +844,11 @@ function renderPanel(){
   }
   var v=state.mine, k=state.selected, b=BUILDINGS[k], lv=v.buildings[k]||0;
   var desc=b.desc;
+  if(k==="equip"){
+    var gear=v.gear||defaultV1().gear;
+    desc = lv>0 ? "指挥官装备："+gear.weapon+" · "+gear.armor+" · "+gear.charm
+                : "建成后存放指挥官装备（武器/防具/饰品），以后在这里换装备";
+  }
   if(b.prod){
     var r=Object.keys(b.prod)[0];
     if(lv>0) desc+=" · "+RES[r].icon+" 自动+"+fmt(b.prod[r]*lv)+"/分"
@@ -829,6 +872,9 @@ function renderPanel(){
   if(lv<b.max){
     var c2=buildCost(k,lv+1);
     addBtn(lv===0?"🏗️ 建造":"⬆️ 升级", function(){ buildOrUpgrade(k); }, !canAfford(v,c2));
+  }
+  if(k==="equip" && lv>0){
+    addBtn("🎽 换装备<br><small>即将开放</small>", function(){ toast("🎽 换装备功能即将开放，先升级装备库吧"); }, false);
   }
   if(k==="barracks" && lv>0){
     addBtn("🪖 招步兵<br><small>"+costText(TROOPS.inf.cost,v)+"</small>", function(){ recruit("inf"); }, !canAfford(v,TROOPS.inf.cost));
@@ -1058,7 +1104,7 @@ function renderChapterDetail(){
   else if(line==="main"&&state.localMode) note="🧪 本地练习 · 无首通奖励";
   else if(line==="main"&&!otherOnline()) note="⚠️ 对方不在线 · 练习无首通";
   else if(line==="main") note="🟢 对方在线 · 进度共享";
-  else note="🛡️ 守住下方营地防线";
+  else note="";
   var rewardChip = stars>0
     ? "重打奖励 🪙"+fmt(def.firstCoin*0.35)+" ⭐"+Math.round(def.firstStar*0.35)
     : "首通奖励 🪙"+fmt(def.firstCoin)+" ⭐"+def.firstStar;
@@ -1069,8 +1115,8 @@ function renderChapterDetail(){
     +'<div class="d-row"><span class="chip">🌊 '+def.waves+'波</span><span class="chip">⬇️ 上方'+def.routes+'路线</span>'
     +(def.boss?'<span class="chip">👑 Boss战</span>':"")+'</div>'
     +'<div class="d-row"><span class="chip">'+rewardChip+'</span></div>'
-    +'<div class="d-row d-stars">三星 ⭐守住营地 ⭐血量过半 ⭐无倒地</div>'
-    +'<div class="d-row d-note">'+note+'</div></div>'
+    +'<div class="d-row d-stars">三星 ⭐守住营地 ⭐血量过半 ⭐无倒地'
+    +(note?'<span class="chip">'+note+'</span>':"")+'</div></div>'
     +'<button class="big" id="btn-start-level" '+((mineLine&&un)?"":"disabled")+'>⚔️ 开始战斗</button>';
   var btn=$("btn-start-level");
   if(btn) btn.onclick=function(){ startLevel(line,idx); };
