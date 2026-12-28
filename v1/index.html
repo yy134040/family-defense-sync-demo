@@ -78,7 +78,13 @@
                text-shadow:0 2px 6px #000; pointer-events:none; }
   .online-dot { display:inline-block; width:9px; height:9px; border-radius:50%; background:#666; margin-right:4px; vertical-align:1px; }
   .online-dot.on { background:#3fe08a; box-shadow:0 0 8px #3fe08a; }
-  .slot { position:absolute; transform:translate(-50%,-50%); text-align:center; z-index:3; width:118px; }
+  #base-view { display:flex; flex-direction:column; }
+  .base-grid { flex:1; min-height:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+               grid-template-rows:repeat(2,minmax(0,1fr)); gap:8px; padding:36px 12px 4px; position:relative; z-index:3; }
+  .slot { position:relative; text-align:center; z-index:3; min-width:0; min-height:0;
+          display:flex; flex-direction:column; align-items:center; justify-content:center;
+          border:1.5px dashed rgba(255,217,104,.38); border-radius:14px; background:rgba(10,8,40,.28); padding:2px; overflow:hidden; }
+  .slot .lbl { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
   .slot .icon { font-size:56px; line-height:1; filter:drop-shadow(0 3px 4px rgba(0,0,0,.6)); transition:transform .2s; }
   .slot .lbl { font-size:13.5px; font-weight:700; text-shadow:0 1px 3px #000; margin-top:1px; }
   .slot .stars { font-size:10px; color:#ffd968; letter-spacing:1px; text-shadow:0 1px 2px #000; min-height:12px; }
@@ -92,9 +98,10 @@
   .slot.mine { cursor:pointer; }
   .slot.mine:active .icon { transform:scale(1.15); }
   .slot.selected .icon { outline:2px dashed #ffd968; outline-offset:3px; border-radius:12px; }
-  .gate { position:absolute; bottom:4px; left:50%; transform:translateX(-50%); font-size:42px; z-index:3; text-align:center; pointer-events:none; }
+  .gate { position:relative; z-index:3; font-size:34px; text-align:center; pointer-events:none; line-height:1; padding:2px 0 5px; }
   .gate small { display:block; font-size:10px; font-weight:700; text-shadow:0 1px 3px #000; }
-  .commander { position:absolute; z-index:4; text-align:center; pointer-events:none; transition:left 2s ease, top 2s ease; }
+  .commander { position:absolute; z-index:4; text-align:center; pointer-events:none; transform:translate(-50%,-50%);
+               transition:left 2.6s ease-in-out, top 2.6s ease-in-out; }
   .commander .face { font-size:44px; filter:drop-shadow(0 0 8px rgba(255,220,120,.9)); }
   .commander small { display:block; font-size:10px; font-weight:800; color:#ffe9a8; text-shadow:0 1px 3px #000; }
   .flash { animation:flashGold 1.2s ease; }
@@ -121,6 +128,21 @@
                        white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .panel-btns button small { font-size:11px; font-weight:600; opacity:.9; }
   .panel-btns button .lack { color:#ff9aa8; }
+  /* ===== 资源总览：半透明毛玻璃 ===== */
+  #overview { position:fixed; inset:0; z-index:55; display:none; align-items:center; justify-content:center;
+              background:rgba(6,4,26,.45); padding:18px; }
+  #overview.open { display:flex; }
+  #overview-card { width:min(420px,92vw); background:rgba(24,19,66,.72); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+              border:1.5px solid rgba(255,217,104,.75); border-radius:18px; padding:16px 18px 14px;
+              box-shadow:0 12px 44px rgba(0,0,0,.55), 0 0 22px rgba(201,162,39,.28); }
+  #overview-card h3 { margin:0 0 10px; font-size:18px; color:#ffd968; display:flex; align-items:center; }
+  #overview-card h3 button { margin-left:auto; padding:2px 11px; border-radius:999px; font-size:14px; }
+  .ov-row { display:flex; align-items:center; gap:8px; padding:7px 2px; font-size:15px; font-weight:700;
+            border-bottom:1px solid rgba(255,255,255,.09); white-space:nowrap; }
+  .ov-row:last-child { border-bottom:none; }
+  .ov-row .ov-name { width:86px; flex:none; }
+  .ov-row .ov-val { margin-left:auto; color:#ffe9a8; }
+  .ov-row .ov-rate { width:104px; flex:none; text-align:right; color:#9af0b6; font-size:13px; font-weight:600; }
   #toast { position:fixed; left:50%; top:64px; transform:translateX(-50%); background:rgba(20,14,60,.94); border:1.5px solid #ffd968;
            color:#fff3d6; padding:8px 18px; border-radius:999px; font-weight:700; font-size:15px; z-index:60; opacity:0; pointer-events:none; transition:opacity .25s; max-width:92vw; text-align:center; }
   #toast.show { opacity:1; }
@@ -154,15 +176,21 @@
   .node.readonly { cursor:default; }
   #chapter-detail { max-width:980px; width:100%; margin:0 auto; background:linear-gradient(180deg,#211c58,#141038);
            border:1.5px solid #c9a227; border-radius:14px; padding:8px 12px; display:flex; align-items:center; gap:12px; min-height:86px; }
-  #chapter-detail .info { flex:1; min-width:0; font-size:13.5px; line-height:1.45; }
+  #chapter-detail .info { flex:1; min-width:0; font-size:13.5px; display:grid;
+           grid-template-rows:26px 24px 22px 22px; align-content:center; }
   #chapter-detail .info b { color:#ffd968; font-size:17px; }
+  .d-row { display:flex; align-items:center; gap:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+  .d-row .chip { background:rgba(20,16,60,.8); border:1px solid #4a4390; border-radius:999px; padding:1px 9px; font-weight:700; flex:none; }
+  .d-note { color:#b9b3e6; font-size:12.5px; }
   #btn-start-level { flex:none; }
   @media (max-width:640px) {
     #chapter-head h2 { font-size:18px; } #chapter-head .sub { display:none; }
     #routes { gap:6px; } .route h3 { font-size:12.5px; }
     .node { width:42px; height:42px; font-size:15px; } .node.boss { width:48px; height:48px; }
     #chapter-detail { min-height:96px; padding:7px 9px; gap:8px; }
-    #chapter-detail .info { font-size:12.5px; } #btn-start-level { padding:9px 13px; font-size:15px; }
+    #chapter-detail .info { font-size:12px; grid-template-rows:24px 22px 20px 20px; }
+    #chapter-detail .info b { font-size:15px; } .d-row { gap:4px; } .d-row .chip { padding:1px 6px; }
+    #btn-start-level { padding:9px 13px; font-size:15px; }
   }
   /* ===== 战斗 ===== */
   #battle { position:fixed; inset:0; width:100dvw; height:100dvh; z-index:50; display:none; background:#0b0926; overflow:hidden; }
@@ -176,7 +204,8 @@
   #fort-bar-wrap { flex:1; min-width:60px; height:16px; background:rgba(0,0,0,.55); border:1.5px solid #c9a227; border-radius:999px; overflow:hidden; position:relative; }
   #fort-bar { height:100%; width:100%; background:linear-gradient(90deg,#3fe08a,#b6f09a); transition:width .25s; }
   #fort-bar-wrap span { position:absolute; inset:0; text-align:center; font-size:11px; font-weight:800; line-height:15px; text-shadow:0 1px 2px #000; }
-  #cmd-switch { display:flex; border:1.5px solid #c9a227; border-radius:999px; overflow:hidden; background:rgba(18,14,54,.82); }
+  #cmd-switch { display:flex; flex-direction:row; flex:none; align-items:stretch; border:1.5px solid #c9a227; border-radius:999px; overflow:hidden; background:rgba(18,14,54,.82); }
+  #cmd-switch button { white-space:nowrap; }
   #cmd-switch button { border:none; border-radius:0; box-shadow:none; padding:4px 9px; font-size:13px; background:transparent; opacity:.55; }
   #cmd-switch button.on { opacity:1; background:linear-gradient(180deg,#8a6d1e,#5c470e); color:#fff3d6; }
   #btn-pause, #btn-back { padding:3px 11px; border-radius:999px; font-size:14px; white-space:nowrap; }
@@ -200,7 +229,8 @@
   #settle-card h2 { margin:0 0 8px; font-size:30px; color:#ffd968; }
   #settle-card p { margin:6px 0; font-size:17px; line-height:1.6; }
   @media (max-width:640px) {
-    #title { font-size:15px; } .slot { width:88px; } .slot .icon { font-size:42px; }
+    #title { font-size:15px; } .slot .icon { font-size:38px; } .base-grid { gap:5px; padding:32px 6px 2px; }
+    .slot .lbl { font-size:11px; } .commander .face { font-size:34px; }
     .slot.lv3 .icon { font-size:50px; } .slot.lv5 .icon { font-size:58px; }
     #home h1 { font-size:34px; } .login-card { width:142px; }
     .camp-name { font-size:14px; }
@@ -276,6 +306,10 @@
   </div>
 </div>
 <div id="toast"></div>
+<div id="overview"><div id="overview-card">
+  <h3>📦 资源总览 <button id="btn-overview-close">✕ 关闭</button></h3>
+  <div id="overview-rows"></div>
+</div></div>
 
 <div id="chapter">
   <div id="chapter-head">
@@ -292,9 +326,9 @@
   <div id="battle-top">
     <button id="btn-back">← 返回</button>
     <span class="b-pill" id="wave-txt">第 1 波</span>
-    <div id="fort-bar-wrap"><div id="fort-bar"></div><span id="fort-txt">双子要塞</span></div>
+    <div id="fort-bar-wrap"><div id="fort-bar"></div><span id="fort-txt">双子营地</span></div>
     <div id="cmd-switch">
-      <button data-cmd="follow" class="on">跟随</button><button data-cmd="hold">驻守</button><button data-cmd="attack">进攻</button>
+      <button data-cmd="hold" class="on">驻守</button><button data-cmd="follow">跟随</button><button data-cmd="attack">进攻</button>
     </div>
     <button id="btn-pause">⏸</button>
   </div>
@@ -563,6 +597,7 @@ function costChips(cost, v){
 function canAfford(v,cost){ return Object.keys(cost).every(function(r){ return (v.res[r]||0)>=cost[r]; }); }
 function pay(v,cost){ Object.keys(cost).forEach(function(r){ v.res[r]-=cost[r]; }); }
 
+var patrolPos={x:50,y:52};
 function renderBase(player){
   var half=$("base-view"), v=v1Of(player), mine = player===state.me;
   half.className="half "+player;
@@ -571,18 +606,18 @@ function renderBase(player){
   var html='<div class="camp-name"><span class="online-dot'+(online?" on":"")+'"></span>'
     +(player==="dad"?"🪖 爸爸基地":"⭐ 铭阳基地")
     +' <small style="font-size:11px;opacity:.85">'+(online?"在线":"离线")+" · 胜场 "+(v.wins||0)+"</small></div>";
+  html+='<div class="base-grid">';
   ORDER.forEach(function(k){
     var b=BUILDINGS[k], lv=v.buildings[k]||0;
-    var pendingHere = false;
     html+='<div class="slot '+(lv>0?"built":"empty")+(lv>=3?" lv3":"")+(lv>=5?" lv5":"")
-      +(mine?" mine":"")+(mine&&state.selected===k?" selected":"")+'" data-b="'+k+'" data-p="'+player
-      +'" style="left:'+b.pos[0]+"%;top:"+b.pos[1]+'%">'
-      +(pendingHere?'<span class="badge">可收取</span>':"")
+      +(mine?" mine":"")+(mine&&state.selected===k?" selected":"")+'" data-b="'+k+'" data-p="'+player+'">'
       +'<div class="icon">'+b.icon+"</div>"
       +'<div class="lbl">'+b.name+(lv>0?" Lv."+lv:"（未建）")+"</div>"
       +'<div class="stars">'+"★".repeat(lv)+"</div></div>";
   });
-  html+='<div class="commander" style="left:50%;top:63%;transform:translateX(-50%)">'
+  html+='</div>';
+  /* 指挥官不占建筑格，在格子间空地自动巡视 */
+  html+='<div class="commander" id="patrol" style="left:'+patrolPos.x+'%;top:'+patrolPos.y+'%">'
       +'<div class="face">'+(player==="dad"?"🎖️":"🌟")+"</div><small>"
       +(player==="dad"?"爸爸指挥官":"铭阳指挥官")+"</small></div>";
   html+='<div class="gate">🚪<small>城门</small></div>';
@@ -593,6 +628,13 @@ function renderBase(player){
     });
   }
 }
+setInterval(function(){ /* 指挥官巡视：沿建筑格之间的通道来回走 */
+  var el=$("patrol"); if(!el || document.body.classList.contains("at-home")) return;
+  var lanes=[{x:14,y:52},{x:38,y:52},{x:62,y:52},{x:86,y:52},{x:50,y:26},{x:50,y:80},{x:26,y:80},{x:74,y:26}];
+  var next=lanes[Math.floor(Math.random()*lanes.length)];
+  if(next.x===patrolPos.x && next.y===patrolPos.y) next=lanes[(lanes.indexOf(next)+3)%lanes.length];
+  patrolPos=next; el.style.left=next.x+"%"; el.style.top=next.y+"%";
+},2800);
 function renderResources(){
   var v=state.mine||defaultV1();
   $("res-coin").innerHTML="🪙 "+fmt(v.res.coin);
@@ -798,11 +840,11 @@ var LEVEL_NAMES={
 };
 function levelDef(line,idx){
   var main=line==="main", boss=idx===9;
-  var dirs = main ? (idx<3?2:idx<7?3:4) : (idx<5?2:3);
-  if(boss) dirs=main?4:3;
+  var routes = main ? (idx<3?3:idx<7?4:5) : (idx<5?3:4);
+  if(boss) routes=main?5:4;
   return {line:line, idx:idx, name:LEVEL_NAMES[line][idx], boss:boss,
     waves: boss?5:Math.min(6,3+Math.ceil(idx/2)),
-    dirs:dirs,
+    routes:routes,
     hpScale:(0.72+idx*0.15)*(main?1.12:1),
     countScale:0.8+idx*0.09,
     firstCoin:Math.round((15000+idx*6000)*(main?1.5:1)),
@@ -872,23 +914,24 @@ function renderChapterDetail(){
   var stars=progressOf(line)[idx]||0, un=levelUnlocked(line,idx);
   var mineLine = line==="main"||line===state.me;
   var lineName = line==="main"?"共同主线":(line==="dad"?"爸爸分线":"铭阳分线");
-  var dirTxt=["","","上下两面","三面来袭","四面齐攻"][def.dirs];
   var note="";
-  if(!mineLine) note="👀 这是对方的分线，只能看进度，不能替打。";
-  else if(!un) note="🔒 先通关上一关解锁。";
-  else if(line==="main"&&state.localMode) note="🧪 本地测试模式：单人练习主线（记录星级，无首通奖励）。";
-  else if(line==="main"&&!otherOnline()) note="⚠️ 对方不在线，可先打分线，或单人练习主线（无首通奖励）。";
-  else if(line==="main") note="🟢 对方在线！共同主线进度共享（真联机同场指挥 v3 开放，本小样单人指挥）。";
-  var rewardTxt = stars>0
-    ? "重打奖励约 🪙 "+fmt(def.firstCoin*0.35)+" · ⭐ "+Math.round(def.firstStar*0.35)
-    : "首通奖励 🪙 "+fmt(def.firstCoin)+" · ⭐ "+def.firstStar;
+  if(!mineLine) note="👀 对方分线，只看进度";
+  else if(!un) note="🔒 先通关上一关解锁";
+  else if(line==="main"&&state.localMode) note="🧪 本地练习主线，无首通奖励";
+  else if(line==="main"&&!otherOnline()) note="⚠️ 对方不在线，可单人练习（无首通奖励）";
+  else if(line==="main") note="🟢 对方在线，主线进度共享";
+  else note="🛡️ 营地在下方，敌人只从上方来袭";
+  var rewardChip = stars>0
+    ? "重打 🪙 "+fmt(def.firstCoin*0.35)+" · ⭐ "+Math.round(def.firstStar*0.35)
+    : "首通 🪙 "+fmt(def.firstCoin)+" · ⭐ "+def.firstStar;
   $("chapter-detail").innerHTML=
-    '<div class="info"><b>'+(def.boss?"👑 ":"")+(idx+1)+". "+def.name+'</b> · '+lineName
-    +(stars>0?' · '+"★".repeat(stars)+"☆".repeat(3-stars):"")
-    +'<br>🌊 '+def.waves+' 波 · '+dirTxt+(def.boss?" · 巨型坦克 Boss":"")
-    +' · '+rewardTxt
-    +'<br>三星：⭐守住要塞 ⭐要塞血量过半 ⭐指挥官无倒地'
-    +(note?'<br>'+note:"")+'</div>'
+    '<div class="info">'
+    +'<div class="d-row"><b>'+(def.boss?"👑 ":"")+(idx+1)+". "+def.name+'</b><span class="chip">'+lineName+'</span>'
+    +(stars>0?'<span class="chip">'+"★".repeat(stars)+"☆".repeat(3-stars)+'</span>':"")+'</div>'
+    +'<div class="d-row"><span class="chip">🌊 '+def.waves+' 波</span><span class="chip">⬇️ 上方 '+def.routes+' 条路线</span>'
+    +(def.boss?'<span class="chip">🦖 Boss</span>':"")+'<span class="chip">'+rewardChip+'</span></div>'
+    +'<div class="d-row">三星：⭐守住营地 ⭐血量过半 ⭐指挥官无倒地</div>'
+    +'<div class="d-row d-note">'+note+'</div></div>'
     +'<button class="big" id="btn-start-level" '+((mineLine&&un)?"":"disabled")+'>⚔️ 开始战斗</button>';
   var btn=$("btn-start-level");
   if(btn) btn.onclick=function(){ startLevel(line,idx); };
@@ -907,6 +950,14 @@ function fitLogic(){
   if(aspect>=1){ LW=Math.round(600*aspect); LH=600; }
   else { LW=600; LH=Math.round(600/aspect); }
 }
+function defenseY(){ return LH-104; }          /* 防线（城墙）所在高度，营地在其下方 */
+function frontY(){ return LH-208; }            /* 部队列阵线（防线前方） */
+function laneX(lane,routes){ return LW*(routes<=1?0.5:0.12+0.76*lane/(routes-1)); }
+function layoutTowers(){
+  if(!B) return;
+  var n=B.towers.length;
+  B.towers.forEach(function(tw,i){ tw.x=LW*(n<=1?0.5:0.16+0.68*i/(n-1)); tw.y=defenseY()-16; });
+}
 function startBattle(level){
   if(!state.loggedIn || !state.me || !state.mine){ toast("先登录自己的基地再出征"); return; }
   level=level||{line:state.me,idx:0,practice:false};
@@ -916,29 +967,31 @@ function startBattle(level){
   var towerOwners = level.line==="main" ? [["dad",v1Of("dad")],["child",v1Of("child")]] : [[state.me,mine]];
   towerOwners.forEach(function(pair,side){
     var v=pair[1];
-    if((v.buildings.mg||0)>0) towers.push({kind:"mg",lv:v.buildings.mg,x:LW/2+(side?120:-120),y:LH/2-95,cd:0});
-    if((v.buildings.cannon||0)>0) towers.push({kind:"cannon",lv:v.buildings.cannon,x:LW/2+(side?120:-120),y:LH/2+95,cd:0});
+    if((v.buildings.mg||0)>0) towers.push({kind:"mg",lv:v.buildings.mg,x:0,y:0,cd:0});
+    if((v.buildings.cannon||0)>0) towers.push({kind:"cannon",lv:v.buildings.cannon,x:0,y:0,cd:0});
   });
   var troops=[];
   ["inf","tank"].forEach(function(kind){
     var n=mine.troops[kind]||0, offs=formationOffsets(kind,n);
-    for(var i=0;i<n;i++) troops.push(makeUnit(kind,LW/2+offs[i].x,LH/2+170+offs[i].y,mine,offs[i]));
+    for(var i=0;i<n;i++) troops.push(makeUnit(kind,LW/2+offs[i].x,frontY()+offs[i].y,mine,offs[i]));
   });
   B={
     t:0, wave:0, phase:"banner", phaseT:0, paused:false, over:false,
     fortHp:1500+((level.line==="main"?(mine.buildings.hq+other.buildings.hq):mine.buildings.hq*1.6))*150,
     fortMax:1500+((level.line==="main"?(mine.buildings.hq+other.buildings.hq):mine.buildings.hq*1.6))*150,
     level:level, def:def, heroDied:false,
-    hero:{x:LW/2,y:LH/2+170,r:26,hp:380,maxHp:380,dmg:36,range:175,rate:.55,cd:0,speed:250,face:1,dead:0},
+    hero:{x:LW/2,y:frontY()+6,r:26,hp:380,maxHp:380,dmg:36,range:175,rate:.55,cd:0,speed:250,face:1,dead:0},
     troops:troops, towers:towers, enemies:[], shots:[], parts:[], floats:[],
-    spawnQueue:[], spawnT:0, cmd:"follow", shake:0, hasteUntil:0,
+    spawnQueue:[], spawnT:0, cmd:"hold", shake:0, hasteUntil:0,
     skillCd:{boom:0,haste:0}, kills:0, joy:null, keys:{}
   };
   fitLogic();
-  /* 按全屏逻辑尺寸重新锚定要塞/塔/部队/英雄 */
-  B.hero.x=LW/2; B.hero.y=LH/2+170;
-  B.towers.forEach(function(tw,i){ tw.x=LW/2+(B.level.line==="main"?(i%2?150:-150):(tw.kind==="mg"?-150:150)); tw.y=LH/2+(tw.kind==="mg"?-118:118); });
+  /* 按全屏逻辑尺寸重新锚定防线/塔/部队/英雄：营地在下方，敌人只从上方来 */
+  B.hero.x=LW/2; B.hero.y=frontY()+6;
+  layoutTowers();
   relayoutTroops(true);
+  document.querySelectorAll("#cmd-switch button").forEach(function(b){
+    b.classList.toggle("on",b.getAttribute("data-cmd")==="hold"); });
   document.body.classList.add("battle-open");
   $("battle").classList.add("open");
   $("settle").classList.remove("open");
@@ -956,20 +1009,21 @@ function makeUnit(kind,x,y,v,off){
           hp:d.hp*bonus*1.8,maxHp:d.hp*bonus*1.8,dmg:d.dmg*bonus*1.3,range:d.range+40,
           rate:d.rate,cd:Math.random()*.4,speed:d.speed,r:off.r,face:1,slotX:x,slotY:y};
 }
-/* 方阵排布：步兵在指挥官左侧、坦克在右侧成方阵，数量越多间距/体型适度缩小，视觉数量与实际一致 */
+/* 防线列阵：步兵前排横列、坦克后排，数量越多间距/体型适度缩小，视觉数量与实际一致 */
 function formationOffsets(kind,n){
   var offs=[]; if(n<=0) return offs;
-  var base=kind==="tank"?50:36, spacing=base;
-  var cols=Math.max(1,Math.min(kind==="tank"?8:12,Math.ceil(Math.sqrt(n*1.8))));
-  var width=(cols-1)*spacing, maxBlock=LW*0.36;
+  var base=kind==="tank"?54:40;
+  var cols=Math.max(1,Math.min(16,Math.ceil(Math.sqrt(n*3.2))));
+  var spacing=Math.min(150,Math.max(base,LW*0.6/Math.max(1,cols-1))); /* 人少也横向铺开守住各条路线 */
+  var width=(cols-1)*spacing, maxBlock=LW*0.78;
   if(width>maxBlock){ spacing*=maxBlock/width; width=(cols-1)*spacing; }
   var rows=Math.ceil(n/cols);
   var scale=Math.max(0.55,Math.min(1,spacing/base));
-  var side=kind==="tank"?1:-1, cx=side*(width/2+56);
   for(var i=0;i<n;i++){
     var col=i%cols, row=Math.floor(i/cols);
-    offs.push({x:cx+(col-(cols-1)/2)*spacing,
-               y:26+(row-(rows-1)/2)*spacing*0.82,
+    /* 步兵在列阵线前方（上方），坦克在后方（下方、靠近防线） */
+    var y = kind==="tank" ? 34+row*spacing*0.8 : -16-row*spacing*0.8;
+    offs.push({x:(col-(cols-1)/2)*spacing, y:y,
                size:(kind==="tank"?54:42)*scale, r:(kind==="tank"?23:17)*scale});
   }
   return offs;
@@ -979,8 +1033,9 @@ function relayoutTroops(snap){
     var list=B.troops.filter(function(u){return u.kind===kind;});
     var offs=formationOffsets(kind,list.length);
     list.forEach(function(u,i){ u.fx=offs[i].x; u.fy=offs[i].y; u.size=offs[i].size; u.r=offs[i].r;
-      if(snap){ u.x=Math.max(20,Math.min(LW-20,B.hero.x+u.fx));
-                u.y=Math.max(56,Math.min(LH-20,B.hero.y+u.fy)); u.slotX=u.x; u.slotY=u.y; } });
+      u.slotX=Math.max(20,Math.min(LW-20,LW/2+u.fx));
+      u.slotY=Math.max(70,Math.min(defenseY()-34,frontY()+u.fy));
+      if(snap){ u.x=u.slotX; u.y=u.slotY; } });
   });
 }
 var ENEMY={
@@ -989,23 +1044,23 @@ var ENEMY={
   boss: {icon:"🦖",hp:1450,dmg:55,speed:27,range:76,rate:1.8,r:48,reward:120}
 };
 function buildWaves(def){
-  var sides=["top","bottom","left","right"].slice(0,def.dirs), waves=[];
+  var waves=[];
   for(var w=0;w<def.waves;w++){
     var last=w===def.waves-1, list=[];
     if(last&&def.boss){
-      list.push(["boss",sides[0],1]);
-      list.push(["inf",sides[1%sides.length],Math.round(7*def.countScale)]);
-      list.push(["armor",sides[0],3]);
+      list.push(["boss",Math.floor(def.routes/2),1]);
+      list.push(["inf",0,Math.round(6*def.countScale)]);
+      list.push(["inf",def.routes-1,Math.round(6*def.countScale)]);
+      list.push(["armor",Math.floor(def.routes/2),3]);
     } else {
-      sides.forEach(function(side,si){
-        var n=Math.max(3,Math.round((5+w*1.6)*def.countScale/Math.sqrt(def.dirs)));
-        list.push(["inf",side,n]);
-        if(w>=2&&si===w%sides.length) list.push(["armor",side,Math.max(1,Math.round((w-1)*def.countScale))]);
-      });
+      for(var lane=0;lane<def.routes;lane++){
+        var n=Math.max(3,Math.round((6+w*1.8)*def.countScale/Math.sqrt(def.routes)));
+        list.push(["inf",lane,n]);
+        if(w>=2&&lane===w%def.routes) list.push(["armor",lane,Math.max(1,Math.round((w-1)*def.countScale))]);
+      }
     }
     var label = last&&def.boss ? "⚠️ 最终波 · 巨型坦克 Boss！"
-      : "第 "+(w+1)+" 波 · "+(def.dirs>=4?"四面齐攻！":def.dirs===3?"三面来袭！":"上下两面夹击！");
-    if(w===0&&def.dirs===2) label="第 1 波 · 敌军从上方来袭！";
+      : "第 "+(w+1)+" 波 · 敌军从上方 "+def.routes+" 条路线来袭！";
     waves.push({label:label,list:list});
   }
   return waves;
@@ -1015,8 +1070,8 @@ function nextWave(){
   if(B.wave>B.waves.length){ endBattle(true); return; }
   var w=B.waves[B.wave-1];
   B.spawnQueue=[];
-  w.list.forEach(function(g){
-    for(var i=0;i<g[2];i++) B.spawnQueue.push({kind:g[0],side:g[1],delay:i*0.9+Math.random()*0.4});
+    w.list.forEach(function(g){
+    for(var i=0;i<g[2];i++) B.spawnQueue.push({kind:g[0],lane:g[1],delay:i*0.9+Math.random()*0.4});
   });
   B.spawnQueue.sort(function(a,b){return a.delay-b.delay;});
   B.spawnT=0; B.phase="fight";
@@ -1024,15 +1079,10 @@ function nextWave(){
   var bn=$("wave-banner"); bn.textContent=w.label; bn.classList.add("show");
   setTimeout(function(){ bn.classList.remove("show"); },1900);
 }
-function spawnEnemy(kind,side){
+function spawnEnemy(kind,lane){
   var d=ENEMY[kind], scale=(1+(B.wave-1)*0.12)*B.def.hpScale;
-  var x,y;
-  if(side==="top"||side==="bottom"){
-    x=LW/2+(Math.random()-0.5)*Math.min(760,LW*0.72); y=side==="top"?-30:LH+30;
-  } else {
-    x=side==="left"?-30:LW+30; y=LH/2+(Math.random()-0.5)*Math.min(420,LH*0.6);
-  }
-  B.enemies.push({kind:kind,x:x,y:y,hp:d.hp*scale,maxHp:d.hp*scale,dmg:d.dmg,speed:d.speed*(0.9+Math.random()*0.25),
+  var x=laneX(lane,B.def.routes)+(Math.random()-0.5)*54, y=-34;
+  B.enemies.push({kind:kind,x:x,y:y,hp:d.hp*scale,maxHp:d.hp*scale,dmg:d.dmg,speed:d.speed*(0.9+Math.random()*0.25)*(LH>700?1.4:1),
                   range:d.range,rate:d.rate,cd:0,r:d.r,reward:d.reward,flash:0});
 }
 function dist(a,b){ var dx=a.x-b.x, dy=a.y-b.y; return Math.sqrt(dx*dx+dy*dy); }
@@ -1069,7 +1119,7 @@ function battleStep(dt){
   B.spawnT+=dt;
   while(B.spawnQueue.length && B.spawnQueue[0].delay<=B.spawnT){
     if(B.spawnQueue[0].kind!=="boss" && B.enemies.length>=12) break;
-    var s=B.spawnQueue.shift(); spawnEnemy(s.kind,s.side);
+    var s=B.spawnQueue.shift(); spawnEnemy(s.kind,s.lane);
   }
   var hero=B.hero, haste=B.t<B.hasteUntil?1.7:1;
   /* 英雄移动：隐藏摇杆 / 键盘 */
@@ -1084,33 +1134,39 @@ function battleStep(dt){
     hero.face=mx<0?-1:1;
   }
   hero.x=Math.max(24,Math.min(LW-24,hero.x));
-  hero.y=Math.max(60,Math.min(LH-24,hero.y));
-  if(hero.dead>0){ hero.dead-=dt; if(hero.dead<=0){ hero.hp=hero.maxHp; hero.x=LW/2; hero.y=LH/2+170; floatText(hero.x,hero.y-40,"指挥官复活！","#9af0b6"); } }
+  hero.y=Math.max(60,Math.min(defenseY()-30,hero.y));
+  if(hero.dead>0){ hero.dead-=dt; if(hero.dead<=0){ hero.hp=hero.maxHp; hero.x=LW/2; hero.y=frontY()+6; floatText(hero.x,hero.y-40,"指挥官复活！","#9af0b6"); } }
   /* 英雄自动攻击 */
   hero.cd-=dt;
   if(hero.dead<=0 && hero.cd<=0){
     var t=nearestEnemy(hero.x,hero.y,hero.range);
     if(t){ shoot(hero,t,hero.dmg,"#ffe27a",640); hero.cd=hero.rate/haste; hero.face=t.x<hero.x?-1:1; }
   }
-  /* 部队：每个单位独立跟随方阵、索敌、攻击 */
+  /* 部队站位：驻守=防线列阵（默认），跟随=跟指挥官，进攻=向前推进压制；
+     自动索敌，优先集火最靠近防线的敌人 */
   B.troops.forEach(function(u){
     if(u.hp<=0) return;
     var anchor;
-    if(B.cmd==="hold") anchor={x:u.slotX,y:u.slotY};
-    else if(B.cmd==="attack"){
-      var ne=nearestEnemy(u.x,u.y,9999);
-      anchor=ne?{x:ne.x+u.fx*0.55,y:ne.y+56+u.fy*0.55}:{x:hero.x+u.fx,y:hero.y+u.fy};
+    if(B.cmd==="attack"){
+      var ne=nearestEnemy(u.slotX,frontY()-160,9999);
+      anchor={x:ne?u.slotX*0.55+ne.x*0.45:u.slotX, y:Math.max(96,u.slotY-185)};
+    } else if(B.cmd==="follow"){
+      anchor={x:hero.x+u.fx*0.72,y:hero.y+u.fy*0.72};
     } else {
-      anchor={x:hero.x+u.fx,y:hero.y+u.fy};
-      var nearE=nearestEnemy(hero.x,hero.y,360);
-      if(nearE) anchor={x:nearE.x+u.fx*0.7,y:nearE.y+52+u.fy*0.7};
+      anchor={x:u.slotX,y:u.slotY};
+      /* 驻守拦截：敌人逼近时整段列阵横向移向来敌路线，不让敌人绕过直扑城墙 */
+      var threat=null,td=560;
+      B.enemies.forEach(function(e){ if(!e.dead&&e.y>u.slotY-360){ var d=Math.hypot(e.x-u.x,e.y-u.y); if(d<td){td=d;threat=e;} } });
+      if(threat) anchor={x:threat.x+(u.slotX-LW/2)*0.4,y:u.slotY};
     }
     anchor.x=Math.max(20,Math.min(LW-20,anchor.x));
-    anchor.y=Math.max(56,Math.min(LH-20,anchor.y));
+    anchor.y=Math.max(64,Math.min(defenseY()-30,anchor.y));
     var d=Math.hypot(anchor.x-u.x,anchor.y-u.y);
-    var tgt=nearestEnemy(u.x,u.y,u.range);
-    if(d>14 && (!tgt || d>190)){
-      var sp=Math.min(430,u.speed+Math.max(0,d-90)*1.4); /* 落后加速追上，保持阵型 */
+    /* 集火：射程内选最靠近防线（y 最大）的敌人 */
+    var tgt=null;
+    B.enemies.forEach(function(e){ if(!e.dead && Math.hypot(e.x-u.x,e.y-u.y)<=u.range+26 && (!tgt||e.y>tgt.y)) tgt=e; });
+    if(d>14 && (!tgt || d>170)){
+      var sp=Math.min(430,u.speed+Math.max(0,d-90)*1.4);
       u.x+=(anchor.x-u.x)/d*sp*dt; u.y+=(anchor.y-u.y)/d*sp*dt; u.face=anchor.x<u.x?-1:1;
     }
     u.cd-=dt;
@@ -1122,21 +1178,22 @@ function battleStep(dt){
   /* 塔 */
   B.towers.forEach(function(tw){
     tw.cd-=dt; if(tw.cd>0) return;
-    var range=tw.kind==="mg"?205:235, t=nearestEnemy(tw.x,tw.y,range);
+    var range=tw.kind==="mg"?265:295, t=nearestEnemy(tw.x,tw.y,range);
     if(!t) return;
     if(tw.kind==="mg"){ shoot(tw,t,12+tw.lv*7,"#a8e6ff",700); tw.cd=Math.max(.16,.42-tw.lv*.05); }
     else { shoot(tw,t,38+tw.lv*20,"#ffb84d",400,58); tw.cd=Math.max(.9,1.7-tw.lv*.16); }
   });
-  /* 敌人：走向要塞，路上打部队/英雄 */
-  var fort={x:LW/2,y:LH/2};
+  /* 敌人：从上方直扑下方防线，路上打部队/英雄 */
+  var fort={x:LW/2,y:defenseY()};
   B.enemies.forEach(function(e){
     if(e.dead) return;
     e.flash=Math.max(0,e.flash-dt);
     var victim=null, vd=150;
     B.troops.forEach(function(u){ if(u.hp>0){ var d=dist(e,u); if(d<vd){vd=d;victim=u;} } });
     if(hero.dead<=0 && dist(e,hero)<vd){ victim=hero; vd=dist(e,hero); }
+    if(!victim) fort={x:Math.max(70,Math.min(LW-70,e.x)),y:defenseY()};
     var goal=victim||fort, gd=dist(e,goal);
-    var reach=victim?e.range+ (victim.r||16) : 118;
+    var reach=victim?e.range+ (victim.r||16) : e.range+14;
     if(gd>reach){ e.x+=(goal.x-e.x)/gd*e.speed*dt; e.y+=(goal.y-e.y)/gd*e.speed*dt; }
     else{
       e.cd-=dt;
@@ -1145,8 +1202,8 @@ function battleStep(dt){
         if(victim===hero){ hero.hp-=e.dmg; burst(hero.x,hero.y,"#ff8a7a",5);
           if(hero.hp<=0){ hero.dead=5; B.heroDied=true; floatText(hero.x,hero.y-40,"指挥官倒地，5 秒复活","#ff9aa8"); burst(hero.x,hero.y,"#ff5a6b",18); } }
         else if(victim){ damageUnit(victim,e.dmg); burst(victim.x,victim.y,"#ff8a7a",4); }
-        else { B.fortHp-=Math.ceil(e.dmg*0.5); B.shake=Math.min(B.shake+2.2,4); burst(fort.x+(Math.random()-.5)*160,fort.y+(Math.random()-.5)*70,"#ffb84d",7);
-               floatText(fort.x,fort.y-86,"要塞 -"+e.dmg,"#ff9aa8"); }
+        else { B.fortHp-=Math.ceil(e.dmg*0.5); B.shake=Math.min(B.shake+2.2,4); burst(e.x,defenseY()-6,"#ffb84d",7);
+               floatText(e.x,defenseY()-42,"营地 -"+e.dmg,"#ff9aa8"); }
       }
     }
   });
@@ -1184,7 +1241,7 @@ function updateSkillUI(){
   h.classList.toggle("ready",B.skillCd.haste<=0);
   var pct=Math.max(0,B.fortHp/B.fortMax*100);
   $("fort-bar").style.width=pct+"%";
-  $("fort-txt").textContent=(B.level&&B.level.line==="main"?"双子要塞":(state.me==="dad"?"爸爸营地":"铭阳营地"))+" "+Math.ceil(B.fortHp)+" / "+B.fortMax;
+  $("fort-txt").textContent=(B.level&&B.level.line==="main"?"双子营地":(state.me==="dad"?"爸爸营地":"铭阳营地"))+" "+Math.ceil(B.fortHp)+" / "+B.fortMax;
 }
 function endBattle(win,retreat){
   if(B.over) return; B.over=true;
@@ -1229,7 +1286,7 @@ function resizeCanvas(){
     [B.hero].concat(B.troops,B.enemies,B.shots,B.parts,B.floats).forEach(function(u){ u.x*=sx; u.y*=sy; });
     B.troops.forEach(function(u){ u.slotX*=sx; u.slotY*=sy; });
     relayoutTroops(false);
-    B.towers.forEach(function(tw){ tw.x=LW/2+(B.level&&B.level.line!=="main"?(tw.kind==="mg"?-150:150):(tw.x<oldW/2?-150:150)); tw.y=LH/2+(tw.kind==="mg"?-118:118); });
+    layoutTowers();
     if(B.joy){ B.joy.bx*=sx; B.joy.by*=sy; }
   }
   var dpr=Math.min(window.devicePixelRatio||1,2);
@@ -1243,36 +1300,43 @@ function drawBattle(){
   ctx.fillStyle="#0b0926"; ctx.fillRect(0,0,cv.width,cv.height);
   var shx=(Math.random()-.5)*B.shake*2, shy=(Math.random()-.5)*B.shake*2;
   ctx.setTransform(view.s,0,0,view.s,view.ox+shx*view.s,view.oy+shy*view.s);
-  /* 草原防线地面 */
+  /* 草原战场：上方敌区 → 中部开阔战场 → 下方营地防线 */
   var g=ctx.createLinearGradient(0,0,0,LH);
-  g.addColorStop(0,"#1c2f4d"); g.addColorStop(.5,"#1d4034"); g.addColorStop(1,"#1c2f4d");
+  g.addColorStop(0,"#33264d"); g.addColorStop(.45,"#1d4034"); g.addColorStop(.82,"#1d4034"); g.addColorStop(1,"#14301f");
   ctx.fillStyle=g; ctx.fillRect(0,0,LW,LH);
   ctx.strokeStyle="rgba(255,255,255,.05)"; ctx.lineWidth=1;
   for(var x=0;x<=LW;x+=60){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,LH); ctx.stroke(); }
   for(var y=0;y<=LH;y+=60){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(LW,y); ctx.stroke(); }
-  /* 进攻路线（按关卡来袭方向） */
-  var sides=["top","bottom","left","right"].slice(0,B.def?B.def.dirs:2);
-  ctx.fillStyle="rgba(224,90,107,.13)";
-  sides.forEach(function(side){
-    if(side==="top") ctx.fillRect(LW/2-Math.min(430,LW*0.42),0,Math.min(860,LW*0.84),64);
-    if(side==="bottom") ctx.fillRect(LW/2-Math.min(430,LW*0.42),LH-64,Math.min(860,LW*0.84),64);
-    if(side==="left") ctx.fillRect(0,LH/2-190,64,380);
-    if(side==="right") ctx.fillRect(LW-64,LH/2-190,64,380);
-  });
-  ctx.fillStyle="rgba(255,170,180,.9)"; ctx.font="bold 17px sans-serif"; ctx.textAlign="center";
-  if(sides.indexOf("top")>=0) ctx.fillText("▼ 敌军入口 ▼",LW/2,26);
-  if(sides.indexOf("bottom")>=0) ctx.fillText("▲ 敌军入口 ▲",LW/2,LH-14);
-  if(sides.indexOf("left")>=0) ctx.fillText("▶",26,LH/2);
-  if(sides.indexOf("right")>=0) ctx.fillText("◀",LW-26,LH/2);
-  /* 中央要塞：主线双子要塞，分线自己营地缩小版 */
-  if(B.level&&B.level.line==="main"){
-    drawMiniCamp(LW/2-96,LH/2,v1Of("dad"),"爸爸");
-    drawMiniCamp(LW/2+96,LH/2,v1Of("child"),"铭阳");
-  } else {
-    drawMiniCamp(LW/2,LH/2,state.mine,state.me==="dad"?"爸爸":"铭阳");
+  /* 上方进攻路线（车道） */
+  var routes=B.def?B.def.routes:3;
+  for(var lane=0;lane<routes;lane++){
+    var lx=laneX(lane,routes);
+    ctx.fillStyle="rgba(224,90,107,.10)"; ctx.fillRect(lx-42,0,84,defenseY());
+    ctx.strokeStyle="rgba(255,150,160,.4)"; ctx.lineWidth=2; ctx.setLineDash([10,9]);
+    ctx.beginPath(); ctx.moveTo(lx,0); ctx.lineTo(lx,defenseY()); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle="rgba(255,170,180,.95)"; ctx.font="bold 17px sans-serif"; ctx.textAlign="center";
+    ctx.fillText("▼",lx,58);
   }
-  ctx.strokeStyle="rgba(255,217,104,.55)"; ctx.lineWidth=2; ctx.setLineDash([8,7]);
-  ctx.beginPath(); ctx.ellipse(LW/2,LH/2,222,146,0,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle="rgba(255,170,180,.9)"; ctx.font="bold 15px sans-serif"; ctx.textAlign="center";
+  ctx.fillText("敌 军 来 袭",LW/2,34);
+  /* 下方营地防线：城墙横贯底部，塔位沿墙横排，城门居中 */
+  var dy=defenseY();
+  ctx.fillStyle="rgba(16,12,52,.92)"; ctx.fillRect(0,dy,LW,LH-dy);
+  ctx.fillStyle="#3a3478"; ctx.fillRect(0,dy,LW,14);
+  ctx.fillStyle="#4a4390";
+  for(var bx=8;bx<LW-20;bx+=44) ctx.fillRect(bx,dy-9,26,10);
+  ctx.strokeStyle="#c9a227"; ctx.lineWidth=2.5;
+  ctx.beginPath(); ctx.moveTo(0,dy); ctx.lineTo(LW,dy); ctx.stroke();
+  ctx.font="30px serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.fillText("🚪",LW/2,dy+34);
+  ctx.font="bold 12px sans-serif"; ctx.fillStyle="#ffe9a8";
+  ctx.fillText("城门",LW/2,dy+62);
+  if(B.level&&B.level.line==="main"){
+    drawMiniCamp(LW*0.25,dy+52,v1Of("dad"),"爸爸");
+    drawMiniCamp(LW*0.75,dy+52,v1Of("child"),"铭阳");
+  } else {
+    drawMiniCamp(LW/2,dy+52,state.mine,state.me==="dad"?"爸爸":"铭阳");
+  }
   /* 塔 */
   B.towers.forEach(function(tw){
     ctx.font="48px serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
@@ -1318,16 +1382,13 @@ function drawBattle(){
   }
 }
 function drawMiniCamp(cx,cy,v,label){
-  ctx.fillStyle="rgba(16,12,52,.85)";
-  ctx.strokeStyle="#c9a227"; ctx.lineWidth=2.5;
-  roundRect(cx-78,cy-58,156,116,16); ctx.fill(); ctx.stroke();
-  ctx.font="40px serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.font="34px serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
   ctx.shadowColor="rgba(255,210,90,.8)"; ctx.shadowBlur=10;
-  ctx.fillText("🏛️",cx,cy-16); ctx.shadowBlur=0;
-  ctx.font="bold 14px sans-serif"; ctx.fillStyle="#ffe9a8";
-  ctx.fillText(label+"营地 Lv."+(v.buildings.hq||1),cx,cy+22);
-  ctx.font="16px serif";
-  ctx.fillText("🌾🪵⛏️🏦",cx,cy+44);
+  ctx.fillText("🏛️",cx-58,cy-8); ctx.shadowBlur=0;
+  ctx.font="bold 15px sans-serif"; ctx.fillStyle="#ffe9a8";
+  ctx.fillText(label+"营地 Lv."+(v.buildings.hq||1),cx+16,cy-12);
+  ctx.font="15px serif";
+  ctx.fillText("🌾 🪵 ⛏️ 🏦",cx+16,cy+14);
 }
 function roundRect(x,y,w,h,r){
   ctx.beginPath();
@@ -1403,9 +1464,20 @@ $("btn-logout").onclick=logout;
 $("btn-warehouse").onclick=function(){
   if(!state.mine){ toast("先登录自己的基地"); return; }
   var v=state.mine;
-  toast("📦 资源总览（无上限，自动入账）："+["coin","food","wood","stone"].map(function(r){
-    return RES[r].icon+fmt(v.res[r])+"（+"+fmt(prodRate(v,r))+"/分）";}).join(" "));
+  var rows=["coin","food","wood","stone","star"].map(function(r){
+    var rate=r==="star"?"战斗获得":"+"+fmt(prodRate(v,r))+"/分";
+    return '<div class="ov-row"><span class="ov-name">'+RES[r].icon+" "+RES[r].name+'</span>'
+      +'<span class="ov-val">'+fmt(v.res[r])+'</span><span class="ov-rate">'+rate+"</span></div>";
+  }).join("");
+  rows+='<div class="ov-row"><span class="ov-name">🪖 步兵</span><span class="ov-val">×'+fmt(v.troops.inf||0)
+    +'</span><span class="ov-rate">兵营招募</span></div>'
+    +'<div class="ov-row"><span class="ov-name">🛡️ 坦克</span><span class="ov-val">×'+fmt(v.troops.tank||0)
+    +'</span><span class="ov-rate">兵营制造</span></div>';
+  $("overview-rows").innerHTML=rows;
+  $("overview").classList.add("open");
 };
+$("btn-overview-close").onclick=function(){ $("overview").classList.remove("open"); };
+$("overview").addEventListener("click",function(e){ if(e.target===$("overview")) $("overview").classList.remove("open"); });
 $("btn-battle").onclick=openChapter;
 $("btn-chapter-back").onclick=closeChapter;
 $("btn-pause").onclick=function(){
@@ -1424,7 +1496,7 @@ $("skill-boom").onclick=function(){
   if(!B || B.over || B.skillCd.boom>0) return;
   B.skillCd.boom=9;
   var c=nearestEnemy(B.hero.x,B.hero.y,9999);
-  var cx=c?c.x:LW/2, cy=c?c.y:LH/2-160;
+  var cx=c?c.x:LW/2, cy=c?c.y:LH*0.32;
   burst(cx,cy,"#ffb84d",42); B.shake=Math.min(B.shake+4,6);
   floatText(cx,cy-50,"💥 炮火覆盖！","#ffb84d");
   B.enemies.slice().forEach(function(e){
