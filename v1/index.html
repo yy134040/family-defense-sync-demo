@@ -3,6 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#17143d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="双子防线">
 <title>双子防线 · v1 经营小样</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -1163,6 +1168,46 @@
     #card-detail .big.recruit-btn{ font-size:14px; }
     #card-detail .big.recruit-btn small{ font-size:11px; line-height:1.35; }
   }
+
+  /* ===== 本轮：安全区/横屏分栏/状态横幅隐藏 ===== */
+  #status{display:none!important}
+  #app{padding:calc(6px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left))}
+  #home{padding:calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+  .page-full,#chapter{padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}
+  #battle-top{left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right))}
+  .patrol-say{max-width:min(190px,42vw)}
+  .set-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:1 1 260px}
+  .set-seg button{height:42px;padding:0 4px;white-space:nowrap}
+  .set-row>button{min-width:118px;height:42px;white-space:nowrap}
+  @media (max-height:520px) and (orientation:landscape){
+    #app{display:grid;grid-template-columns:minmax(292px,37%) minmax(0,1fr);
+      grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"top map" "bar map" "panel map";
+      gap:5px 7px;max-width:none;
+      padding:calc(5px + env(safe-area-inset-top)) calc(7px + env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) calc(7px + env(safe-area-inset-left))}
+    #topbar{grid-area:top;gap:4px}
+    #topbar .res-main{gap:4px}
+    #topbar .res-main .pill,#btn-warehouse{height:29px;font-size:11.5px}
+    #troop-strip{gap:4px}#troop-strip .pill{height:25px;font-size:11px}
+    #base-bar{grid-area:bar;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+    #base-bar button{height:31px;font-size:12.5px}
+    #base-bar.child #btn-logout{grid-column:auto}
+    #map{grid-area:map;min-height:0;height:100%}
+    .base-grid{padding:25px 8px 3px;gap:3px}
+    .slot{--ic:29px}.slot .lbl{font-size:10.5px;line-height:1.12}.slot .stars{display:none}
+    .camp-name{font-size:12.5px;top:3px}.commander .face{font-size:25px}
+    .patrol-say{width:150px;font-size:11.5px;padding:5px 7px}
+    #panel{grid-area:panel;height:auto;min-height:0;align-self:start;padding:6px 8px;
+      grid-template-rows:auto 34px;gap:4px}
+    #panel-info{grid-template-rows:20px 25px 21px;font-size:11.5px}
+    .p-title b{font-size:14px}.panel-btns button{height:34px;font-size:11.5px}
+    .pop{display:none}
+    .page-head h2{font-size:19px}.page-head .sub{display:none}
+    #card-detail{height:118px;min-height:118px}
+  }
+  @media (min-width:641px) and (min-height:521px) and (orientation:landscape){
+    #app{padding:calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
+    #map{min-height:0}
+  }
 </style>
 </head>
 <body>
@@ -1474,13 +1519,20 @@ function poolMerged(){
 function poolScore(pool){ return (pool.coin||0)+(pool.star||0)*500; }
 function poolLevel(pool){ return Math.min(20,Math.floor(Math.sqrt(poolScore(pool)/30000))+1); }
 function poolNextScore(lv){ return lv>=20?poolScore(poolMerged()):lv*lv*30000; }
-function quizEnabled(){
-  var dad=v1Of("dad");
-  return !(dad.settings && dad.settings.quiz===false);
+function parentSettings(){
+  var dad=(state.me==="dad"&&state.mine)?state.mine:v1Of("dad");
+  return Object.assign({quiz:true,mapAll:false,difficulty:"normal",sound:true,music:true,gift:true},
+    (dad&&dad.settings)||{});
+}
+function quizEnabled(){ return parentSettings().quiz!==false; }
+function difficultyMul(){
+  var d=parentSettings().difficulty;
+  return d==="easy"?{hp:0.65,dmg:0.65,count:0.85}:d==="hard"?{hp:1.45,dmg:1.4,count:1.15}:{hp:1,dmg:1,count:1};
 }
 /* 合成音效：WebAudio 无外部文件，音量克制，可静音 */
 var audioCtx=null, lastShootSfx=0;
-function soundOn(){ return localStorage.getItem("fd-sound")!=="off"; }
+function soundOn(){ return parentSettings().sound!==false && localStorage.getItem("fd-sound")!=="off"; }
+function musicOn(){ return parentSettings().music!==false; }
 function sfx(name){
   if(!soundOn()) return;
   try{
@@ -1523,7 +1575,7 @@ function defaultV1(){
     pending:{coin:0,food:0,wood:0,stone:0},
     lastTick:Date.now(), wins:0, battles:0, eco:2, pin:"",
     progress:{main:[],dad:[],child:[]},
-    settings:{quiz:true},
+    settings:{quiz:true,mapAll:false,difficulty:"normal",sound:true,music:true,gift:true},
     pool:{coin:0,star:0,dadCoin:0,childCoin:0,dadStar:0,childStar:0},
     achievements:{}, quizRight:0, coupon:0, couponProg:0, enemiesSeen:{}, skin:"green", gachaCount:0, donateCount:0
   };
@@ -1561,7 +1613,10 @@ function normalizeV1(raw){
       for(var i=0;i<50;i++) d.progress[line].push(a&&typeof a[i]==="number"?Math.max(0,Math.min(3,Math.floor(a[i]))):0);
     });
   if (raw.settings && typeof raw.settings==="object"){
-    if (typeof raw.settings.quiz==="boolean") d.settings.quiz=raw.settings.quiz;
+    ["quiz","mapAll","sound","music","gift"].forEach(function(k){
+      if (typeof raw.settings[k]==="boolean") d.settings[k]=raw.settings[k]; });
+    if (["easy","normal","hard"].indexOf(raw.settings.difficulty)>=0)
+      d.settings.difficulty=raw.settings.difficulty;
   }
   if (raw.pool && typeof raw.pool==="object")
     ["coin","star","dadCoin","childCoin","dadStar","childStar"].forEach(function(k){
@@ -1916,7 +1971,7 @@ function renderAll(){
   var observing = state.loggedIn && viewing!==state.me;
   $("base-bar").className = observing ? "observing" : (state.me==="dad" ? "dad" : "child");
   $("btn-observe").textContent = observing ? "🏠 返回基地" : "👀 观察基地";
-  $("btn-gift").style.display = observing ? "" : "none";
+  $("btn-gift").style.display = (observing && parentSettings().gift!==false) ? "" : "none";
   $("btn-battle").style.display = observing ? "none" : "";
   $("btn-cards").style.display = observing ? "none" : "";
   $("btn-pool").style.display = observing ? "none" : "";
@@ -2038,6 +2093,7 @@ function logout(){
   toast("已退出，在首页选基地登录");
 }
 async function giftCoins(){
+  if(parentSettings().gift===false){ toast("赠送功能已被家长关闭"); return; }
   if(!state.loggedIn || !state.mine) return;
   var other=otherOf(state.me), AMT=5000;
   if((state.mine.res.coin||0)<AMT){ toast("军费不够 5,000，先攒一攒"); return; }
@@ -2097,9 +2153,9 @@ function levelDef(line,gidx){
     bossScale: boss?(ch===4?1.35:1):0.42,
     waves: boss?5:miniBoss?4:Math.min(6,3+Math.ceil(idx/2)),
     routes:routes,
-    hpScale:(0.85+idx*0.22+(miniBoss?0.3:0)+(boss?0.55:0))*(1+ch*1.15)*(main?1.12:1),
-    dmgScale:(1+idx*0.045)*(1+ch*0.4)*(main?1.08:1),
-    countScale:0.85+idx*0.12+ch*0.3,
+    hpScale:(0.85+idx*0.22+(miniBoss?0.3:0)+(boss?0.55:0))*(1+ch*1.15)*(main?1.12:1)*difficultyMul().hp,
+    dmgScale:(1+idx*0.045)*(1+ch*0.4)*(main?1.08:1)*difficultyMul().dmg,
+    countScale:(0.85+idx*0.12+ch*0.3)*difficultyMul().count,
     firstCoin:Math.round((12000+idx*5500+(miniBoss?9000:0)+(boss?22000:0))*(1+ch*1.3)*(main?1.5:1)),
     firstStar:Math.round((14+idx*3+(miniBoss?8:0)+(boss?20:0))*(1+ch*0.6))};
 }
@@ -2112,8 +2168,9 @@ function progressOf(line){
   }
   var v=v1Of(line); return (v.progress&&v.progress[line])||[];
 }
-function chapterUnlocked(ch){ return ch===0 || (progressOf("main")[(ch-1)*10+9]||0)>0; }
+function chapterUnlocked(ch){ return parentSettings().mapAll===true || ch===0 || (progressOf("main")[(ch-1)*10+9]||0)>0; }
 function levelUnlocked(line,gidx){
+  if(parentSettings().mapAll===true) return true;
   if(!chapterUnlocked(Math.floor(gidx/10))) return false;
   return gidx%10===0 || (progressOf(line)[gidx-1]||0)>0;
 }
@@ -3304,27 +3361,55 @@ function renderParent(){
     };
     return;
   }
-  var st=state.mine.settings||{quiz:true};
+  if(!state.mine.settings) state.mine.settings={};
+  var st=Object.assign({quiz:true,mapAll:false,difficulty:"normal",sound:true,music:true,gift:true},state.mine.settings);
+  state.mine.settings=st;
+  function tog(id,on,label){ return '<button id="'+id+'" class="'+(on?"on":"")+'">'+(on?"✅ ":"⛔ ")+label+'</button>'; }
+  var diffBtns=[["easy","😊 简单"],["normal","⚔️ 正常"],["hard","🔥 困难"]].map(function(d){
+    return '<button data-diff="'+d[0]+'" class="'+(st.difficulty===d[0]?"on":"")+'">'+d[1]+'</button>'; }).join("");
   body.innerHTML=
-    '<div class="set-card"><h3>🎓 答题学院</h3>'
-    +'<div class="set-row"><span class="grow">开启答题<small>关掉后学院入口隐藏，不影响其他玩法进度</small></span>'
-    +'<button id="btn-set-quiz" class="'+(st.quiz?"on":"")+'">'+(st.quiz?"✅ 答题开启":"⛔ 答题关闭")+'</button></div></div>'
+    '<div class="set-card"><h3>🎮 游戏设置</h3>'
+    +'<div class="set-row"><span class="grow">地图全开<small>五章全部关卡直接解锁，可随时关闭恢复</small></span>'
+    +tog("btn-set-map",st.mapAll,st.mapAll?"地图全开":"地图未开")+'</div>'
+    +'<div class="set-row"><span class="grow">战斗难度<small>影响敌人血量、攻击和数量</small></span>'
+    +'<span class="set-seg">'+diffBtns+'</span></div>'
+    +'<div class="set-row"><span class="grow">赠送军费<small>观察对方基地时可赠送 5,000 军费</small></span>'
+    +tog("btn-set-gift",st.gift,st.gift?"赠送开启":"赠送关闭")+'</div></div>'
+    +'<div class="set-card"><h3>🎓 答题学院</h3>'
+    +'<div class="set-row"><span class="grow">开启答题<small>关掉后学院入口隐藏，升级/招募等免答题</small></span>'
+    +tog("btn-set-quiz",st.quiz,st.quiz?"答题开启":"答题关闭")+'</div></div>'
+    +'<div class="set-card"><h3>🔊 声音设置</h3>'
+    +'<div class="set-row"><span class="grow">游戏音效<small>开火、爆炸、抽卡、答题等音效</small></span>'
+    +tog("btn-set-sound",st.sound,st.sound?"音效开启":"音效关闭")+'</div>'
+    +'<div class="set-row"><span class="grow">背景音乐<small>基地轻缓音乐与战斗激烈音乐</small></span>'
+    +tog("btn-set-music",st.music,st.music?"音乐开启":"音乐关闭")+'</div></div>'
     +resAdjustHtml()
     +'<div class="set-card"><h3>🧹 清记录</h3>'
     +'<div class="set-row"><span class="grow">清爸爸关卡记录<small>章节进度/胜场清零，建筑资源保留</small></span>'
     +'<button class="danger" id="btn-clear-dad">'+(clearArm==="dad"?"⚠️ 再次确认":"清除记录")+'</button></div>'
     +'<div class="set-row"><span class="grow">清铭阳关卡记录<small>章节进度/胜场清零，建筑资源保留</small></span>'
     +'<button class="danger" id="btn-clear-child">'+(clearArm==="child"?"⚠️ 再次确认":"清除记录")+'</button></div></div>';
-  $("btn-set-quiz").onclick=function(){
-    state.mine.settings.quiz=!state.mine.settings.quiz;
-    saveMine(true); renderParent(); renderAll();
-    toast(state.mine.settings.quiz?"🎓 答题学院已开启":"⛔ 答题学院已关闭，入口隐藏");
-  };
+  function saveSet(msg){ saveMine(true); renderParent(); renderAll(); toast(msg); }
+  $("btn-set-quiz").onclick=function(){ st.quiz=!st.quiz;
+    saveSet(st.quiz?"🎓 答题学院已开启":"⛔ 答题学院已关闭"); };
+  $("btn-set-map").onclick=function(){ st.mapAll=!st.mapAll;
+    saveSet(st.mapAll?"🗺️ 地图已全开，五章关卡全部解锁":"🗺️ 地图全开已关闭"); };
+  $("btn-set-gift").onclick=function(){ st.gift=!st.gift;
+    saveSet(st.gift?"🎁 赠送已开启":"⛔ 赠送已关闭"); };
+  $("btn-set-sound").onclick=function(){ st.sound=!st.sound;
+    localStorage.setItem("fd-sound",st.sound?"on":"off");
+    saveSet(st.sound?"🔊 音效已开启":"🔇 音效已关闭"); if(st.sound) sfx("right"); };
+  $("btn-set-music").onclick=function(){ st.music=!st.music;
+    saveSet(st.music?"🎵 背景音乐已开启":"🔇 背景音乐已关闭");
+    if(st.music){ var m=bgmMode; bgmMode=""; setBgm(m||"base"); } };
+  document.querySelectorAll("[data-diff]").forEach(function(b){
+    b.onclick=function(){ st.difficulty=b.getAttribute("data-diff");
+      saveSet("⚔️ 难度已设为"+b.textContent.trim()); };
+  });
   bindResAdjust();
   $("btn-clear-dad").onclick=function(){ clearRecord("dad"); };
   $("btn-clear-child").onclick=function(){ clearRecord("child"); };
 }
-
 /* ===== 家长设置：资源调整 ===== */
 var adjTarget="dad", adjArm="";
 var ADJ_RES=["coin","food","wood","stone","star"];
@@ -3569,7 +3654,7 @@ function gateFinish(){
 /* BGM：WebAudio 合成，基地轻缓/战斗激烈，静音开关控制 */
 var bgmMode="", bgmStep=0, bgmTimer=null;
 function bgmNote(freq,dur,type,vol){
-  if(!soundOn()) return;
+  if(!soundOn()||!musicOn()) return;
   try{
     var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
     if(!audioCtx) audioCtx=new AC();
@@ -3587,7 +3672,7 @@ function setBgm(mode){
   var baseNotes=[262,330,392,494,587,494,392,330];
   var battleNotes=[196,196,233,262,196,196,294,262,175,175,220,262,196,233,196,147];
   bgmTimer=setInterval(function(){
-    if(!soundOn()||document.hidden) return;
+    if(!soundOn()||!musicOn()||document.hidden) return;
     if(bgmMode==="base"){ bgmNote(baseNotes[bgmStep%baseNotes.length],1.15,"triangle",0.028);
       if(bgmStep%4===0) bgmNote(131,2.2,"sine",0.022); }
     else if(bgmMode==="battle"){ bgmNote(battleNotes[bgmStep%battleNotes.length],0.34,"sawtooth",0.026);
