@@ -380,12 +380,13 @@
                grid-template-areas:
                  "farm farm farm hq hq hq hq hq hq lumber lumber lumber"
                  "quarry quarry quarry hq hq hq hq hq hq vault vault vault"
-                 "barracks barracks barracks equip equip equip mg mg mg cannon cannon cannon"; }
+                 "barracks barracks barracks equip equip academy academy academy mg mg cannon cannon"; }
   .slot[data-b="hq"] { grid-area:hq; --tier:1.42;
                background:radial-gradient(ellipse 86% 78% at 50% 48%, rgba(255,205,90,.30), rgba(255,190,60,.10) 55%, transparent 78%);
                box-shadow:0 0 34px rgba(255,190,60,.30) inset; }
   .slot[data-b="barracks"] { grid-area:barracks; }
   .slot[data-b="equip"] { grid-area:equip; }
+  .slot[data-b="academy"] { grid-area:academy; }
   .slot[data-b="mg"] { grid-area:mg; }
   .slot[data-b="cannon"] { grid-area:cannon; }
   .slot[data-b="farm"] { grid-area:farm; }
@@ -482,6 +483,77 @@
     #card-detail { min-height:60px; padding:6px 10px; }
     .gear-slot .gicon { font-size:34px; } .gear-slot { padding:7px 6px; }
   }
+
+  /* ===== 大版本：面板统一固定尺寸（文字长短不撑变形） ===== */
+  .chip { background:rgba(20,16,60,.8); border:1px solid #4a4390; border-radius:999px; padding:1px 9px;
+          font-weight:700; flex:0 1 auto; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #card-detail { height:96px; min-height:96px; display:grid; grid-template-columns:minmax(0,1fr) 158px; gap:12px; align-items:center; overflow:hidden; }
+  #card-detail .info { display:grid; grid-template-rows:28px 26px 26px; align-content:center; min-width:0; overflow:hidden; }
+  #card-detail .d-row { height:100%; }
+  #card-detail .big { width:158px; height:64px; padding:4px 6px; white-space:nowrap; overflow:hidden; }
+  .gear-slot { height:168px; overflow:hidden; display:flex; flex-direction:column; justify-content:center; }
+  .gear-slot .gstat { min-height:38px; }
+  .bag-item { min-height:104px; display:flex; flex-direction:column; }
+  .bag-item .gstat { min-height:20px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .bag-item .row { margin-top:auto; }
+  .ov-row { height:38px; }
+  #chapter-detail { height:96px; }
+  /* 章节切换 */
+  #chapter-tabs { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; max-width:980px; width:100%; margin:0 auto; }
+  #chapter-tabs button { padding:5px 14px; border-radius:999px; font-size:14px; white-space:nowrap; opacity:.72; }
+  #chapter-tabs button.on { opacity:1; background:linear-gradient(180deg,#8a6d1e,#5c470e); color:#fff3d6; border-color:#ffd968; }
+  #chapter-tabs button.locked { opacity:.4; filter:grayscale(.7); }
+  /* 学院答题 */
+  #quiz-body { flex:1; min-height:0; overflow-y:auto; max-width:760px; width:100%; margin:0 auto; display:flex; flex-direction:column; gap:14px; justify-content:center; }
+  #quiz-q { background:linear-gradient(180deg,#26215c,#141038); border:2px solid #c9a227; border-radius:18px;
+            padding:22px 18px; text-align:center; font-size:26px; font-weight:900; color:#fff3d6; min-height:104px;
+            display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; }
+  #quiz-q small { font-size:14px; color:#b9b3e6; font-weight:700; }
+  #quiz-opts { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  #quiz-opts button { height:64px; font-size:21px; border-radius:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #quiz-opts button.right { background:linear-gradient(180deg,#2e9d5b,#17603a); border-color:#3fe08a; color:#eafff1; box-shadow:0 0 22px rgba(63,224,138,.8); }
+  #quiz-opts button.wrong { background:linear-gradient(180deg,#b03a4b,#6e1f2c); border-color:#ff8a9a; color:#ffe3e8; }
+  #quiz-opts button.dim { opacity:.35; filter:grayscale(.6); }
+  #quiz-foot { display:flex; align-items:center; gap:10px; min-height:52px; }
+  #quiz-msg { flex:1; font-weight:800; font-size:16px; color:#ffe9a8; min-width:0; }
+  /* 家长设置 / 共同池 */
+  .set-body { flex:1; min-height:0; overflow-y:auto; max-width:720px; width:100%; margin:0 auto; display:flex; flex-direction:column; gap:12px; padding:4px 2px; }
+  .set-card { background:linear-gradient(180deg,#211c58,#141038); border:1.5px solid #c9a227; border-radius:16px; padding:14px 16px; }
+  .set-card h3 { margin:0 0 8px; color:#ffd968; font-size:18px; }
+  .set-row { display:flex; align-items:center; gap:10px; min-height:48px; font-weight:700; }
+  .set-row .grow { flex:1; min-width:0; }
+  .set-row small { display:block; color:#b9b3e6; font-weight:600; font-size:12.5px; }
+  .set-row button.on { background:linear-gradient(180deg,#2e9d5b,#17603a); border-color:#3fe08a; color:#eafff1; }
+  .set-row button.danger { border-color:#e05a6b; color:#ffc9d1; }
+  #parent-pin { display:flex; gap:10px; align-items:center; }
+  #parent-pin input { width:150px; height:48px; font-size:24px; text-align:center; letter-spacing:8px; border-radius:12px;
+    border:2px solid #c9a227; background:#141038; color:#ffe9a8; font-family:inherit; }
+  .pool-bar { height:18px; background:rgba(0,0,0,.55); border:1.5px solid #c9a227; border-radius:999px; overflow:hidden; }
+  .pool-bar > div { height:100%; background:linear-gradient(90deg,#ffb84d,#ffd968); transition:width .3s; }
+  #rank-pop { position:fixed; inset:0; z-index:59; display:none; align-items:center; justify-content:center; background:rgba(6,4,26,.72); padding:16px; }
+  #rank-pop.open { display:flex; }
+  #base-bar { flex-wrap:wrap; }
+  .slot.quiz-off { visibility:hidden; }
+  @media (max-width:640px) {
+    #card-detail { height:104px; min-height:104px; grid-template-columns:minmax(0,1fr) 108px; gap:8px; padding:6px 9px; }
+    #card-detail .info { grid-template-rows:25px 23px 23px; font-size:11.5px; }
+    #card-detail .big { width:108px; height:60px; font-size:14px; }
+    #chapter-detail { height:108px; }
+    .gear-slot { height:138px; }
+    #quiz-q { font-size:21px; min-height:92px; padding:16px 12px; }
+    #quiz-opts button { height:56px; font-size:18px; }
+    #chapter-tabs button { padding:4px 9px; font-size:12.5px; }
+  }
+  @media (max-height:520px) and (orientation:landscape) {
+    #card-detail { height:76px; min-height:76px; }
+    #card-detail .info { grid-template-rows:23px 21px 21px; font-size:12px; }
+    #card-detail .big { height:54px; }
+    #chapter-detail { height:100%; }
+    .gear-slot { height:122px; }
+    #quiz-body { gap:8px; } #quiz-q { min-height:70px; font-size:20px; padding:10px; }
+    #quiz-opts button { height:48px; font-size:17px; }
+    #chapter-tabs button { padding:3px 9px; font-size:12px; }
+  }
 </style>
 </head>
 <body>
@@ -519,6 +591,9 @@
   <div id="base-bar">
     <button id="btn-observe">👀 观察对方基地</button>
     <button id="btn-cards">🎴 图鉴/抽卡</button>
+    <button id="btn-pool">🏦 共同池</button>
+    <button id="btn-sound" title="音效开关">🔊</button>
+    <button id="btn-parent" style="display:none">⚙️ 家长设置</button>
     <button id="btn-gift" style="display:none">🎁 赠送军费 5,000</button>
     <button class="big" id="btn-battle">⚔️ 出征防守</button>
     <button id="btn-logout">退出/切换账号</button>
@@ -540,9 +615,10 @@
 <div id="chapter">
   <div id="chapter-head">
     <button id="btn-chapter-back">← 返回基地</button>
-    <h2>🌿 第一章 · 草原防线</h2>
+    <h2 id="chapter-title">🌿 第一章 · 草原防线</h2>
     <span class="sub">中间主线父子共同作战 · 左右分线各自推进</span>
   </div>
+  <div id="chapter-tabs"></div>
   <div id="routes"></div>
   <div id="chapter-detail"></div>
 </div>
@@ -609,6 +685,42 @@
   <p><button class="big" id="btn-gacha-ok">收下！</button></p>
 </div></div>
 
+
+<div id="quiz-page" class="page-full">
+  <div class="page-head">
+    <button id="btn-quiz-back">← 返回基地</button>
+    <h2>🎓 答题学院</h2>
+    <span class="sub">答对得星辉和军费 · 连对奖励翻倍</span>
+    <span class="spacer"><span class="power-pill" id="quiz-streak">🔥 连对 0</span><span class="pill" id="quiz-prog">第 1 / 10 题</span></span>
+  </div>
+  <div id="quiz-body">
+    <div id="quiz-q"></div>
+    <div id="quiz-opts"></div>
+    <div id="quiz-foot"><div id="quiz-msg"></div><button class="big" id="btn-quiz-next" style="display:none">下一题 →</button></div>
+  </div>
+</div>
+<div id="pool-page" class="page-full">
+  <div class="page-head">
+    <button id="btn-pool-back">← 返回基地</button>
+    <h2>🏦 共同池 · 共同防线</h2>
+    <span class="sub">父子一起捐，防线越来越强</span>
+    <span class="spacer"><span class="power-pill" id="pool-level">🛡️ 防线 Lv.1</span></span>
+  </div>
+  <div class="set-body" id="pool-body"></div>
+</div>
+<div id="parent-page" class="page-full">
+  <div class="page-head">
+    <button id="btn-parent-back">← 返回基地</button>
+    <h2>⚙️ 家长设置</h2>
+    <span class="sub">只有爸爸能进</span>
+  </div>
+  <div class="set-body" id="parent-body"></div>
+</div>
+<div id="rank-pop"><div id="settle-card">
+  <h2 id="rank-pop-title">🎖️ 军衔晋升！</h2>
+  <p id="rank-pop-body"></p>
+  <button class="big" id="btn-rank-ok">太棒了！</button>
+</div></div>
 <script>
 "use strict";
 /* ===== 云同步配置（沿用同步小样已验证写法） ===== */
@@ -630,16 +742,17 @@ var BUILDINGS = {
   quarry:  {icon:"⛏️",name:"采石场",pos:[85,62],max:5,prod:{stone:500},desc:"产出石料"},
   vault:   {icon:"🏦",name:"金库",  pos:[50,42],max:5,prod:{coin:900}, desc:"产出军费，自动入账"},
   mg:      {icon:"🔫",name:"机枪塔",pos:[27,83],max:5,desc:"战斗中快速射击，克制步兵"},
-  cannon:  {icon:"💣",name:"炮塔",  pos:[73,83],max:5,desc:"战斗中范围炮击，克制装甲"}
+  cannon:  {icon:"💣",name:"炮塔",  pos:[73,83],max:5,desc:"战斗中范围炮击，克制装甲"},
+  academy: {icon:"🎓",name:"学院",  pos:[50,83],max:5,desc:"答题得星辉和军费，连对奖励翻倍"}
 };
-var ORDER = ["hq","barracks","equip","farm","lumber","quarry","vault","mg","cannon"];
+var ORDER = ["hq","barracks","equip","academy","farm","lumber","quarry","vault","mg","cannon"];
 /* 建造/升级花费：按目标等级 */
 function buildCost(key, toLv){
   var base = {
     hq:{coin:6000,wood:4000,stone:3000}, barracks:{coin:4000,wood:5000},
     farm:{coin:2500,wood:3000}, lumber:{coin:2500,wood:2000}, quarry:{coin:3000,wood:3500},
     vault:{coin:4000,stone:4000}, mg:{coin:5000,stone:3500}, cannon:{coin:8000,stone:6000},
-    equip:{coin:6000,wood:3000,stone:3000}
+    equip:{coin:6000,wood:3000,stone:3000}, academy:{coin:5000,wood:4000,stone:2000}
   }[key];
   var mul = [0,1,2.2,4.5,8,14][toLv] || toLv*1.6, out = {};
   for (var r in base) out[r] = Math.round(base[r]*mul);
@@ -718,17 +831,75 @@ function totalPower(v){
   var p=commanderPower(v);
   TROOP_KINDS.forEach(function(k){ p+=(v.troops[k]||0)*CARDS[k].power*cardMul(v,k)*0.12; });
   p+=((v.buildings.mg||0)+(v.buildings.cannon||0))*42000;
+  if(v.pool) p+=poolLevel(v.pool)*20000;
   return Math.round(p);
+}
+
+/* ===== 军衔 / 共同池 / 家长设置 / 音效 ===== */
+var RANKS=[["少尉","⭐",0],["中尉","⭐⭐",30],["上尉","⭐⭐⭐",80],["少校","🎖️",150],
+  ["中校","🎖️🎖️",250],["上校","🎖️🎖️🎖️",400],["少将","🌟",600],["中将","🌟🌟",900],["上将","👑",1300]];
+function totalStars(v){ var t=0; if(v&&v.progress) ["main","dad","child"].forEach(function(l){
+  (v.progress[l]||[]).forEach(function(x){ t+=x||0; }); }); return t; }
+function rankPoints(v){ return (v.wins||0)*10+totalStars(v)*5; }
+function rankOf(v){ var pts=rankPoints(v), cur=RANKS[0];
+  RANKS.forEach(function(r){ if(pts>=r[2]) cur=r; });
+  return {name:cur[0],badge:cur[1],pts:pts,idx:RANKS.indexOf(cur)}; }
+function poolMerged(){
+  var a=(state.mine&&state.mine.pool)||{}, b=(v1Of(otherOf(state.me||"dad")).pool)||{}, out={};
+  ["coin","star","dadCoin","childCoin","dadStar","childStar"].forEach(function(k){
+    out[k]=Math.max(a[k]||0,b[k]||0); });
+  return out;
+}
+function poolScore(pool){ return (pool.coin||0)+(pool.star||0)*500; }
+function poolLevel(pool){ return Math.min(20,Math.floor(Math.sqrt(poolScore(pool)/30000))+1); }
+function poolNextScore(lv){ return lv>=20?poolScore(poolMerged()):lv*lv*30000; }
+function quizEnabled(){
+  var dad=v1Of("dad");
+  return !(dad.settings && dad.settings.quiz===false);
+}
+function remindMin(){
+  var dad=v1Of("dad");
+  return (dad.settings&&dad.settings.remindMin)||0;
+}
+/* 合成音效：WebAudio 无外部文件，音量克制，可静音 */
+var audioCtx=null, lastShootSfx=0;
+function soundOn(){ return localStorage.getItem("fd-sound")!=="off"; }
+function sfx(name){
+  if(!soundOn()) return;
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+    if(!audioCtx) audioCtx=new AC();
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    var t=audioCtx.currentTime;
+    function tone(freq,dur,type,vol,slide,delay){
+      var o=audioCtx.createOscillator(), g=audioCtx.createGain(), st=t+(delay||0);
+      o.type=type||"sine"; o.frequency.setValueAtTime(freq,st);
+      if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(30,slide),st+dur);
+      g.gain.setValueAtTime(vol||0.08,st);
+      g.gain.exponentialRampToValueAtTime(0.0001,st+dur);
+      o.connect(g); g.connect(audioCtx.destination); o.start(st); o.stop(st+dur+0.02);
+    }
+    if(name==="shoot"){ if(t-lastShootSfx<0.11) return; lastShootSfx=t; tone(720,0.07,"square",0.018,240); }
+    else if(name==="boom"){ tone(120,0.4,"sawtooth",0.11,38); tone(60,0.5,"sine",0.12,30); }
+    else if(name==="gacha"){ [660,880,1100,1320].forEach(function(f,i){ tone(f,0.22,"triangle",0.07,null,i*0.09); }); }
+    else if(name==="win"){ [523,659,784,1046].forEach(function(f,i){ tone(f,0.34,"triangle",0.09,null,i*0.13); }); }
+    else if(name==="right"){ tone(880,0.16,"sine",0.09); tone(1320,0.24,"sine",0.09,null,0.1); }
+    else if(name==="wrong"){ tone(220,0.3,"sawtooth",0.06,150); }
+    else if(name==="rank"){ [784,988,1175,1568].forEach(function(f,i){ tone(f,0.36,"triangle",0.1,null,i*0.12); }); }
+  }catch(e){}
 }
 function defaultV1(){
   return {
     res:{coin:8000,food:5000,wood:5000,stone:4000,star:20},
-    buildings:{hq:1,barracks:1,equip:0,farm:1,lumber:1,quarry:1,vault:1,mg:0,cannon:0},
+    buildings:{hq:1,barracks:1,equip:0,academy:0,farm:1,lumber:1,quarry:1,vault:1,mg:0,cannon:0},
     gear:defaultGear(), bag:[],
     cards:{inf:{count:1},tank:{count:1}},
     troops:{inf:5,mg:0,engineer:0,medic:0,sniper:0,armored:0,tank:2,artillery:0,heli:0},
     pending:{coin:0,food:0,wood:0,stone:0},
-    lastTick:Date.now(), wins:0, battles:0, eco:2, pin:"", progress:{main:[],dad:[],child:[]}
+    lastTick:Date.now(), wins:0, battles:0, eco:2, pin:"",
+    progress:{main:[],dad:[],child:[]},
+    settings:{quiz:true,remindMin:0},
+    pool:{coin:0,star:0,dadCoin:0,childCoin:0,dadStar:0,childStar:0}
   };
 }
 function fmt(n){ n=Math.floor(n||0);
@@ -761,8 +932,15 @@ function normalizeV1(raw){
   if (raw.progress && typeof raw.progress==="object")
     ["main","dad","child"].forEach(function(line){
       var a=raw.progress[line]; d.progress[line]=[];
-      for(var i=0;i<10;i++) d.progress[line].push(a&&typeof a[i]==="number"?Math.max(0,Math.min(3,Math.floor(a[i]))):0);
+      for(var i=0;i<50;i++) d.progress[line].push(a&&typeof a[i]==="number"?Math.max(0,Math.min(3,Math.floor(a[i]))):0);
     });
+  if (raw.settings && typeof raw.settings==="object"){
+    if (typeof raw.settings.quiz==="boolean") d.settings.quiz=raw.settings.quiz;
+    if (typeof raw.settings.remindMin==="number") d.settings.remindMin=raw.settings.remindMin;
+  }
+  if (raw.pool && typeof raw.pool==="object")
+    ["coin","star","dadCoin","childCoin","dadStar","childStar"].forEach(function(k){
+      if (typeof raw.pool[k]==="number") d.pool[k]=Math.max(0,raw.pool[k]); });
   if (typeof raw.wins==="number") d.wins=raw.wins;
   if (typeof raw.battles==="number") d.battles=raw.battles;
   return d;
@@ -848,9 +1026,12 @@ function mergeMainProgress(){
   if(!state.mine) return;
   var other=v1Of(otherOf(state.me||"dad"));
   if(!state.mine.progress) state.mine.progress={main:[],dad:[],child:[]};
-  for(var i=0;i<10;i++)
+  for(var i=0;i<50;i++)
     state.mine.progress.main[i]=Math.max(state.mine.progress.main[i]||0,
       (other.progress&&other.progress.main[i])||0);
+  if(!state.mine.pool) state.mine.pool={coin:0,star:0,dadCoin:0,childCoin:0,dadStar:0,childStar:0};
+  ["coin","star","dadCoin","childCoin","dadStar","childStar"].forEach(function(k){
+    state.mine.pool[k]=Math.max(state.mine.pool[k]||0,(other.pool&&other.pool[k])||0); });
 }
 function saveMine(immediate){
   if(!state.me || !state.mine) return;
@@ -926,7 +1107,10 @@ async function connect(){
 function v1Of(player){
   if(player===state.me && state.mine) return state.mine;
   var row=state.camps[player];
-  return normalizeV1(row && row.data ? row.data.v1 : null);
+  if(row && row.data && row.data.v1) return normalizeV1(row.data.v1);
+  try{ var l=JSON.parse(localStorage.getItem("fd-v1-"+player)||"null");
+    if(l) return normalizeV1(l); }catch(e){}
+  return normalizeV1(null);
 }
 function costText(cost, v){
   return Object.keys(cost).map(function(r){
@@ -945,7 +1129,7 @@ function pay(v,cost){ Object.keys(cost).forEach(function(r){ v.res[r]-=cost[r]; 
 
 var patrolPos={x:50,y:67};
 function slotTier(k){ return k==="hq" ? " tier-hq" : (k==="barracks"||k==="mg"||k==="cannon") ? " tier-main"
-  : k==="equip" ? " tier-mid" : " tier-res"; }
+  : (k==="equip"||k==="academy") ? " tier-mid" : " tier-res"; }
 function slotClass(k,lv,mine){
   return "slot"+slotTier(k)+(lv>0?" built":" empty")+(lv>=3?" lv3":"")+(lv>=5?" lv5":"")
     +(mine?" mine":"")+(mine&&state.selected===k?" selected":"");
@@ -956,7 +1140,7 @@ function renderBase(player){
   var online = row && row.updated_at && (Date.now()-new Date(row.updated_at).getTime())<20000;
   var campHtml='<span class="online-dot'+(online?" on":"")+'"></span>'
     +(player==="dad"?"🪖 爸爸基地":"⭐ 铭阳基地")
-    +' <small style="font-size:11px;opacity:.85">'+(online?"在线":"离线")+" · 胜场 "+(v.wins||0)+"</small>";
+    +' <small style="font-size:11px;opacity:.85">'+rankOf(v).badge+" "+rankOf(v).name+" · "+(online?"在线":"离线")+" · 胜场 "+(v.wins||0)+"</small>";
   /* 同一基地已在显示：只原地更新建筑格与标题，绝不重建指挥官元素，
      否则每 2 秒轮询/点建筑都会打断巡视走动动画（卡住/瞬移的根源） */
   if(half.getAttribute("data-player")===player && $("patrol")){
@@ -964,7 +1148,7 @@ function renderBase(player){
     var cn=half.querySelector(".camp-name"); if(cn) cn.innerHTML=campHtml;
     half.querySelectorAll(".slot").forEach(function(el){
       var k=el.getAttribute("data-b"), lv=v.buildings[k]||0;
-      el.className=slotClass(k,lv,mine);
+      el.className=slotClass(k,lv,mine)+(k==="academy"&&!quizEnabled()?" quiz-off":"");
       el.querySelector(".lbl").textContent=BUILDINGS[k].name+(lv>0?" Lv."+lv:"（未建）");
       el.querySelector(".stars").textContent="★".repeat(lv);
       el.onclick = mine ? function(){ selectBuilding(k); } : null;
@@ -977,7 +1161,7 @@ function renderBase(player){
   html+='<div class="base-grid">';
   ORDER.forEach(function(k){
     var b=BUILDINGS[k], lv=v.buildings[k]||0;
-    html+='<div class="'+slotClass(k,lv,mine)+'" data-b="'+k+'" data-p="'+player+'">'
+    html+='<div class="'+slotClass(k,lv,mine)+(k==="academy"&&!quizEnabled()?" quiz-off":"")+'" data-b="'+k+'" data-p="'+player+'">'
       +'<div class="icon">'+b.icon+"</div>"
       +'<div class="lbl">'+b.name+(lv>0?" Lv."+lv:"（未建）")+"</div>"
       +'<div class="stars">'+"★".repeat(lv)+"</div></div>";
@@ -986,7 +1170,7 @@ function renderBase(player){
   /* 指挥官不占建筑格，在格子间空地自动巡视 */
   html+='<div class="commander" id="patrol" style="left:'+patrolPos.x+'%;top:'+patrolPos.y+'%">'
       +'<div class="face">'+(player==="dad"?"🎖️":"🌟")+"</div><small>"
-      +(player==="dad"?"爸爸指挥官":"铭阳指挥官")+"</small></div>";
+      +(player==="dad"?"爸爸":"铭阳")+" · "+rankOf(v).name+"</small></div>";
   half.innerHTML=html;
   if(mine){
     half.querySelectorAll(".slot").forEach(function(el){
@@ -1035,7 +1219,7 @@ function renderPanel(){
     info.innerHTML='<div class="p-title"><b>👀 '+oName+'的基地（只读观察）</b>'
       +'<span class="p-lv">'+(oOnline?"🟢 在线":"⚪ 离线")+'</span></div>'
       +'<div class="p-desc">🪖 步兵 ×'+fmt(ov.troops.inf||0)+' · 🛡️ 坦克 ×'+fmt(ov.troops.tank||0)
-      +' · 🎴 图鉴 '+collectedCount(ov)+'/9 · 🔥 战力 '+fmt(totalPower(ov))
+      +' · '+rankOf(ov).badge+" "+rankOf(ov).name+' · 🎴 图鉴 '+collectedCount(ov)+'/9 · 🔥 战力 '+fmt(totalPower(ov))
       +' · 🏆 胜场 '+(ov.wins||0)
       +(orow&&orow.updated_at?' · 最近更新 '+new Date(orow.updated_at).toLocaleTimeString("zh-CN"):"")+'</div>'
       +'<div class="p-cost"><span class="cost-label">点上方「🎁 赠送军费」可以帮'+oName+'一把</span></div>';
@@ -1072,6 +1256,12 @@ function renderPanel(){
     var c2=buildCost(k,lv+1);
     addBtn(lv===0?"🏗️ 建造":"⬆️ 升级", function(){ buildOrUpgrade(k); }, !canAfford(v,c2));
   }
+  if(k==="academy"){
+    if(!quizEnabled()) desc="家长已关闭答题，学院休息中（不影响其他玩法）";
+    else if(lv>0) desc="答对得 ⭐星辉+🪙军费，连对奖励翻倍 · 学院 Lv."+lv+" 奖励+"+(lv*20)+"%";
+    if(lv>0 && quizEnabled())
+      addBtn("🎓 开始答题<br><small>语数英 · 连对翻倍</small>", function(){ openQuiz(); }, false);
+  }
   if(k==="equip" && lv>0){
     addBtn("🎽 换装备<br><small>战力 🔥"+fmt(commanderPower(v))+"</small>", function(){ openGear(); }, false);
   }
@@ -1090,6 +1280,9 @@ function renderAll(){
   $("btn-gift").style.display = observing ? "" : "none";
   $("btn-battle").style.display = observing ? "none" : "";
   $("btn-cards").style.display = observing ? "none" : "";
+  $("btn-pool").style.display = observing ? "none" : "";
+  $("btn-parent").style.display = (state.loggedIn && state.me==="dad" && !observing) ? "" : "none";
+  $("btn-sound").textContent = soundOn() ? "🔊" : "🔇";
   if($("chapter")&&$("chapter").classList.contains("open")) renderChapter();
 }
 
@@ -1217,48 +1410,72 @@ async function giftCoins(){
   toast("🎁 已赠送 "+fmt(AMT)+" 军费给"+(other==="dad"?"爸爸":"铭阳")+"！");
 }
 
-/* ===== 章节地图：第一章草原防线（主线+双分线） ===== */
-var LEVEL_NAMES={
+/* ===== 章节地图：五章 · 主线+双分线共 150 关 ===== */
+var CHAPTERS=[
+ {icon:"🌿",name:"草原防线",bg:"#23402e",field:["#33264d","#1d4034","#14301f"],
   main:["草原哨所","河滩防线","风车高地","双桥守卫","牧场防线","丘陵炮阵","夜袭营地","装甲洪流","草原要塞","巨型坦克 Boss"],
   dad:["爸爸的哨所","西坡巡逻","老桥防线","粮仓守卫","山丘瞭望","铁轨防线","夜哨","装甲突袭","西线要塞","巨型坦克 Boss"],
-  child:["铭阳的哨所","东坡巡逻","小河防线","果园守卫","风车瞭望","草场防线","夜哨","装甲突袭","东线要塞","巨型坦克 Boss"]
-};
-function levelDef(line,idx){
-  var main=line==="main", boss=idx===9;
+  child:["铭阳的哨所","东坡巡逻","小河防线","果园守卫","风车瞭望","草场防线","夜哨","装甲突袭","东线要塞","巨型坦克 Boss"]},
+ {icon:"🏜️",name:"沙漠要塞",bg:"#4d3418",field:["#3d2a4d","#5e451f","#3a2a12"],
+  main:["沙丘前哨","绿洲防线","峡谷伏击","驼队护卫","风沙阵地","古城墙下","夜袭水源","沙暴突袭","沙漠要塞","沙漠巨兽 Boss"],
+  dad:["爸爸的沙哨","西峡巡逻","干河防线","水塔守卫","岩丘瞭望","商道防线","沙夜哨","装甲穿越","西漠要塞","沙漠巨兽 Boss"],
+  child:["铭阳的沙哨","东峡巡逻","绿洲小径","枣园守卫","沙丘瞭望","驼铃防线","沙夜哨","装甲穿越","东漠要塞","沙漠巨兽 Boss"]},
+ {icon:"❄️",name:"雪山基地",bg:"#1d3550",field:["#2a2a55","#2c4a66","#16283d"],
+  main:["雪原哨所","冰河防线","松林伏击","缆车守卫","雪崩山口","冰湖阵地","极夜营地","装甲雪原","雪山基地","冰原巨熊 Boss"],
+  dad:["爸爸的雪哨","西岭巡逻","冰桥防线","仓库守卫","雪峰瞭望","林道防线","雪夜哨","装甲爬坡","西岭要塞","冰原巨熊 Boss"],
+  child:["铭阳的雪哨","东岭巡逻","冰溪防线","雪屋守卫","松塔瞭望","滑雪防线","雪夜哨","装甲爬坡","东岭要塞","冰原巨熊 Boss"]},
+ {icon:"🏝️",name:"海岛防线",bg:"#123f4d",field:["#26355e","#175263","#0d2f3d"],
+  main:["海滩哨所","礁石防线","椰林伏击","码头守卫","灯塔高地","泻湖阵地","夜袭港口","登陆洪流","海岛要塞","深海巨兽 Boss"],
+  dad:["爸爸的海哨","西礁巡逻","栈桥防线","船坞守卫","灯塔瞭望","环岛防线","海夜哨","装甲登陆","西岛要塞","深海巨兽 Boss"],
+  child:["铭阳的海哨","东礁巡逻","沙滩防线","贝壳守卫","椰树瞭望","潮汐防线","海夜哨","装甲登陆","东岛要塞","深海巨兽 Boss"]},
+ {icon:"🌆",name:"城市保卫战",bg:"#3d1d45",field:["#33204d","#3d3358","#1d1838"],
+  main:["城郊哨所","大桥防线","街区伏击","车站守卫","高楼阵地","广场防线","夜袭城区","装甲进城","城市要塞","终极机甲 Boss"],
+  dad:["爸爸的城哨","西街巡逻","立交防线","电站守卫","楼顶瞭望","环路防线","城夜哨","装甲巷战","西城要塞","终极机甲 Boss"],
+  child:["铭阳的城哨","东街巡逻","天桥防线","学校守卫","钟楼瞭望","公园防线","城夜哨","装甲巷战","东城要塞","终极机甲 Boss"]}
+];
+var LEVEL_NAMES={main:CHAPTERS[0].main,dad:CHAPTERS[0].dad,child:CHAPTERS[0].child};
+function levelName(line,gidx){ return CHAPTERS[Math.floor(gidx/10)][line][gidx%10]; }
+function levelDef(line,gidx){
+  var ch=Math.floor(gidx/10), idx=gidx%10, main=line==="main", boss=idx===9;
   var routes = main ? (idx<3?3:idx<7?4:5) : (idx<5?3:4);
   if(boss) routes=main?5:4;
-  return {line:line, idx:idx, name:LEVEL_NAMES[line][idx], boss:boss,
+  return {line:line, idx:gidx, chapter:ch, inChapter:idx, name:levelName(line,gidx), boss:boss,
+    finalBoss:(ch===4&&boss),
     waves: boss?5:Math.min(6,3+Math.ceil(idx/2)),
     routes:routes,
-    hpScale:(0.72+idx*0.15)*(main?1.12:1),
-    countScale:0.8+idx*0.09,
-    firstCoin:Math.round((15000+idx*6000)*(main?1.5:1)),
-    firstStar:40+idx*10};
+    hpScale:(0.72+idx*0.15)*(1+ch*0.85)*(main?1.12:1),
+    countScale:0.8+idx*0.09+ch*0.22,
+    firstCoin:Math.round((15000+idx*6000)*(1+ch*1.3)*(main?1.5:1)),
+    firstStar:Math.round((40+idx*10)*(1+ch*0.8))};
 }
 function progressOf(line){
   if(line==="main"){
     var a=(state.mine&&state.mine.progress&&state.mine.progress.main)||[],
         b=(v1Of(otherOf(state.me||"dad")).progress||{}).main||[], out=[];
-    for(var i=0;i<10;i++) out.push(Math.max(a[i]||0,b[i]||0));
+    for(var i=0;i<50;i++) out.push(Math.max(a[i]||0,b[i]||0));
     return out;
   }
   var v=v1Of(line); return (v.progress&&v.progress[line])||[];
 }
-function levelUnlocked(line,idx){ return idx===0 || (progressOf(line)[idx-1]||0)>0; }
+function chapterUnlocked(ch){ return ch===0 || (progressOf("main")[(ch-1)*10+9]||0)>0; }
+function levelUnlocked(line,gidx){
+  if(!chapterUnlocked(Math.floor(gidx/10))) return false;
+  return gidx%10===0 || (progressOf(line)[gidx-1]||0)>0;
+}
 function otherOnline(){
   var row=state.camps[otherOf(state.me||"dad")];
   return !!(row&&row.updated_at&&(Date.now()-new Date(row.updated_at).getTime())<20000);
 }
-var chapterSel={line:"main",idx:0};
+var chapterSel={line:"main",idx:0}, chapterView=0;
 function openChapter(){
   if(!state.loggedIn||!state.mine){ toast("先登录自己的基地再出征"); return; }
-  /* 默认选中自己分线/主线第一个未通关关 */
-  var lines=[state.me,"main"];
-  for(var li=0;li<lines.length;li++){
-    var pr=progressOf(lines[li]), found=false;
-    for(var i=0;i<10;i++) if(levelUnlocked(lines[li],i)&&!(pr[i]>0)){ chapterSel={line:lines[li],idx:i}; found=true; break; }
-    if(found) break;
+  var lines=[state.me,"main"], found=false;
+  for(var li=0;li<lines.length&&!found;li++){
+    var pr=progressOf(lines[li]);
+    for(var i=0;i<50;i++) if(levelUnlocked(lines[li],i)&&!(pr[i]>0)){
+      chapterSel={line:lines[li],idx:i}; chapterView=Math.floor(i/10); found=true; break; }
   }
+  if(!found){ chapterSel={line:"main",idx:49}; chapterView=4; }
   document.body.classList.add("chapter-open");
   $("chapter").classList.add("open");
   renderChapter();
@@ -1270,23 +1487,39 @@ function closeChapter(){
 }
 function renderChapter(){
   if(!$("chapter").classList.contains("open")) return;
+  var ch=CHAPTERS[chapterView], un=chapterUnlocked(chapterView);
+  $("chapter").style.background="radial-gradient(1100px 700px at 50% -10%, "+ch.bg+" 0%, #17143d 55%, #0b0926 100%)";
+  $("chapter-title").textContent=ch.icon+" 第"+"一二三四五"[chapterView]+"章 · "+ch.name+(un?"":" 🔒");
+  var tabs=$("chapter-tabs"); tabs.innerHTML="";
+  CHAPTERS.forEach(function(c,i){
+    var b=document.createElement("button");
+    var cu=chapterUnlocked(i);
+    var stars=0; ["main","dad","child"].forEach(function(l){
+      var pr=progressOf(l); for(var j=0;j<10;j++) stars+=pr[i*10+j]||0; });
+    b.className=(i===chapterView?"on":"")+(cu?"":" locked");
+    b.textContent=c.icon+" "+c.name+(cu?" "+stars+"★":" 🔒");
+    b.onclick=function(){ chapterView=i;
+      if(Math.floor(chapterSel.idx/10)!==i) chapterSel={line:state.me||"main",idx:i*10};
+      renderChapter(); };
+    tabs.appendChild(b);
+  });
   var routes=$("routes"); routes.innerHTML="";
   [["dad","🪖 爸爸分线"],["main","⚔️ 共同主线"],["child","⭐ 铭阳分线"]].forEach(function(pair){
     var line=pair[0], pr=progressOf(line);
     var col=document.createElement("div"); col.className="route"+(line==="main"?" main":"");
-    var total=pr.reduce(function(a,b){return a+(b||0);},0);
+    var total=0; for(var j=0;j<10;j++) total+=pr[chapterView*10+j]||0;
     col.innerHTML="<h3>"+pair[1]+" "+total+"★</h3>";
     var nodes=document.createElement("div"); nodes.className="nodes";
     for(var i=0;i<10;i++){
       (function(idx){
-        var un=levelUnlocked(line,idx), stars=pr[idx]||0;
+        var g=chapterView*10+idx, lun=levelUnlocked(line,g), stars=pr[g]||0;
         var b=document.createElement("button");
-        b.className="node"+(idx===9?" boss":"")+(stars>0?" cleared":"")+(un?"":" locked")
-          +(chapterSel.line===line&&chapterSel.idx===idx?" sel":"")
+        b.className="node"+(idx===9?" boss":"")+(stars>0?" cleared":"")+(lun?"":" locked")
+          +(chapterSel.line===line&&chapterSel.idx===g?" sel":"")
           +((line!=="main"&&line!==state.me)?" readonly":"");
-        b.innerHTML=(idx===9?"👑":(idx+1))+"<small>"+(un?("★".repeat(stars)+"☆".repeat(3-stars)):"🔒")+"</small>";
-        b.title=LEVEL_NAMES[line][idx];
-        b.onclick=function(){ chapterSel={line:line,idx:idx}; renderChapter(); };
+        b.innerHTML=(idx===9?"👑":(idx+1))+"<small>"+(lun?("★".repeat(stars)+"☆".repeat(3-stars)):"🔒")+"</small>";
+        b.title=levelName(line,g);
+        b.onclick=function(){ chapterSel={line:line,idx:g}; renderChapter(); };
         nodes.appendChild(b);
       })(i);
     }
@@ -1300,21 +1533,21 @@ function renderChapterDetail(){
   var mineLine = line==="main"||line===state.me;
   var lineName = line==="main"?"共同主线":(line==="dad"?"爸爸分线":"铭阳分线");
   var note="";
-  if(!mineLine) note="👀 对方分线 · 只看进度";
+  if(!chapterUnlocked(def.chapter)) note="🔒 通关上一章主线解锁";
+  else if(!mineLine) note="👀 对方分线 · 只看进度";
   else if(!un) note="🔒 通关上一关后解锁";
   else if(line==="main"&&state.localMode) note="🧪 本地练习 · 无首通奖励";
   else if(line==="main"&&!otherOnline()) note="⚠️ 对方不在线 · 练习无首通";
   else if(line==="main") note="🟢 对方在线 · 进度共享";
-  else note="";
   var rewardChip = stars>0
     ? "重打奖励 🪙"+fmt(def.firstCoin*0.35)+" ⭐"+Math.round(def.firstStar*0.35)
     : "首通奖励 🪙"+fmt(def.firstCoin)+" ⭐"+def.firstStar;
   $("chapter-detail").innerHTML=
     '<div class="info">'
-    +'<div class="d-row"><b>'+(def.boss?"👑 ":"")+(idx+1)+". "+def.name+'</b><span class="chip">'+lineName+'</span>'
+    +'<div class="d-row"><b>'+(def.boss?"👑 ":"")+(def.inChapter+1)+". "+def.name+'</b><span class="chip">'+lineName+'</span>'
     +(stars>0?'<span class="chip">'+"★".repeat(stars)+"☆".repeat(3-stars)+'</span>':"")+'</div>'
     +'<div class="d-row"><span class="chip">🌊 '+def.waves+'波</span><span class="chip">⬇️ 上方'+def.routes+'路线</span>'
-    +(def.boss?'<span class="chip">👑 Boss战</span>':"")+'</div>'
+    +(def.finalBoss?'<span class="chip">👑 最终Boss</span>':def.boss?'<span class="chip">👑 Boss战</span>':"")+'</div>'
     +'<div class="d-row"><span class="chip">'+rewardChip+'</span></div>'
     +'<div class="d-row d-stars">三星 ⭐守住营地 ⭐血量过半 ⭐无倒地'
     +(note?'<span class="chip">'+note+'</span>':"")+'</div></div>'
@@ -1361,10 +1594,13 @@ function startBattle(level){
     var n=mine.troops[kind]||0, offs=formationOffsets(kind,n);
     for(var i=0;i<n;i++) troops.push(makeUnit(kind,LW/2+offs[i].x,frontY()+offs[i].y,mine,offs[i]));
   });
+  var poolLv=poolLevel(poolMerged());
+  var fortBase=150000+((level.line==="main"?(mine.buildings.hq+other.buildings.hq):mine.buildings.hq*1.6))*15000
+    +poolLv*30000;
   B={
-    t:0, wave:0, phase:"banner", phaseT:0, paused:false, over:false,
-    fortHp:150000+((level.line==="main"?(mine.buildings.hq+other.buildings.hq):mine.buildings.hq*1.6))*15000,
-    fortMax:150000+((level.line==="main"?(mine.buildings.hq+other.buildings.hq):mine.buildings.hq*1.6))*15000,
+    t:0, wave:0, phase:"banner", phaseT:0, paused:false, over:false, poolLv:poolLv,
+    fortHp:fortBase,
+    fortMax:fortBase,
     level:level, def:def, heroDied:false,
     hero:(function(){ var gs=gearStats(mine);
       return {x:LW/2,y:frontY()+6,r:26,hp:38000+gs.hp,maxHp:38000+gs.hp,dmg:3600+gs.atk,
@@ -1462,7 +1698,7 @@ function nextWave(){
   });
   B.spawnQueue.sort(function(a,b){return a.delay-b.delay;});
   B.spawnT=0; B.phase="fight";
-  $("wave-txt").textContent=(B.def.idx+1)+"."+B.def.name+" · 第 "+B.wave+" / "+B.waves.length+" 波";
+  $("wave-txt").textContent=CHAPTERS[B.def.chapter].icon+(B.def.inChapter+1)+"."+B.def.name+" · 第 "+B.wave+" / "+B.waves.length+" 波";
   var bn=$("wave-banner"); bn.textContent=w.label; bn.classList.add("show");
   setTimeout(function(){ bn.classList.remove("show"); },1900);
 }
@@ -1479,6 +1715,7 @@ function nearestEnemy(x,y,maxR){
   return best;
 }
 function shoot(from,target,dmg,color,speed,splash,critRate){
+  sfx("shoot");
   var crit=Math.random()*100<(critRate||8);
   B.shots.push({x:from.x,y:from.y-8,target:target,dmg:crit?Math.round(dmg*2.6):dmg,crit:crit,
                 color:crit?"#ffe27a":color,speed:speed||520,splash:splash||0});
@@ -1496,7 +1733,7 @@ function damageEnemy(e,dmg,crit){
     e.dead=true; B.kills++;
     burst(e.x,e.y,e.kind==="boss"?"#ffb84d":"#ff8a7a",e.kind==="boss"?52:16);
     floatText(e.x,e.y-24,"🪙+"+fmt(e.reward),"#ffd968",20);
-    if(e.kind==="boss"){ B.shake=Math.min(B.shake+5,7); floatText(e.x,e.y-52,"💥 Boss 击破！","#ffb84d"); }
+    if(e.kind==="boss"){ sfx("boom"); B.shake=Math.min(B.shake+5,7); floatText(e.x,e.y-52,"💥 Boss 击破！","#ffb84d"); }
   }
 }
 function damageUnit(u,dmg){
@@ -1582,8 +1819,9 @@ function battleStep(dt){
     tw.cd-=dt; if(tw.cd>0) return;
     var range=tw.kind==="mg"?265:295, t=nearestEnemy(tw.x,tw.y,range);
     if(!t) return;
-    if(tw.kind==="mg"){ shoot(tw,t,1200+tw.lv*700,"#a8e6ff",700,0,8); tw.cd=Math.max(.16,.42-tw.lv*.05); }
-    else { shoot(tw,t,3800+tw.lv*2000,"#ffb84d",400,58,8); tw.cd=Math.max(.9,1.7-tw.lv*.16); }
+    var poolMul=1+(B.poolLv||1)*0.15;
+    if(tw.kind==="mg"){ shoot(tw,t,(1200+tw.lv*700)*poolMul,"#a8e6ff",700,0,8); tw.cd=Math.max(.16,.42-tw.lv*.05); }
+    else { shoot(tw,t,(3800+tw.lv*2000)*poolMul,"#ffb84d",400,58,8); tw.cd=Math.max(.9,1.7-tw.lv*.16); }
   });
   /* 敌人：从上方直扑下方防线，路上打部队/英雄 */
   var fort={x:LW/2,y:defenseY()};
@@ -1648,6 +1886,7 @@ function updateSkillUI(){
 function endBattle(win,retreat){
   if(B.over) return; B.over=true;
   var v=state.mine, def=B.def, line=B.level.line, idx=B.level.idx;
+  var rankBefore=rankOf(v);
   v.battles=(v.battles||0)+1;
   var coin, star, cleared=Math.max(0,B.wave-1), stars=0, first=false;
   if(win){
@@ -1676,15 +1915,25 @@ function endBattle(win,retreat){
       +(stars>=1?"⭐ 守住要塞 ":"")+(B.fortHp>B.fortMax/2?"⭐ 血量过半 ":"")+(!B.heroDied?"⭐ 指挥官无倒地":"")
       +"<br>击破敌人 "+B.kills+" 个"
       +(first?(B.level.practice?"<br>练习通关，无首通奖励":"<br>🎉 首通奖励！"):"<br>重打奖励")
-      +(idx<9?"<br>🔓 已解锁下一关「"+LEVEL_NAMES[line][idx+1]+"」":"<br>👑 第一章通关！")
+      +(idx%10<9?"<br>🔓 已解锁下一关「"+levelName(line,idx+1)+"」"
+        :def.chapter<4?"<br>👑 第"+"一二三四五"[def.chapter]+"章通关！解锁「"+CHAPTERS[def.chapter+1].icon+CHAPTERS[def.chapter+1].name+"」"
+        :"<br>👑👑 五章全通关！父子防线天下无敌！")
       +"<br>奖励 🪙 军费 +"+fmt(coin)+"　⭐ 星辉 +"+star
     : retreat
     ? "已守住 "+cleared+" 波，击破敌人 "+B.kills+" 个，营地完好无损。<br>撤退结算 🪙 军费 +"+fmt(coin)+"　⭐ 星辉 +"+star
     : "营地完好无损，建筑没有掉级，修整一下再战！<br>安慰奖励 🪙 军费 +"+fmt(coin)+"　⭐ 星辉 +"+star)
     +(drop?"<br>🎁 掉落装备："+drop.icon+" <b>"+drop.name+"</b>（"+drop.rar+"）攻击+"+fmt(drop.atk)+" 生命+"+fmt(drop.hp)+"，去装备库换上！":"")
-    +"<br>🔥 当前总战力 "+fmt(totalPower(v))
+    +"<br>"+rankOf(v).badge+" 军衔 "+rankOf(v).name+" · 🔥 当前总战力 "+fmt(totalPower(v))
     +"<br><small>"+(state.localMode?"本地测试模式：进度存在本机，云同步需在腾讯云版验证。":"进度已同步，对方能在章节地图看到。")+"</small>";
   $("settle").classList.add("open");
+  if(win) sfx("win");
+  var rankAfter=rankOf(v);
+  if(rankAfter.idx>rankBefore.idx){
+    sfx("rank");
+    $("rank-pop-body").innerHTML="恭喜晋升 <b style='font-size:26px;color:#ffd968'>"
+      +rankAfter.badge+" "+rankAfter.name+"</b><br>胜场与星星积累的荣誉，对方也能看到！";
+    setTimeout(function(){ $("rank-pop").classList.add("open"); },900);
+  }
 }
 /* ===== 战斗绘制 ===== */
 var cv=$("cv"), ctx=cv.getContext("2d"), view={s:1,ox:0,oy:0};
@@ -1713,7 +1962,8 @@ function drawBattle(){
   ctx.setTransform(view.s,0,0,view.s,view.ox+shx*view.s,view.oy+shy*view.s);
   /* 草原战场：上方敌区 → 中部开阔战场 → 下方营地防线 */
   var g=ctx.createLinearGradient(0,0,0,LH);
-  g.addColorStop(0,"#33264d"); g.addColorStop(.45,"#1d4034"); g.addColorStop(.82,"#1d4034"); g.addColorStop(1,"#14301f");
+  var fc=CHAPTERS[B.def?B.def.chapter:0].field;
+  g.addColorStop(0,fc[0]); g.addColorStop(.45,fc[1]); g.addColorStop(.82,fc[1]); g.addColorStop(1,fc[2]);
   ctx.fillStyle=g; ctx.fillRect(0,0,LW,LH);
   ctx.strokeStyle="rgba(255,255,255,.05)"; ctx.lineWidth=1;
   for(var x=0;x<=LW;x+=60){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,LH); ctx.stroke(); }
@@ -1769,7 +2019,7 @@ function drawBattle(){
     ctx.fillText(ENEMY[e.kind].icon,e.x,e.y); ctx.shadowBlur=0;
     hpBar(e.x,e.y-e.r-16,e.kind==="boss"?110:44,e.hp/e.maxHp,"#e05a6b");
     if(e.kind==="boss"){ ctx.font="bold 15px sans-serif"; ctx.fillStyle="#ffb84d";
-      ctx.fillText("巨型坦克 BOSS",e.x,e.y-e.r-30); }
+      ctx.fillText(B.def&&B.def.finalBoss?"终极机甲 BOSS":"巨型坦克 BOSS",e.x,e.y-e.r-30); }
   });
   /* 子弹/粒子/飘字 */
   B.shots.forEach(function(s){ ctx.fillStyle=s.color; ctx.shadowColor=s.color; ctx.shadowBlur=8;
@@ -1880,13 +2130,13 @@ function renderCards(){
   var stats = def.heal
     ? "💚 治疗 "+fmt(def.heal*mul)+"/次 · ❤️ 生命 "+fmt(def.hp*mul)
     : "⚔️ 攻击 "+fmt(def.dmg*mul)+" · ❤️ 生命 "+fmt(def.hp*mul);
-  $("card-detail").innerHTML='<div class="info"><b>'+def.icon+" "+def.name+'</b> '
-    +'<span class="chip">'+c.rar+" 卡</span> "
+  $("card-detail").innerHTML='<div class="info">'
+    +'<div class="d-row"><b>'+def.icon+" "+def.name+'</b><span class="chip">'+c.rar+" 卡</span>"
     +(cnt>0?'<span class="chip">'+"★".repeat(st)+"☆".repeat(5-st)+" 已有 ×"+cnt+"</span>"
-           :'<span class="chip">🔒 未解锁 · 抽卡获得</span>')
-    +"<br>"+stats+" · 🎯 射程 "+Math.round(def.range/10)+" 米 · 🔥 战力 "+fmt(c.power*mul)
-    +" · 现有部队 ×"+fmt(v.troops[k]||0)
-    +"<br>"+c.desc+(cnt>0&&st<5?" · 再抽到 "+(st+1-cnt>0?1:1)+" 张升星，属性大涨！":cnt>0?" · 已满星！":"")
+           :'<span class="chip">🔒 未解锁 · 抽卡获得</span>')+'</div>'
+    +'<div class="d-row"><span class="chip">'+stats+'</span><span class="chip">🎯 射程 '+Math.round(def.range/10)+' 米</span>'
+    +'<span class="chip">🔥 战力 '+fmt(c.power*mul)+'</span><span class="chip">部队 ×'+fmt(v.troops[k]||0)+'</span></div>'
+    +'<div class="d-row d-stars">'+c.desc+(cnt>0&&st<5?" · 再抽 1 张升星，属性大涨！":cnt>0?" · 已满星！":"")+'</div>'
     +'</div>'
     +(cnt>0?'<button class="big" id="btn-card-recruit">'+def.icon+" 招募<br><small>"+costText(def.cost,v)+"</small></button>"
            :'<button class="big" disabled>🔒 未解锁</button>');
@@ -1921,7 +2171,7 @@ function doGacha(n){
   });
   if(n===10&&!gearDrops.length) gearDrops.push(makeGear());
   gearDrops.forEach(function(g){ v.bag.push(g); results.push({type:"gear",gear:g}); });
-  saveMine(true); renderAll(); renderCards();
+  saveMine(true); renderAll(); renderCards(); sfx("gacha");
   var hasSSR=results.some(function(r){return r.type==="card"&&CARDS[r.kind].rar==="SSR";});
   $("gacha-title").textContent=hasSSR?"🌟 SSR 传说部队降临！":n===10?"🎉 十连抽结果":"🎉 抽卡结果";
   $("gacha-result").classList.toggle("ssr-flash",hasSSR);
@@ -1994,6 +2244,276 @@ function decomposeGear(i){
   saveMine(true); renderAll(); renderGear();
 }
 
+
+/* ===== 答题学院：三年级语数英，答对绿亮答错红+正确绿 ===== */
+var QUIZ_EN=[["apple","苹果"],["banana","香蕉"],["cat","猫"],["dog","狗"],["bird","鸟"],["fish","鱼"],
+ ["red","红色"],["blue","蓝色"],["green","绿色"],["yellow","黄色"],["book","书"],["pen","钢笔"],
+ ["school","学校"],["teacher","老师"],["friend","朋友"],["mother","妈妈"],["father","爸爸"],["sister","姐姐"],
+ ["brother","哥哥"],["water","水"],["milk","牛奶"],["rice","米饭"],["egg","鸡蛋"],["bread","面包"],
+ ["sun","太阳"],["moon","月亮"],["star","星星"],["tree","树"],["flower","花"],["happy","开心的"],
+ ["big","大的"],["small","小的"],["one","一"],["two","二"],["three","三"],["ten","十"]];
+var QUIZ_CN=[["“春眠不觉晓”的下一句是？","处处闻啼鸟",["夜来风雨声","花落知多少","低头思故乡"]],
+ ["“床前明月光”的下一句是？","疑是地上霜",["举头望明月","低头思故乡","处处闻啼鸟"]],
+ ["下面哪个字是三点水？","河",["木","火","山"]],
+ ["“美丽”的近义词是？","漂亮",["丑陋","高兴","快速"]],
+ ["“高兴”的反义词是？","难过",["快乐","开心","兴奋"]],
+ ["量词：一（ ）小鸟","只",["条","本","张"]],
+ ["量词：一（ ）书","本",["只","条","匹"]],
+ ["量词：一（ ）马","匹",["只","本","朵"]],
+ ["“认真”的近义词是？","仔细",["马虎","随便","粗心"]],
+ ["下面哪个是比喻句？","月亮像小船",["月亮很圆","月亮出来了","月亮很亮"]],
+ ["“飞快”的意思接近？","非常快",["慢慢地","飞起来","快乐"]],
+ ["拼音“xué xiào”是哪个词？","学校",["学生","学习","雪花"]],
+ ["“老师”的拼音是？","lǎo shī",["lǎo sī","nǎo shī","lǎo shí"]],
+ ["下面哪个字笔画最少？","人",["天","木","水"]],
+ ["“一心一意”形容？","非常专心",["心很多","很开心","跑得快"]],
+ ["“守株待兔”告诉我们？","不能靠运气等",["兔子跑得快","树很重要","要多睡觉"]],
+ ["“亡羊补牢”的意思是？","出错后及时补救",["羊丢了很可惜","牢房很结实","不要养羊"]],
+ ["下面哪个词写的是颜色？","金黄",["香甜","响亮","柔软"]],
+ ["“弯弯的月亮像小船”把月亮比作？","小船",["弯弯","月亮","像"]],
+ ["给句子选标点：你吃饭了吗（ ）","？",["。","！","，"]],
+ ["“我爱我的祖国”这句话有几个字？","6个",["5个","7个","8个"]],
+ ["下面哪个是反义词组？","大—小",["大—巨大","跑—奔跑","看—望"]],
+ ["“清澈”的近义词是？","清亮",["浑浊","安静","明亮"]],
+ ["部首“扌”多和什么有关？","手的动作",["水","植物","动物"]],
+ ["“日照香炉生紫烟”写的是哪座山？","庐山",["泰山","黄山","华山"]],
+ ["“欲穷千里目”的下一句是？","更上一层楼",["黄河入海流","白日依山尽","春风吹又生"]],
+ ["“白日依山尽”的下一句是？","黄河入海流",["欲穷千里目","更上一层楼","处处闻啼鸟"]],
+ ["下面哪个字读音是“cháng”？","长（长短）",["长（长大）","唱","常"]],
+ ["“仔细”的反义词是？","粗心",["认真","专心","小心"]],
+ ["量词：一（ ）大桥","座",["条","只","本"]],
+ ["“兴高采烈”的意思是？","非常高兴",["跑得很快","声音很大","很生气"]],
+ ["下面哪个词是动词？","奔跑",["桌子","美丽","学校"]]];
+function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1));
+  var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function makeQuestion(){
+  var kind=["math","en","cn"][Math.floor(Math.random()*3)];
+  if(kind==="math"){
+    var t=Math.floor(Math.random()*4), a,b,ans,q;
+    if(t===0){ a=2+Math.floor(Math.random()*8); b=2+Math.floor(Math.random()*8);
+      q=a+" × "+b+" = ?"; ans=a*b; }
+    else if(t===1){ a=15+Math.floor(Math.random()*80); b=12+Math.floor(Math.random()*70);
+      q=a+" + "+b+" = ?"; ans=a+b; }
+    else if(t===2){ a=40+Math.floor(Math.random()*60); b=11+Math.floor(Math.random()*35);
+      q=a+" − "+b+" = ?"; ans=a-b; }
+    else { a=2+Math.floor(Math.random()*8); b=a*(2+Math.floor(Math.random()*8));
+      q=b+" ÷ "+a+" = ?"; ans=b/a; }
+    var opts=[ans], guard=0;
+    while(opts.length<4&&guard++<60){ var d=ans+[1,-1,2,-2,10,-10,3,-3][Math.floor(Math.random()*8)];
+      if(d>0&&opts.indexOf(d)<0) opts.push(d); }
+    return {subject:"🔢 数学",q:q,opts:shuffle(opts.map(String)),ans:String(ans)};
+  }
+  if(kind==="en"){
+    var it=QUIZ_EN[Math.floor(Math.random()*QUIZ_EN.length)];
+    var others=shuffle(QUIZ_EN.filter(function(x){return x!==it;})).slice(0,3)
+      .map(function(x){return x[1];});
+    return {subject:"🔤 英语单词",q:it[0]+" 是什么意思？",
+      opts:shuffle([it[1]].concat(others)),ans:it[1]};
+  }
+  var c=QUIZ_CN[Math.floor(Math.random()*QUIZ_CN.length)];
+  return {subject:"📖 语文",q:c[0],opts:shuffle([c[1]].concat(c[2])),ans:c[1]};
+}
+var quiz=null;
+function openQuiz(){
+  if(!state.loggedIn||!state.mine){ toast("先登录自己的基地"); return; }
+  if(!quizEnabled()){ toast("家长已关闭答题，学院休息中"); return; }
+  if((state.mine.buildings.academy||0)<=0){ toast("先建造学院再来答题"); return; }
+  quiz={n:0,streak:0,right:0,starGot:0,coinGot:0,cur:null,answered:false};
+  $("quiz-page").classList.add("open");
+  nextQuestion();
+}
+function closeQuiz(){ $("quiz-page").classList.remove("open"); renderAll(); }
+function nextQuestion(){
+  if(!quiz) return;
+  if(quiz.n>=10){ finishQuiz(); return; }
+  quiz.n++; quiz.answered=false; quiz.cur=makeQuestion();
+  $("quiz-prog").textContent="第 "+quiz.n+" / 10 题";
+  $("quiz-streak").textContent="🔥 连对 "+quiz.streak;
+  $("quiz-q").innerHTML="<small>"+quiz.cur.subject+"</small>"+quiz.cur.q;
+  $("quiz-msg").textContent="选出正确答案，答对得 ⭐星辉 + 🪙军费！";
+  $("btn-quiz-next").style.display="none";
+  var box=$("quiz-opts"); box.innerHTML="";
+  quiz.cur.opts.forEach(function(o){
+    var b=document.createElement("button"); b.textContent=o;
+    b.onclick=function(){ answerQuiz(b,o); };
+    box.appendChild(b);
+  });
+}
+function answerQuiz(btn,choice){
+  if(!quiz||quiz.answered) return;
+  quiz.answered=true;
+  var v=state.mine, lv=v.buildings.academy||1, ok=choice===quiz.cur.ans;
+  document.querySelectorAll("#quiz-opts button").forEach(function(b){
+    b.disabled=true;
+    if(b.textContent===quiz.cur.ans) b.classList.add("right");
+    else if(b===btn) b.classList.add("wrong");
+    else b.classList.add("dim");
+  });
+  if(ok){
+    quiz.streak++; quiz.right++;
+    var star=Math.round((3+Math.min(5,quiz.streak))*(1+lv*0.2));
+    var coin=Math.round((3000+quiz.streak*1000)*(1+lv*0.2));
+    v.res.star+=star; v.res.coin+=coin; quiz.starGot+=star; quiz.coinGot+=coin;
+    sfx("right");
+    $("quiz-msg").textContent="🎉 答对啦！⭐+"+star+" 星辉，🪙+"+fmt(coin)+" 军费"
+      +(quiz.streak>=3?"（连对 "+quiz.streak+"，奖励翻倍中！）":"");
+  } else {
+    quiz.streak=0; sfx("wrong");
+    $("quiz-msg").textContent="💪 差一点！正确答案是「"+quiz.cur.ans+"」，记住它下次就对啦。";
+  }
+  $("quiz-streak").textContent="🔥 连对 "+quiz.streak;
+  saveMine(true); renderResources();
+  var nb=$("btn-quiz-next");
+  nb.textContent=quiz.n>=10?"看成绩 🏆":"下一题 →";
+  nb.style.display="";
+}
+function finishQuiz(){
+  var v=state.mine, bonusStar=quiz.right>=8?30:quiz.right>=5?15:0;
+  var bonusCoin=quiz.right*5000;
+  v.res.star+=bonusStar; v.res.coin+=bonusCoin;
+  quiz.starGot+=bonusStar; quiz.coinGot+=bonusCoin;
+  saveMine(true); renderResources(); sfx("win");
+  $("quiz-prog").textContent="本轮完成";
+  $("quiz-q").innerHTML="<small>🏆 本轮成绩</small>答对 "+quiz.right+" / 10 题";
+  $("quiz-opts").innerHTML="";
+  $("quiz-msg").textContent="共获得 ⭐"+quiz.starGot+" 星辉 + 🪙"+fmt(quiz.coinGot)+" 军费"
+    +(bonusStar?"（含优秀奖 ⭐"+bonusStar+"）":"")+"，去抽卡吧！";
+  var nb=$("btn-quiz-next"); nb.textContent="再来一轮 🎓"; nb.style.display="";
+  quiz.n=0; quiz.right=0; quiz.streak=0; quiz.starGot=0; quiz.coinGot=0;
+}
+
+/* ===== 共同池 / 共同防线 ===== */
+function openPool(){
+  if(!state.loggedIn||!state.mine){ toast("先登录自己的基地"); return; }
+  $("pool-page").classList.add("open"); renderPool();
+}
+function closePool(){ $("pool-page").classList.remove("open"); renderAll(); }
+function renderPool(){
+  var pool=poolMerged(), lv=poolLevel(pool), score=poolScore(pool);
+  var next=poolNextScore(lv), prev=(lv-1)*(lv-1)*30000;
+  var pct=lv>=20?100:Math.max(0,Math.min(100,(score-prev)/(next-prev)*100));
+  $("pool-level").textContent="🛡️ 共同防线 Lv."+lv;
+  var v=state.mine;
+  $("pool-body").innerHTML=
+    '<div class="set-card"><h3>🛡️ 共同防线 Lv.'+lv+'</h3>'
+    +'<div class="pool-bar"><div style="width:'+pct+'%"></div></div>'
+    +'<div class="set-row"><span class="grow">防线加成<small>战斗营地血量 +'+fmt(lv*30000)
+    +' · 防御塔火力 +'+(lv*15)+'%</small></span><span>'+(lv>=20?"已满级":"距 Lv."+(lv+1)+" 还差 "+fmt(next-score)+" 贡献")+'</span></div></div>'
+    +'<div class="set-card"><h3>🏦 共同池</h3>'
+    +'<div class="set-row"><span class="grow">🪙 军费池<small>爸爸捐 '+fmt(pool.dadCoin)+' · 铭阳捐 '+fmt(pool.childCoin)+'</small></span><b>'+fmt(pool.coin)+'</b></div>'
+    +'<div class="set-row"><span class="grow">⭐ 星辉池<small>爸爸捐 '+fmt(pool.dadStar)+' · 铭阳捐 '+fmt(pool.childStar)+'</small></span><b>'+fmt(pool.star)+'</b></div></div>'
+    +'<div class="set-card"><h3>🎁 我来捐一点</h3>'
+    +'<div class="set-row"><span class="grow">捐军费<small>我有 🪙'+fmt(v.res.coin)+'</small></span>'
+    +'<button id="btn-donate-coin" '+(v.res.coin<10000?"disabled":"")+'>捐 🪙10,000</button></div>'
+    +'<div class="set-row"><span class="grow">捐星辉<small>我有 ⭐'+fmt(v.res.star)+' · 1 星辉 = 500 贡献</small></span>'
+    +'<button id="btn-donate-star" '+(v.res.star<20?"disabled":"")+'>捐 ⭐20</button></div></div>';
+  var bc=$("btn-donate-coin"), bs=$("btn-donate-star");
+  if(bc) bc.onclick=function(){ donate("coin",10000); };
+  if(bs) bs.onclick=function(){ donate("star",20); };
+}
+function donate(res,amt){
+  var v=state.mine;
+  if((v.res[res]||0)<amt){ toast("资源不够，先攒一攒"); return; }
+  var before=poolLevel(poolMerged());
+  v.res[res]-=amt;
+  if(!v.pool) v.pool={coin:0,star:0,dadCoin:0,childCoin:0,dadStar:0,childStar:0};
+  var merged=poolMerged();
+  ["coin","star","dadCoin","childCoin","dadStar","childStar"].forEach(function(k){
+    v.pool[k]=Math.max(v.pool[k]||0,merged[k]||0); });
+  v.pool[res]+=amt;
+  v.pool[state.me+(res==="coin"?"Coin":"Star")]+=amt;
+  saveMine(true); renderAll(); renderPool();
+  var after=poolLevel(poolMerged());
+  if(after>before){ sfx("rank"); toast("🛡️ 共同防线升到 Lv."+after+"！营地血量和塔火力大涨！"); }
+  else toast("🎁 已捐 "+(res==="coin"?"🪙":"⭐")+fmt(amt)+" 进共同池，父子同心！");
+}
+
+/* ===== 家长设置（爸爸密码验证） ===== */
+var parentUnlocked=false, clearArm="";
+function openParent(){
+  if(state.me!=="dad"){ toast("家长设置只有爸爸能进"); return; }
+  parentUnlocked=false; clearArm="";
+  $("parent-page").classList.add("open"); renderParent();
+}
+function closeParent(){ $("parent-page").classList.remove("open"); parentUnlocked=false; renderAll(); }
+function renderParent(){
+  var body=$("parent-body");
+  if(!parentUnlocked){
+    body.innerHTML='<div class="set-card"><h3>🔒 输入爸爸密码</h3>'
+      +'<div id="parent-pin"><input id="parent-pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="····">'
+      +'<button class="big" id="btn-parent-unlock">进入设置</button></div>'
+      +'<div class="set-row"><small>就是爸爸基地的登录密码</small></div></div>';
+    $("btn-parent-unlock").onclick=function(){
+      var pin=$("parent-pin-input").value;
+      if(!storedPin("dad")||pinHash("dad",pin)===storedPin("dad")){
+        parentUnlocked=true; renderParent();
+      } else { sfx("wrong"); toast("密码不对"); $("parent-pin-input").value=""; }
+    };
+    return;
+  }
+  var st=state.mine.settings||{quiz:true,remindMin:0};
+  body.innerHTML=
+    '<div class="set-card"><h3>🎓 答题学院</h3>'
+    +'<div class="set-row"><span class="grow">开启答题<small>关掉后学院入口隐藏，不影响其他玩法进度</small></span>'
+    +'<button id="btn-set-quiz" class="'+(st.quiz?"on":"")+'">'+(st.quiz?"✅ 已开启":"⛔ 已关闭")+'</button></div></div>'
+    +'<div class="set-card"><h3>⏰ 每日时长提醒</h3>'
+    +'<div class="set-row"><span class="grow">连续玩多久提醒休息<small>到时弹窗提醒，不强制退出</small></span>'
+    +[0,15,30,60].map(function(m){
+        return '<button data-remind="'+m+'" class="'+(st.remindMin===m?"on":"")+'">'
+          +(m===0?"不提醒":m+"分钟")+'</button>'; }).join("")+'</div></div>'
+    +'<div class="set-card"><h3>🧹 清记录</h3>'
+    +'<div class="set-row"><span class="grow">清爸爸关卡记录<small>章节进度/胜场清零，建筑资源保留</small></span>'
+    +'<button class="danger" id="btn-clear-dad">'+(clearArm==="dad"?"⚠️ 再点一次确认":"清爸爸")+'</button></div>'
+    +'<div class="set-row"><span class="grow">清铭阳关卡记录<small>章节进度/胜场清零，建筑资源保留</small></span>'
+    +'<button class="danger" id="btn-clear-child">'+(clearArm==="child"?"⚠️ 再点一次确认":"清铭阳")+'</button></div></div>';
+  $("btn-set-quiz").onclick=function(){
+    state.mine.settings.quiz=!state.mine.settings.quiz;
+    saveMine(true); renderParent(); renderAll();
+    toast(state.mine.settings.quiz?"🎓 答题学院已开启":"⛔ 答题学院已关闭，入口隐藏");
+  };
+  document.querySelectorAll("[data-remind]").forEach(function(b){
+    b.onclick=function(){ state.mine.settings.remindMin=+b.getAttribute("data-remind");
+      saveMine(true); renderParent(); toast("⏰ 时长提醒已设置"); };
+  });
+  $("btn-clear-dad").onclick=function(){ clearRecord("dad"); };
+  $("btn-clear-child").onclick=function(){ clearRecord("child"); };
+}
+async function clearRecord(player){
+  if(clearArm!==player){ clearArm=player; renderParent();
+    toast("⚠️ 再点一次确认清除"+(player==="dad"?"爸爸":"铭阳")+"的关卡记录"); return; }
+  clearArm="";
+  function wipe(v){ v.progress={main:[],dad:[],child:[]}; v.wins=0; v.battles=0; return v; }
+  if(player===state.me){ wipe(state.mine); saveMine(true); }
+  else if(state.connected && !state.localMode){
+    var row=state.camps[player];
+    var data=Object.assign({}, row&&row.data?row.data:{});
+    data.v1=wipe(normalizeV1(data.v1));
+    try{
+      var res=await rest("camps",{method:"POST",
+        headers:{"Prefer":"resolution=merge-duplicates,return=representation"},
+        body:[{player:player,data:data,updated_at:new Date().toISOString()}]});
+      if(res.ok && res.json && res.json[0]) state.camps[player]=res.json[0];
+    }catch(e){ toast("清除失败，网络恢复后再试"); return; }
+  } else {
+    var local=null; try{ local=JSON.parse(localStorage.getItem("fd-v1-"+player)||"null"); }catch(e){}
+    localStorage.setItem("fd-v1-"+player, JSON.stringify(wipe(normalizeV1(local))));
+  }
+  renderParent(); renderAll();
+  toast("🧹 已清除"+(player==="dad"?"爸爸":"铭阳")+"的关卡记录");
+}
+/* 时长提醒：连续游玩到时弹窗，不强制踢 */
+var playStart=Date.now(), remindShownAt=0;
+setInterval(function(){
+  if(!state.loggedIn) { playStart=Date.now(); return; }
+  var m=remindMin(); if(!m) return;
+  if(Date.now()-playStart>=m*60000 && Date.now()-remindShownAt>m*60000){
+    remindShownAt=Date.now(); playStart=Date.now();
+    $("rank-pop-title").textContent="⏰ 休息一下吧";
+    $("rank-pop-body").innerHTML="已经连续玩了 "+m+" 分钟啦，<br>站起来活动活动、看看远处，回来再战！";
+    $("rank-pop").classList.add("open"); sfx("right");
+  }
+},30000);
+
 /* ===== 绑定与启动 ===== */
 $("login-dad").onclick=function(){ openPin("dad"); };
 $("login-child").onclick=function(){ openPin("child"); };
@@ -2042,6 +2562,20 @@ $("btn-gacha-1").onclick=function(){ doGacha(1); };
 $("btn-gacha-10").onclick=function(){ doGacha(10); };
 $("btn-gacha-ok").onclick=function(){ $("gacha-result").classList.remove("open"); renderCards(); };
 $("btn-chapter-back").onclick=closeChapter;
+$("btn-pool").onclick=openPool;
+$("btn-pool-back").onclick=closePool;
+$("btn-parent").onclick=openParent;
+$("btn-parent-back").onclick=closeParent;
+$("btn-quiz-back").onclick=closeQuiz;
+$("btn-quiz-next").onclick=nextQuestion;
+$("btn-rank-ok").onclick=function(){ $("rank-pop").classList.remove("open"); };
+$("btn-sound").onclick=function(){
+  var on=soundOn();
+  localStorage.setItem("fd-sound",on?"off":"on");
+  $("btn-sound").textContent=on?"🔇":"🔊";
+  toast(on?"🔇 音效已关闭":"🔊 音效已开启");
+  if(!on) sfx("right");
+};
 $("btn-pause").onclick=function(){
   if(!B) return; B.paused=!B.paused;
   $("btn-pause").textContent=B.paused?"▶️":"⏸";
@@ -2056,7 +2590,7 @@ document.querySelectorAll("#cmd-switch button").forEach(function(btn){
 });
 $("skill-boom").onclick=function(){
   if(!B || B.over || B.skillCd.boom>0) return;
-  B.skillCd.boom=9;
+  B.skillCd.boom=9; sfx("boom");
   var c=nearestEnemy(B.hero.x,B.hero.y,9999);
   var cx=c?c.x:LW/2, cy=c?c.y:LH*0.32;
   burst(cx,cy,"#ffb84d",42); B.shake=Math.min(B.shake+4,6);
