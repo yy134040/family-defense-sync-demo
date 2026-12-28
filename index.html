@@ -164,7 +164,7 @@ function defaultData() { return { hq: 1, tanks: 0, gear: 0 }; }
 function render() {
   ["dad", "child"].forEach(function (p) {
     var row = state.camps[p];
-    var d = row && row.data ? row.data : defaultData();
+    var d = Object.assign(defaultData(), row && row.data ? row.data : {});
     $(p + "-hq").textContent = "Lv." + d.hq;
     $(p + "-tanks").textContent = d.tanks + " 辆";
     $(p + "-gear").textContent = RANKS[d.gear % RANKS.length] + " · " + CAMOS[d.gear % CAMOS.length];
@@ -252,7 +252,7 @@ async function act(kind) {
   if (!state.me || state.busy) return;
   state.busy = true; render();
   var row = state.camps[state.me];
-  var d = row && row.data ? Object.assign({}, row.data) : defaultData();
+  var d = Object.assign(defaultData(), row && row.data ? row.data : {});
   if (kind === "hq") d.hq += 1;
   if (kind === "tank") d.tanks += 1;
   if (kind === "gear") d.gear += 1;
