@@ -1041,6 +1041,36 @@
     #card-detail{ height:104px; min-height:104px; }
     #card-detail .info{ grid-template-rows:28px 30px 24px; }
   }
+
+  /* ===== 本轮：答题门槛/成就/皮肤/讲重点 ===== */
+  #gate-page,#ach-page{z-index:70}
+  #gate-body,#ach-body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:14px;display:flex;flex-direction:column;align-items:center;gap:12px}
+  #gate-q{width:min(680px,100%);min-height:92px;background:rgba(20,16,60,.85);border:1.5px solid #c9a227;border-radius:10px;padding:14px;font-size:20px;font-weight:800;line-height:1.45;text-align:center}
+  #gate-q small{display:block;font-size:13px;color:#b9b3e6;margin-bottom:6px}
+  #gate-opts{width:min(680px,100%);display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  #gate-opts button{min-height:56px;border-radius:8px;white-space:normal;line-height:1.3}
+  #gate-opts button.right{background:linear-gradient(180deg,#1f8a4c,#116636);border-color:#7dffb0;color:#fff}
+  #gate-opts button.wrong{background:linear-gradient(180deg,#a02c3a,#6e1622);border-color:#ff8a9a;color:#fff}
+  #gate-opts button.dim{opacity:.45}
+  #gate-msg{width:min(680px,100%);min-height:48px;text-align:center;font-weight:700;line-height:1.45}
+  .gate-actions{width:min(680px,100%);display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .gate-actions button{height:52px;border-radius:8px}
+  #ach-grid{width:min(980px,100%);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .ach-card{height:132px;border:1.5px solid #c9a227;border-radius:10px;background:linear-gradient(180deg,#26215c,#171238);padding:10px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden}
+  .ach-card.locked{opacity:.48;filter:grayscale(.8)}
+  .ach-card .aic{font-size:38px;line-height:1}.ach-card b{font-size:16px;color:#ffd968;white-space:nowrap}
+  .ach-card small{font-size:12.5px;color:#cfc9f2;line-height:1.35}
+  #ach-pop{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;background:rgba(5,4,24,.55)}
+  #ach-pop.open{display:flex}
+  .skin-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:10px 0}
+  .skin-btn{height:74px;border-radius:8px;padding:6px 2px;font-size:13px;line-height:1.3}
+  .skin-btn.on{outline:3px solid #ffe27a}
+  .skin-btn:disabled{opacity:.45}
+  .patrol-say{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);width:190px;background:rgba(255,248,220,.96);color:#33270a;border:2px solid #c9a227;border-radius:10px;padding:7px 9px;font-size:13px;font-weight:800;line-height:1.35;box-shadow:0 6px 18px rgba(0,0,0,.35);opacity:0;transition:opacity .35s;pointer-events:none}
+  .patrol-say.show{opacity:1}
+  .commander .face{border-radius:50%;padding:2px}
+  .commander small{white-space:nowrap}
+  @media(max-width:640px){#ach-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ach-card{height:124px}#gate-opts{grid-template-columns:1fr}.skin-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -1079,6 +1109,7 @@
     <button id="btn-observe">👀 观察基地</button>
     <button id="btn-cards">🎴 卡牌图鉴</button>
     <button id="btn-pool">🏦 共同防线</button>
+    <button id="btn-achieve">🏆 成就徽章</button>
     <button id="btn-sound" title="音效开关">🔊</button>
     <button id="btn-parent" style="display:none">⚙️ 家长设置</button>
     <button id="btn-gift" style="display:none" title="赠送 5,000 军费">🎁 赠送军费</button>
@@ -1145,7 +1176,7 @@
     <span class="sub">抽卡解锁新兵种 · 重复卡自动升星 · 属性倍增</span>
     <span class="spacer"><span class="power-pill" id="cards-power">🔥 总战力 0</span><span class="pill" id="cards-star">⭐ 0</span></span>
   </div>
-  <div id="card-tabs"><button id="tab-troops" class="on">🪖 部队图鉴</button><button id="tab-gear">🛡️ 装备图鉴</button></div>
+  <div id="card-tabs"><button id="tab-troops" class="on">🪖 部队图鉴</button><button id="tab-gear">🛡️ 装备图鉴</button><button id="tab-enemy">👾 敌人图鉴</button></div>
   <div id="card-grid"></div>
   <div id="card-detail"></div>
   <div class="gacha-bar">
@@ -1204,6 +1235,20 @@
   </div>
   <div class="set-body" id="parent-body"></div>
 </div>
+
+<div id="gate-page" class="page-full">
+  <div class="page-head"><button id="btn-gate-cancel">取消返回</button><h2 id="gate-title">🎓 答题挑战</h2>
+  <span class="spacer"><span class="pill" id="gate-prog">答对 0 / 1</span></span></div>
+  <div id="gate-body"><div id="gate-q"></div><div id="gate-opts"></div><div id="gate-msg"></div>
+  <div class="gate-actions"><button id="btn-gate-skip" style="display:none">跳过挑战</button><button class="big" id="btn-gate-next" style="display:none">继续答题</button></div></div>
+</div>
+<div id="ach-page" class="page-full">
+  <div class="page-head"><button id="btn-ach-back">返回基地</button><h2>🏆 成就徽章</h2>
+  <span class="spacer"><span class="power-pill" id="ach-count">已获得 0</span></span></div>
+  <div id="ach-body"><div id="ach-grid"></div></div>
+</div>
+<div id="ach-pop"><div id="settle-card"><h2>🏆 成就达成！</h2><p id="ach-pop-body"></p>
+<button class="big" id="btn-ach-ok">收下徽章</button></div></div>
 <div id="rank-pop"><div id="settle-card">
   <h2 id="rank-pop-title">🎖️ 军衔晋升！</h2>
   <p id="rank-pop-body"></p>
@@ -1308,7 +1353,7 @@ function defaultGear(){ return {weapon:makeGear("weapon","N"),armor:makeGear("ar
 function gearStats(v){
   var out={atk:0,hp:0,crit:0};
   if(v&&v.gear) ["weapon","armor","charm"].forEach(function(sl){
-    var g=v.gear[sl]; if(g&&typeof g==="object"){ out.atk+=g.atk||0; out.hp+=g.hp||0; out.crit+=g.crit||0; } });
+    var g=v.gear[sl]; if(g&&typeof g==="object"){ var m=1+(g.enh||0)*0.25; out.atk+=(g.atk||0)*m; out.hp+=(g.hp||0)*m; out.crit+=(g.crit||0)+(g.enh||0); } });
   return out;
 }
 function commanderPower(v){
@@ -1369,6 +1414,14 @@ function sfx(name){
     else if(name==="win"){ [523,659,784,1046].forEach(function(f,i){ tone(f,0.34,"triangle",0.09,null,i*0.13); }); }
     else if(name==="right"){ tone(880,0.16,"sine",0.09); tone(1320,0.24,"sine",0.09,null,0.1); }
     else if(name==="wrong"){ tone(220,0.3,"sawtooth",0.06,150); }
+    else if(name==="wow"){ tone(520,0.16,"sine",0.09,980); tone(980,0.24,"sine",0.08,1320,0.12); }
+    else if(name==="go"){ [392,523,659].forEach(function(f,i){ tone(f,0.18,"square",0.045,null,i*0.08); }); }
+    else if(name==="horn"){ tone(262,0.42,"sawtooth",0.07); tone(392,0.42,"sawtooth",0.06,null,0.02); tone(523,0.55,"sawtooth",0.07,null,0.18); }
+    else if(name==="charge"){ tone(330,0.14,"square",0.05,660); tone(660,0.2,"square",0.05,880,0.12); }
+    else if(name==="kill"){ tone(900,0.12,"triangle",0.06,420); }
+    else if(name==="bossWarn"){ tone(196,0.3,"sawtooth",0.09); tone(196,0.3,"sawtooth",0.09,null,0.36); tone(147,0.5,"sawtooth",0.1,null,0.72); }
+    else if(name==="cannonSfx"){ tone(150,0.28,"sawtooth",0.08,55); }
+    else if(name==="heliSfx"){ tone(1100,0.08,"square",0.025,700); }
     else if(name==="rank"){ [784,988,1175,1568].forEach(function(f,i){ tone(f,0.36,"triangle",0.1,null,i*0.12); }); }
   }catch(e){}
 }
@@ -1383,7 +1436,8 @@ function defaultV1(){
     lastTick:Date.now(), wins:0, battles:0, eco:2, pin:"",
     progress:{main:[],dad:[],child:[]},
     settings:{quiz:true},
-    pool:{coin:0,star:0,dadCoin:0,childCoin:0,dadStar:0,childStar:0}
+    pool:{coin:0,star:0,dadCoin:0,childCoin:0,dadStar:0,childStar:0},
+    achievements:{}, quizRight:0, coupon:0, couponProg:0, enemiesSeen:{}, skin:"green", gachaCount:0, donateCount:0
   };
 }
 function fmt(n){ n=Math.floor(n||0);
@@ -1424,6 +1478,10 @@ function normalizeV1(raw){
   if (raw.pool && typeof raw.pool==="object")
     ["coin","star","dadCoin","childCoin","dadStar","childStar"].forEach(function(k){
       if (typeof raw.pool[k]==="number") d.pool[k]=Math.max(0,raw.pool[k]); });
+  if (raw.achievements&&typeof raw.achievements==="object") d.achievements=raw.achievements;
+  ["quizRight","coupon","couponProg","gachaCount","donateCount"].forEach(function(k){ if(typeof raw[k]==="number") d[k]=Math.max(0,Math.floor(raw[k])); });
+  if (raw.enemiesSeen&&typeof raw.enemiesSeen==="object") d.enemiesSeen=raw.enemiesSeen;
+  if (typeof raw.skin==="string") d.skin=raw.skin;
   if (typeof raw.wins==="number") d.wins=raw.wins;
   if (typeof raw.battles==="number") d.battles=raw.battles;
   return d;
@@ -1651,8 +1709,10 @@ function renderBase(player){
   });
   html+='</div>';
   /* 指挥官不占建筑格，在格子间空地自动巡视 */
+  var sk=skinOf(v);
   html+='<div class="commander" id="patrol" style="left:'+patrolPos.x+'%;top:'+patrolPos.y+'%">'
-      +'<div class="face">'+(player==="dad"?"🎖️":"🌟")+"</div><small>"
+      +'<div class="patrol-say"></div>'
+      +'<div class="face" style="background:radial-gradient(circle,'+sk.color+'cc,transparent 72%);box-shadow:0 0 18px '+sk.color+'">'+sk.icon+"</div><small>"
       +(player==="dad"?"爸爸":"铭阳")+" · "+rankOf(v).name+"</small></div>";
   half.innerHTML=html;
   if(mine){
@@ -1765,6 +1825,8 @@ function renderAll(){
   $("btn-battle").style.display = observing ? "none" : "";
   $("btn-cards").style.display = observing ? "none" : "";
   $("btn-pool").style.display = observing ? "none" : "";
+  $("btn-achieve").style.display = observing ? "none" : "";
+  if(state.loggedIn && !$("battle").classList.contains("open")) setBgm("base");
   $("btn-parent").style.display = (state.loggedIn && state.me==="dad" && !observing) ? "" : "none";
   $("btn-sound").textContent = soundOn() ? "🔊" : "🔇";
   if($("chapter")&&$("chapter").classList.contains("open")) renderChapter();
@@ -1777,17 +1839,28 @@ function buildOrUpgrade(k){
   if(k!=="hq" && lv+1>(v.buildings.hq||1)+1){ toast("⚠️ 先升级指挥部，才能把建筑升得更高"); return; }
   var cost=buildCost(k,lv+1);
   if(!canAfford(v,cost)){ toast("资源不够，等自动产出或打一关赚军费"); return; }
-  pay(v,cost); v.buildings[k]=lv+1;
-  toast("🎉 "+b.name+(lv===0?"建造完成":"升到 Lv."+(lv+1))+"！对方马上能看到");
-  saveMine(true); renderAll();
+  var need=k==="hq"?3:(k==="farm"||k==="quarry"||k==="lumber"||k==="vault")?2:1;
+  quizGate(need,"🏗️ "+b.name+(lv===0?"建造":"升级")+"挑战",function(){
+    if(!canAfford(v,cost)){ toast("资源不够了"); renderAll(); return; }
+    pay(v,cost); v.buildings[k]=lv+1;
+    toast("🎉 "+b.name+(lv===0?"建造完成":"升到 Lv."+(lv+1))+"！对方马上能看到"); sfx("go");
+    saveMine(true); renderAll(); checkAchievements();
+  });
 }
 function recruit(t){
   var v=state.mine, def=TROOPS[t];
   if(cardCount(v,t)<=0){ toast("🎴 还没抽到「"+def.name+"」卡，先去图鉴抽卡解锁"); return; }
   if(!canAfford(v,def.cost)){ toast("资源不够招募"+def.name); return; }
-  pay(v,def.cost); v.troops[t]=(v.troops[t]||0)+1;
-  toast(def.icon+" "+def.name+"加入部队！现有 ×"+v.troops[t]);
-  saveMine(true); renderAll();
+  var doRecruit=function(){
+    if(!canAfford(v,def.cost)){ toast("资源不够招募"+def.name); return; }
+    pay(v,def.cost); v.troops[t]=(v.troops[t]||0)+1;
+    toast(def.icon+" "+def.name+"加入部队！现有 ×"+v.troops[t]); sfx("charge");
+    saveMine(true); renderAll();
+    if($("cards-page").classList.contains("open")) renderCards();
+  };
+  if(["sniper","tank","artillery","heli"].indexOf(t)>=0)
+    quizGate(1,"🪖 招募"+def.name+"挑战",doRecruit);
+  else doRecruit();
 }
 /* ===== 首页密码登录 ===== */
 function pinHash(player,pin){
@@ -2041,8 +2114,14 @@ function renderChapterDetail(){
 }
 function startLevel(line,idx){
   var practice = line==="main" && (state.localMode || !otherOnline());
+  var def=levelDef(line,idx);
   closeChapter();
-  startBattle({line:line,idx:idx,practice:practice});
+  if(def.boss){
+    quizGate(2,"👑 Boss 战前挑战",function(){
+      toast("🔥 战前增益：全队攻击 +30%！"); sfx("horn");
+      startBattle({line:line,idx:idx,practice:practice,atkBonus:1.3});
+    },function(){ startBattle({line:line,idx:idx,practice:practice}); });
+  } else startBattle({line:line,idx:idx,practice:practice});
 }
 
 /* ===== 战斗：章节关卡防守 ===== */
@@ -2093,6 +2172,7 @@ function startBattle(level){
     spawnQueue:[], spawnT:0, cmd:"hold", speed:1, shake:0, hasteUntil:0,
     skillCd:{boom:0,haste:0}, kills:0, joy:null, keys:{}
   };
+  if(level.atkBonus){ B.hero.dmg*=level.atkBonus; B.troops.forEach(function(u){ u.dmg*=level.atkBonus; }); }
   fitLogic();
   /* 按全屏逻辑尺寸重新锚定防线/塔/部队/英雄：营地在下方，敌人只从上方来 */
   B.hero.x=LW/2; B.hero.y=frontY()+6;
@@ -2102,6 +2182,7 @@ function startBattle(level){
     b.classList.toggle("on",b.getAttribute("data-cmd")==="hold"); });
   document.querySelectorAll("#speed-switch button").forEach(function(b){
     b.classList.toggle("on",b.getAttribute("data-speed")==="1"); });
+  setBgm("battle"); sfx("charge");
   document.body.classList.add("battle-open");
   $("battle").classList.add("open");
   $("settle").classList.remove("open");
@@ -2149,7 +2230,9 @@ function relayoutTroops(snap){
 }
 var ENEMY={
   inf:  {icon:"👾",hp:7000,  dmg:800, speed:58,range:40,rate:1,  r:18,reward:600},
+  fast: {icon:"💨",hp:5200,  dmg:700, speed:104,range:38,rate:0.8,r:16,reward:900},
   armor:{icon:"🚙",hp:22500, dmg:1800,speed:40,range:52,rate:1.4,r:26,reward:1600},
+  heavy:{icon:"🦏",hp:52000, dmg:2800,speed:30,range:56,rate:1.6,r:32,reward:3200},
   boss: {icon:"🦖",hp:145000,dmg:5500,speed:27,range:76,rate:1.8,r:48,reward:12000}
 };
 function buildWaves(def){
@@ -2165,7 +2248,9 @@ function buildWaves(def){
       for(var lane=0;lane<def.routes;lane++){
         var n=Math.max(3,Math.round((6+w*1.8)*def.countScale/Math.sqrt(def.routes)));
         list.push(["inf",lane,n]);
+        if(w>=1&&lane===(w+1)%def.routes) list.push(["fast",lane,Math.max(2,Math.round(3*def.countScale))]);
         if(w>=2&&lane===w%def.routes) list.push(["armor",lane,Math.max(1,Math.round((w-1)*def.countScale))]);
+        if(w>=3&&lane===(w+2)%def.routes) list.push(["heavy",lane,1]);
       }
     }
     var label = last&&def.boss ? "⚠️ 最终波 · 巨型坦克 Boss！"
@@ -2186,10 +2271,14 @@ function nextWave(){
   B.spawnT=0; B.phase="fight";
   $("wave-txt").textContent=CHAPTERS[B.def.chapter].icon+"第"+(B.def.inChapter+1)+"关 · "+B.wave+"/"+B.waves.length+"波";
   var bn=$("wave-banner"); bn.textContent=w.label; bn.classList.add("show");
+  if(w.label.indexOf("Boss")>=0) sfx("bossWarn"); else if(B.wave>1) sfx("go");
   setTimeout(function(){ bn.classList.remove("show"); },1900);
 }
 function spawnEnemy(kind,lane){
   var d=ENEMY[kind], scale=(1+(B.wave-1)*0.12)*B.def.hpScale;
+  if(state.mine){ if(!state.mine.enemiesSeen) state.mine.enemiesSeen={};
+    var seenKey=(kind==="boss"&&B.def.finalBoss)?"final":kind;
+    state.mine.enemiesSeen[seenKey]=(state.mine.enemiesSeen[seenKey]||0)+1; }
   var x=laneX(lane,B.def.routes)+(Math.random()-0.5)*54, y=-34;
   B.enemies.push({kind:kind,x:x,y:y,hp:d.hp*scale,maxHp:d.hp*scale,dmg:d.dmg,speed:d.speed*(0.9+Math.random()*0.25)*(LH>700?1.4:1),
                   range:d.range,rate:d.rate,cd:0,r:d.r,reward:d.reward,flash:0});
@@ -2201,7 +2290,7 @@ function nearestEnemy(x,y,maxR){
   return best;
 }
 function shoot(from,target,dmg,color,speed,splash,critRate){
-  sfx("shoot");
+  sfx(from&&from.kind==="artillery"?"cannonSfx":from&&from.kind==="heli"?"heliSfx":"shoot");
   var crit=Math.random()*100<(critRate||8);
   B.shots.push({x:from.x,y:from.y-8,target:target,dmg:crit?Math.round(dmg*2.6):dmg,crit:crit,
                 color:crit?"#ffe27a":color,speed:speed||520,splash:splash||0});
@@ -2219,6 +2308,7 @@ function damageEnemy(e,dmg,crit){
     e.dead=true; B.kills++;
     burst(e.x,e.y,e.kind==="boss"?"#ffb84d":"#ff8a7a",e.kind==="boss"?52:16);
     floatText(e.x,e.y-24,"🪙+"+fmt(e.reward),"#ffd968",20);
+    sfx(e.kind==="boss"?"horn":"kill");
     if(e.kind==="boss"){ sfx("boom"); B.shake=Math.min(B.shake+5,7); floatText(e.x,e.y-52,"💥 Boss 击破！","#ffb84d"); }
   }
 }
@@ -2391,7 +2481,7 @@ function endBattle(win,retreat){
     if(!Array.isArray(v.bag)) v.bag=[];
     v.bag.push(drop);
   }
-  saveMine(true); renderAll();
+  saveMine(true); renderAll(); checkAchievements();
   $("settle-title").textContent=win?("🏆 "+def.name+" 守住了！"):retreat?"🏳️ 已撤退回营":"💪 防线被突破";
   $("settle-body").innerHTML=(win
     ? '<span style="font-size:34px;color:#ffd968">'+"★".repeat(stars)+"☆".repeat(3-stars)+"</span><br>"
@@ -2495,10 +2585,13 @@ function drawBattle(){
     ctx.fillText("💫",hero.x,hero.y);
     ctx.font="bold 15px sans-serif"; ctx.fillStyle="#ff9aa8";
     ctx.fillText("复活 "+Math.ceil(hero.dead),hero.x,hero.y+30);
-  } else drawUnit(hero,state.me==="dad"?"🎖️":"🌟",58,true);
+  } else { var sk2=skinOf(state.mine);
+    ctx.strokeStyle=sk2.color; ctx.lineWidth=4; ctx.shadowColor=sk2.color; ctx.shadowBlur=14;
+    ctx.beginPath(); ctx.arc(hero.x,hero.y,36,0,Math.PI*2); ctx.stroke(); ctx.shadowBlur=0;
+    drawUnit(hero,sk2.icon,58,true); }
   /* 敌人 */
   B.enemies.forEach(function(e){
-    var size=e.kind==="boss"?112:e.kind==="armor"?60:44;
+    var size=e.kind==="boss"?112:e.kind==="heavy"?72:e.kind==="armor"?60:e.kind==="fast"?40:44;
     ctx.font=size+"px serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
     if(e.flash>0){ ctx.shadowColor="#fff"; ctx.shadowBlur=18; }
     ctx.fillText(ENEMY[e.kind].icon,e.x,e.y); ctx.shadowBlur=0;
@@ -2650,21 +2743,60 @@ function renderGearCards(v){
     +'<span class="chip">装备图鉴 '+got+'/12</span></div>'
     +'<div class="d-row d-chips"><span class="chip">⚔️ 攻击+'+fmt(t.atk)+'</span>'
     +'<span class="chip">❤️ 生命+'+fmt(t.hp)+'</span><span class="chip">💥 暴击+'+t.crit+'%</span></div>'
-    +'<div class="d-row d-stars">属性为同稀有度典型值，实际掉落有浮动，越稀有越强！</div></div>'
+    +'<div class="d-row d-stars">越稀有越强，强化还能更强！</div></div>'
     +'<button class="big" id="btn-goto-gear">🛡️ 去换装备</button>';
   $("btn-goto-gear").onclick=function(){ closeCards(); openGear(); };
+}
+
+var enemySel="inf";
+function renderEnemyCards(v){
+  var seen=v.enemiesSeen||{}, got=0;
+  $("card-grid").classList.add("gear-mode");
+  $("card-grid").innerHTML=ENEMY_CATALOG.map(function(e){
+    var n=seen[e.kind]||0; if(n>0) got++;
+    var d=ENEMY[e.kind==="final"?"boss":e.kind];
+    return '<div class="ucard rar-'+e.rar+(n>0?"":" locked")+(enemySel===e.kind?" sel":"")+'" data-enemy-card="'+e.kind+'">'
+      +'<span class="rar">'+e.rar+'</span>'+(n>0?'<span class="cnt">×'+fmt(n)+'</span>':"")
+      +'<div class="disc">'+(n>0?e.icon:"❔")+'</div><div class="cname">'+(n>0?e.name:"？？？")+'</div>'
+      +'<div class="cstars">'+(n>0?"已遭遇":"未遭遇")+'</div>'
+      +'<div class="cpow"><span>❤️ '+fmt(d.hp)+'</span><span>⚔️ '+fmt(d.dmg)+'</span></div></div>';
+  }).join("");
+  document.querySelectorAll("#card-grid .ucard").forEach(function(el){
+    el.onclick=function(){ enemySel=el.getAttribute("data-enemy-card"); renderCards(); };
+  });
+  var e=ENEMY_CATALOG.filter(function(x){return x.kind===enemySel;})[0]||ENEMY_CATALOG[0];
+  var n=seen[e.kind]||0, d=ENEMY[e.kind==="final"?"boss":e.kind];
+  $("card-detail").innerHTML='<div class="info">'
+    +'<div class="d-row"><b>'+e.icon+" "+e.name+'</b><span class="chip">'+e.rar+' 敌人</span>'
+    +'<span class="chip">'+(n>0?"已遭遇 ×"+fmt(n):"🔒 还没遇到")+'</span><span class="chip">敌人图鉴 '+got+'/6</span></div>'
+    +'<div class="d-row d-chips"><span class="chip">❤️ 生命 '+fmt(d.hp)+'</span><span class="chip">⚔️ 攻击 '+fmt(d.dmg)+'</span>'
+    +'<span class="chip">🪙 击破 +'+fmt(d.reward)+'</span></div>'
+    +'<div class="d-row d-stars">'+e.desc+'</div></div>'
+    +'<button class="big" id="btn-enemy-go">⚔️ 出征防守</button>';
+  $("btn-enemy-go").onclick=function(){ closeCards(); openChapter(); };
 }
 function renderCards(){
   var v=state.mine; if(!v) return;
   $("tab-troops").classList.toggle("on",cardTab==="troops");
   $("tab-gear").classList.toggle("on",cardTab==="gear");
+  $("tab-enemy").classList.toggle("on",cardTab==="enemy");
+  var tenCost=(v.coupon||0)>0?90:180;
+  $("btn-gacha-10").textContent="⭐ 十连 "+tenCost+((v.coupon||0)>0?" 🎟️券×"+v.coupon:"");
+  if(cardTab==="enemy"){
+    $("cards-power").textContent="🔥 总战力 "+fmt(totalPower(v));
+    $("cards-star").textContent="⭐ "+fmt(v.res.star);
+    renderEnemyCards(v);
+    $("btn-gacha-1").disabled=(v.res.star||0)<20;
+    $("btn-gacha-10").disabled=(v.res.star||0)<tenCost;
+    return;
+  }
   $("card-grid").classList.toggle("gear-mode",cardTab==="gear");
   if(cardTab==="gear"){
     $("cards-power").textContent="🔥 总战力 "+fmt(totalPower(v));
     $("cards-star").textContent="⭐ "+fmt(v.res.star);
     renderGearCards(v);
     $("btn-gacha-1").disabled=(v.res.star||0)<20;
-    $("btn-gacha-10").disabled=(v.res.star||0)<180;
+    $("btn-gacha-10").disabled=(v.res.star||0)<tenCost;
     return;
   }
   $("cards-power").textContent="🔥 总战力 "+fmt(totalPower(v));
@@ -2693,12 +2825,12 @@ function renderCards(){
   if(rb){ rb.disabled=!canAfford(v,def.cost);
     rb.onclick=function(){ recruit(k); renderCards(); }; }
   $("btn-gacha-1").disabled=(v.res.star||0)<20;
-  $("btn-gacha-10").disabled=(v.res.star||0)<180;
+  $("btn-gacha-10").disabled=(v.res.star||0)<tenCost;
 }
 function doGacha(n){
-  var v=state.mine, cost=n===10?180:20;
+  var v=state.mine, useCoupon=n===10&&(v.coupon||0)>0, cost=n===10?(useCoupon?90:180):20;
   if((v.res.star||0)<cost){ toast("⭐ 星辉不够，打关卡赚星辉再来抽"); return; }
-  v.res.star-=cost;
+  v.res.star-=cost; if(useCoupon) v.coupon--; v.gachaCount=(v.gachaCount||0)+n;
   if(!v.cards) v.cards={};
   if(!Array.isArray(v.bag)) v.bag=[];
   var results=[], hasSR=false;
@@ -2720,7 +2852,7 @@ function doGacha(n){
   });
   if(n===10&&!gearDrops.length) gearDrops.push(makeGear());
   gearDrops.forEach(function(g){ v.bag.push(g); results.push({type:"gear",gear:g}); });
-  saveMine(true); renderAll(); renderCards(); sfx("gacha");
+  saveMine(true); renderAll(); renderCards(); sfx("gacha"); checkAchievements();
   var hasSSR=results.some(function(r){return r.type==="card"&&CARDS[r.kind].rar==="SSR";});
   $("gacha-title").textContent=hasSSR?"🌟 SSR 传说部队降临！":n===10?"🎉 十连抽结果":"🎉 抽卡结果";
   $("gacha-result").classList.toggle("ssr-flash",hasSSR);
@@ -2749,18 +2881,34 @@ function openGear(){
 }
 function closeGear(){ $("gear-page").classList.remove("open"); renderAll(); }
 function gearStatText(g){
-  return "<span>⚔️ 攻击+"+fmt(g.atk)+"</span><span>❤️ 生命+"+fmt(g.hp)+"</span><span>💥 暴击+"+g.crit+"%</span>";
+  var m=1+(g.enh||0)*0.25;
+  return "<span>⚔️ 攻击+"+fmt((g.atk||0)*m)+"</span><span>❤️ 生命+"+fmt((g.hp||0)*m)+"</span><span>💥 暴击+"+((g.crit||0)+(g.enh||0))+"%</span>"
+    +((g.enh||0)>0?"<span>🔨 强化+"+g.enh+"</span>":"");
 }
 function renderGear(){
   var v=state.mine; if(!v) return;
   $("gear-power").textContent="🔥 指挥官战力 "+fmt(commanderPower(v));
   $("gear-star").textContent="⭐ "+fmt(v.res.star);
   $("gear-slots").innerHTML=["weapon","armor","charm"].map(function(sl){
-    var g=v.gear[sl];
-    return '<div class="gear-slot rar-'+g.rar+'"><div class="gslot-name">'+GEAR_SLOTS[sl]+" · "+g.rar+'</div>'
+    var g=v.gear[sl], enh=g.enh||0, ecost=30*(enh+1);
+    return '<div class="gear-slot rar-'+g.rar+'"><div class="gslot-name">'+GEAR_SLOTS[sl]+" · "+g.rar+(enh>0?" · 强化+"+enh:"")+'</div>'
       +'<div class="gicon">'+g.icon+'</div><div class="gname">'+g.name+'</div>'
-      +'<div class="gstat">'+gearStatText(g)+'</div></div>';
-  }).join("");
+      +'<div class="gstat">'+gearStatText(g)+'</div>'
+      +'<div class="row"><button data-enhance="'+sl+'" '+(enh>=10||(v.res.star||0)<ecost?"disabled":"")+'>🔨 强化装备 '+(enh>=10?"已满":"⭐"+ecost)+'</button></div></div>';
+  }).join("")
+  +'<div class="gear-slot" style="grid-column:1/-1"><div class="gslot-name">🎨 指挥官皮肤（军衔解锁）</div><div class="skin-row">'
+  +SKINS.map(function(sk){
+      var un=rankOf(v).idx>=sk.rank, on=(v.skin||"green")===sk.id;
+      return '<button class="skin-btn'+(on?" on":"")+'" data-skin="'+sk.id+'" '+(un?"":"disabled")+' style="border-color:'+sk.color+'">'
+        +sk.icon+"<br>"+sk.name+"<br><small>"+(on?"穿戴中":un?"点击穿戴":RANKS[sk.rank][0]+"解锁")+"</small></button>";
+    }).join("")+'</div></div>';
+  document.querySelectorAll("#gear-slots [data-enhance]").forEach(function(b){
+    b.onclick=function(){ enhanceGear(b.getAttribute("data-enhance")); };
+  });
+  document.querySelectorAll("#gear-slots [data-skin]").forEach(function(b){
+    b.onclick=function(){ v.skin=b.getAttribute("data-skin"); saveMine(true); renderAll(); renderGear();
+      toast("🎨 已换上"+skinOf(v).name+"，对方观察基地能看到！"); sfx("wow"); };
+  });
   var bag=Array.isArray(v.bag)?v.bag:[];
   $("bag-list").innerHTML=bag.length?bag.map(function(g,i){
     var cur=v.gear[g.slot], better=(g.atk+g.hp/4)>(cur.atk+cur.hp/4);
@@ -2776,6 +2924,19 @@ function renderGear(){
   });
   document.querySelectorAll("#bag-list [data-sell]").forEach(function(b){
     b.onclick=function(){ decomposeGear(+b.getAttribute("data-sell")); };
+  });
+}
+
+function enhanceGear(sl){
+  var v=state.mine, g=v.gear[sl]; if(!g) return;
+  var enh=g.enh||0, cost=30*(enh+1);
+  if(enh>=10){ toast("🔨 已强化满级 +10"); return; }
+  if((v.res.star||0)<cost){ toast("⭐ 星辉不够强化"); return; }
+  quizGate(1,"🔨 装备强化挑战",function(){
+    if((v.res.star||0)<cost){ toast("⭐ 星辉不够强化"); return; }
+    v.res.star-=cost; g.enh=enh+1;
+    toast("🔨 "+g.name+" 强化到 +"+g.enh+"，属性大涨！"); sfx("horn");
+    saveMine(true); renderAll(); renderGear();
   });
 }
 function equipFromBag(i){
@@ -2924,7 +3085,7 @@ function answerQuiz(btn,choice){
     else b.classList.add("dim");
   });
   if(ok){
-    quiz.streak++; quiz.right++;
+    quiz.streak++; quiz.right++; noteQuizRight();
     var star=Math.round((3+Math.min(5,quiz.streak))*(1+lv*0.2));
     var coin=Math.round((3000+quiz.streak*1000)*(1+lv*0.2));
     v.res.star+=star; v.res.coin+=coin; quiz.starGot+=star; quiz.coinGot+=coin;
@@ -2938,7 +3099,7 @@ function answerQuiz(btn,choice){
       +(quiz.cur.exp?" "+quiz.cur.exp:"记住它下次就对啦。");
   }
   $("quiz-streak").textContent="🔥 连对 "+quiz.streak;
-  saveMine(true); renderResources();
+  saveMine(true); renderResources(); checkAchievements();
   var nb=$("btn-quiz-next");
   nb.textContent=quiz.n>=10?"查看成绩":"继续答题";
   nb.style.display="";
@@ -2990,18 +3151,25 @@ function renderPool(){
 function donate(res,amt){
   var v=state.mine;
   if((v.res[res]||0)<amt){ toast("资源不够，先攒一攒"); return; }
+  quizGate(1,"🏦 捐赠翻倍挑战",function(){ doDonate(res,amt,2); },
+    function(){ doDonate(res,amt,1); });
+}
+function doDonate(res,amt,mul){
+  var v=state.mine;
+  if((v.res[res]||0)<amt){ toast("资源不够，先攒一攒"); return; }
   var before=poolLevel(poolMerged());
-  v.res[res]-=amt;
+  v.res[res]-=amt; v.donateCount=(v.donateCount||0)+1;
   if(!v.pool) v.pool={coin:0,star:0,dadCoin:0,childCoin:0,dadStar:0,childStar:0};
   var merged=poolMerged();
   ["coin","star","dadCoin","childCoin","dadStar","childStar"].forEach(function(k){
     v.pool[k]=Math.max(v.pool[k]||0,merged[k]||0); });
-  v.pool[res]+=amt;
-  v.pool[state.me+(res==="coin"?"Coin":"Star")]+=amt;
+  v.pool[res]+=amt*mul;
+  v.pool[state.me+(res==="coin"?"Coin":"Star")]+=amt*mul;
   saveMine(true); renderAll(); renderPool();
   var after=poolLevel(poolMerged());
   if(after>before){ sfx("rank"); toast("🛡️ 共同防线升到 Lv."+after+"！营地血量和塔火力大涨！"); }
-  else toast("🎁 已捐 "+(res==="coin"?"🪙":"⭐")+fmt(amt)+" 进共同池，父子同心！");
+  else toast("🎁 已捐 "+(res==="coin"?"🪙":"⭐")+fmt(amt)+(mul>1?"，答题翻倍贡献 "+fmt(amt*mul):"")+" 进共同池，父子同心！");
+  checkAchievements();
 }
 
 /* ===== 家长设置（爸爸密码验证） ===== */
@@ -3152,6 +3320,165 @@ async function clearRecord(player){
   toast("🧹 已清除"+(player==="dad"?"爸爸":"铭阳")+"的关卡记录");
 }
 
+
+/* ===== 本轮：答题门槛/成就/敌人图鉴/皮肤/BGM/讲重点 ===== */
+var SKINS=[
+ {id:"green",name:"丛林绿装",icon:"🪖",color:"#3fae5a",rank:0},
+ {id:"blue",name:"深海蓝装",icon:"🧢",color:"#3d8bff",rank:2},
+ {id:"purple",name:"星穹紫装",icon:"🔮",color:"#a86bff",rank:5},
+ {id:"gold",name:"将军金装",icon:"🌟",color:"#ffb84d",rank:6},
+ {id:"star",name:"双子星装",icon:"👑",color:"#ff5aa8",rank:8}
+];
+function skinOf(v){ var id=(v&&v.skin)||"green"; return SKINS.filter(function(x){return x.id===id;})[0]||SKINS[0]; }
+var ENEMY_CATALOG=[
+ {kind:"inf",name:"杂兵怪",icon:"👾",rar:"N",desc:"数量最多，成群来袭"},
+ {kind:"fast",name:"疾风怪",icon:"💨",rar:"R",desc:"跑得飞快，专冲防线"},
+ {kind:"armor",name:"装甲怪",icon:"🚙",rar:"R",desc:"皮糙肉厚，炮塔克制"},
+ {kind:"heavy",name:"重甲怪",icon:"🦏",rar:"SR",desc:"血量惊人，集火打它"},
+ {kind:"boss",name:"巨型坦克",icon:"🦖",rar:"SSR",desc:"每章末关的大家伙"},
+ {kind:"final",name:"终极机甲",icon:"🤖",rar:"SSR",desc:"第五章最终 Boss"}
+];
+var ACHIEVEMENTS=[
+ {id:"firstWin",icon:"🏆",name:"首战告捷",desc:"赢得第一场战斗",test:function(v){return (v.wins||0)>=1;}},
+ {id:"win10",icon:"⚔️",name:"常胜将军",desc:"累计胜利 10 场",test:function(v){return (v.wins||0)>=10;}},
+ {id:"win50",icon:"👑",name:"百战之师",desc:"累计胜利 50 场",test:function(v){return (v.wins||0)>=50;}},
+ {id:"ssr",icon:"🚁",name:"空中霸主",desc:"抽到 SSR 直升机卡",test:function(v){return cardCount(v,"heli")>0;}},
+ {id:"collect9",icon:"🎴",name:"部队集结",desc:"集齐 9 种部队卡",test:function(v){return collectedCount(v)>=9;}},
+ {id:"gearSSR",icon:"💎",name:"神装在手",desc:"获得任意 SSR 装备",test:function(v){return ["weapon","armor","charm"].some(function(sl){return gearOwned(v,sl,"SSR").n>0;});}},
+ {id:"quiz100",icon:"🎓",name:"答题小状元",desc:"累计答对 100 题",test:function(v){return (v.quizRight||0)>=100;}},
+ {id:"quiz30",icon:"📚",name:"勤学苦练",desc:"累计答对 30 题",test:function(v){return (v.quizRight||0)>=30;}},
+ {id:"chapter1",icon:"🌿",name:"草原守护者",desc:"通关第一章主线",test:function(v){return v.progress&&v.progress.main&&v.progress.main[9]>0;}},
+ {id:"allChapter",icon:"🌆",name:"五章全通关",desc:"通关全部五章主线",test:function(v){return v.progress&&v.progress.main&&[9,19,29,39,49].every(function(i){return v.progress.main[i]>0;});}},
+ {id:"stars100",icon:"⭐",name:"星光闪耀",desc:"累计获得 100 颗星",test:function(v){return totalStars(v)>=100;}},
+ {id:"general",icon:"🎖️",name:"晋升上将",desc:"军衔达到上将",test:function(v){return rankOf(v).idx>=8;}},
+ {id:"hq5",icon:"🏛️",name:"固若金汤",desc:"指挥部升到 5 级",test:function(v){return (v.buildings.hq||0)>=5;}},
+ {id:"pool10",icon:"🏦",name:"父子同心",desc:"共同防线达到 Lv.10",test:function(v){return poolLevel(poolMerged())>=10;}},
+ {id:"gacha10",icon:"🎰",name:"抽卡达人",desc:"累计抽卡 10 次",test:function(v){return (v.gachaCount||0)>=10;}},
+ {id:"bossKill",icon:"🦖",name:"屠龙勇士",desc:"击败一次 Boss",test:function(v){return v.enemiesSeen&&((v.enemiesSeen.boss||0)>0||(v.enemiesSeen.final||0)>0);}}
+];
+var achQueue=[], achChecking=false;
+function checkAchievements(){
+  var v=state.mine; if(!v||achChecking) return; achChecking=true;
+  if(!v.achievements) v.achievements={};
+  var changed=false;
+  ACHIEVEMENTS.forEach(function(a){
+    if(!v.achievements[a.id]){ try{ if(a.test(v)){ v.achievements[a.id]=Date.now(); achQueue.push(a); changed=true; } }catch(e){} }
+  });
+  achChecking=false;
+  if(changed){ saveMine(true); showNextAchievement(); }
+}
+function showNextAchievement(){
+  if($("ach-pop").classList.contains("open")||!achQueue.length) return;
+  var a=achQueue.shift();
+  $("ach-pop-body").innerHTML='<span style="font-size:54px">'+a.icon+'</span><br><b style="font-size:24px;color:#ffd968">'+a.name+'</b><br>'+a.desc;
+  $("ach-pop").classList.add("open"); sfx("horn");
+}
+function openAchievements(){
+  if(!state.loggedIn||!state.mine){ toast("先登录自己的基地"); return; }
+  checkAchievements(); renderAchievements(); $("ach-page").classList.add("open");
+}
+function renderAchievements(){
+  var v=state.mine, got=0;
+  $("ach-grid").innerHTML=ACHIEVEMENTS.map(function(a){
+    var has=v.achievements&&v.achievements[a.id]; if(has) got++;
+    return '<div class="ach-card'+(has?"":" locked")+'"><div class="aic">'+(has?a.icon:"❔")+'</div><b>'+a.name+'</b><small>'+a.desc+'</small><small>'+(has?"✅ 已获得":"🔒 未获得")+'</small></div>';
+  }).join("");
+  $("ach-count").textContent="已获得 "+got+" / "+ACHIEVEMENTS.length;
+}
+function noteQuizRight(){
+  var v=state.mine; if(!v) return;
+  v.quizRight=(v.quizRight||0)+1;
+  v.couponProg=(v.couponProg||0)+1;
+  if(v.couponProg>=3){ v.couponProg=0; v.coupon=Math.min(9,(v.coupon||0)+1);
+    setTimeout(function(){ toast("🎟️ 答对 3 题，获得抽卡折扣券！十连半价"); sfx("wow"); },350); }
+}
+/* 通用答题门槛：答错不扣任何东西，换题继续；家长关答题直接放行 */
+var gate=null;
+function quizGate(need,title,onDone,onSkip){
+  if(!quizEnabled()){ onDone(); return; }
+  gate={need:need,got:0,title:title,onDone:onDone,onSkip:onSkip||null,cur:null,answered:false,used:{}};
+  $("gate-title").textContent=title;
+  $("gate-page").classList.add("open");
+  $("btn-gate-skip").style.display=onSkip?"":"none";
+  gateNext();
+}
+function gateNext(){
+  if(!gate) return;
+  gate.answered=false;
+  var savedQuiz=quiz; quiz={used:gate.used};
+  gate.cur=makeQuestion(); gate.used=quiz.used; quiz=savedQuiz;
+  $("gate-prog").textContent="答对 "+gate.got+" / "+gate.need;
+  $("gate-q").innerHTML="<small>"+gate.cur.subject+"</small>"+escHtml(gate.cur.q);
+  $("gate-msg").textContent="答对 "+gate.need+" 题即可，答错不扣东西，换题继续！";
+  $("btn-gate-next").style.display="none";
+  var box=$("gate-opts"); box.innerHTML="";
+  gate.cur.opts.forEach(function(o){
+    var b=document.createElement("button"); b.textContent=o;
+    b.onclick=function(){ gateAnswer(b,o); }; box.appendChild(b);
+  });
+}
+function gateAnswer(btn,choice){
+  if(!gate||gate.answered) return; gate.answered=true;
+  var ok=choice===gate.cur.ans;
+  document.querySelectorAll("#gate-opts button").forEach(function(b){
+    b.disabled=true;
+    if(b.textContent===gate.cur.ans) b.classList.add("right");
+    else if(b===btn) b.classList.add("wrong"); else b.classList.add("dim");
+  });
+  if(ok){ gate.got++; noteQuizRight(); sfx("right"); }
+  else sfx("wrong");
+  $("gate-prog").textContent="答对 "+gate.got+" / "+gate.need;
+  $("gate-msg").textContent=ok?("🎉 答对啦！"+(gate.cur.exp||""))
+    :("💪 差一点，正确答案是「"+gate.cur.ans+"」。"+(gate.cur.exp||"换一题继续！"));
+  saveMine(true);
+  var nb=$("btn-gate-next");
+  nb.textContent=gate.got>=gate.need?"领取奖励":"继续答题";
+  nb.style.display="";
+}
+function gateFinish(){
+  var g=gate; gate=null; $("gate-page").classList.remove("open");
+  if(g) g.onDone();
+}
+/* BGM：WebAudio 合成，基地轻缓/战斗激烈，静音开关控制 */
+var bgmMode="", bgmStep=0, bgmTimer=null;
+function bgmNote(freq,dur,type,vol){
+  if(!soundOn()) return;
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+    if(!audioCtx) audioCtx=new AC();
+    if(audioCtx.state==="suspended") return; /* 等用户手势后再响 */
+    var t=audioCtx.currentTime, o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type=type||"triangle"; o.frequency.setValueAtTime(freq,t);
+    g.gain.setValueAtTime(vol||0.035,t); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t+dur+0.02);
+  }catch(e){}
+}
+function setBgm(mode){
+  if(bgmMode===mode) return; bgmMode=mode; bgmStep=0;
+  if(bgmTimer){ clearInterval(bgmTimer); bgmTimer=null; }
+  if(!mode) return;
+  var baseNotes=[262,330,392,494,587,494,392,330];
+  var battleNotes=[196,196,233,262,196,196,294,262,175,175,220,262,196,233,196,147];
+  bgmTimer=setInterval(function(){
+    if(!soundOn()||document.hidden) return;
+    if(bgmMode==="base"){ bgmNote(baseNotes[bgmStep%baseNotes.length],1.15,"triangle",0.028);
+      if(bgmStep%4===0) bgmNote(131,2.2,"sine",0.022); }
+    else if(bgmMode==="battle"){ bgmNote(battleNotes[bgmStep%battleNotes.length],0.34,"sawtooth",0.026);
+      if(bgmStep%2===0) bgmNote(65,0.22,"sine",0.07); if(bgmStep%8===7) bgmNote(784,0.2,"square",0.018); }
+    bgmStep++;
+  },mode==="battle"?300:620);
+}
+/* 指挥官巡逻讲重点：只讲不出题 */
+var PATROL_TIPS=["七八五十六，八八六十四！","apple 是苹果，banana 是香蕉！","床前明月光，疑是地上霜。","九九八十一，乘法口诀要记牢！","cat 是小猫，dog 是小狗！","一千米等于 1000 米哦。","春眠不觉晓，处处闻啼鸟。","六七四十二，七七四十九！","book 是书，pen 是钢笔！","两个半小时就是 150 分钟。","欲穷千里目，更上一层楼。","red 红色，blue 蓝色，green 绿色！","四九三十六，五九四十五！","一吨等于 1000 千克。","停车坐爱枫林晚，霜叶红于二月花。"];
+setInterval(function(){
+  var el=$("patrol"); if(!el||document.body.classList.contains("at-home")) return;
+  if(document.querySelector(".page-full.open")||$("chapter").classList.contains("open")) return;
+  var say=el.querySelector(".patrol-say"); if(!say) return;
+  say.textContent="💬 "+PATROL_TIPS[Math.floor(Math.random()*PATROL_TIPS.length)];
+  say.classList.add("show");
+  setTimeout(function(){ say.classList.remove("show"); },4200);
+},9000);
+
 /* ===== 绑定与启动 ===== */
 $("login-dad").onclick=function(){ openPin("dad"); };
 $("login-child").onclick=function(){ openPin("child"); };
@@ -3197,6 +3524,13 @@ $("btn-cards").onclick=openCards;
 $("btn-cards-back").onclick=closeCards;
 $("tab-troops").onclick=function(){ cardTab="troops"; renderCards(); };
 $("tab-gear").onclick=function(){ cardTab="gear"; renderCards(); };
+$("tab-enemy").onclick=function(){ cardTab="enemy"; renderCards(); };
+$("btn-achieve").onclick=openAchievements;
+$("btn-ach-back").onclick=function(){ $("ach-page").classList.remove("open"); renderAll(); };
+$("btn-ach-ok").onclick=function(){ $("ach-pop").classList.remove("open"); showNextAchievement(); };
+$("btn-gate-cancel").onclick=function(){ gate=null; $("gate-page").classList.remove("open"); renderAll(); };
+$("btn-gate-skip").onclick=function(){ var g=gate; gate=null; $("gate-page").classList.remove("open"); if(g&&g.onSkip) g.onSkip(); };
+$("btn-gate-next").onclick=function(){ if(gate&&gate.got>=gate.need) gateFinish(); else gateNext(); };
 $("btn-gear-back").onclick=closeGear;
 $("btn-gacha-1").onclick=function(){ doGacha(1); };
 $("btn-gacha-10").onclick=function(){ doGacha(10); };
@@ -3214,7 +3548,7 @@ $("btn-sound").onclick=function(){
   localStorage.setItem("fd-sound",on?"off":"on");
   $("btn-sound").textContent=on?"🔇":"🔊";
   toast(on?"🔇 音效已关闭":"🔊 音效已开启");
-  if(!on) sfx("right");
+  if(!on){ sfx("right"); var m=bgmMode; bgmMode=""; setBgm(m||"base"); }
 };
 $("btn-pause").onclick=function(){
   if(!B) return; B.paused=!B.paused;
@@ -3257,7 +3591,7 @@ function closeBattle(){
   $("retreat").classList.remove("open");
   document.body.classList.remove("battle-open");
   try{ if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function(){}); }catch(e){}
-  B=null; renderAll();
+  B=null; setBgm("base"); renderAll();
   if(state.connected) loadCamps(false);
 }
 $("btn-settle-ok").onclick=function(){ closeBattle(); openChapter(); };
