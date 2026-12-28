@@ -626,51 +626,57 @@
     .panel-btns button{ height:46px; }
   }
 
-  /* ===== 按钮系统 v3（gamedev-router→gamedev-game-ui-ux / game-ui-design）=====
-     造型语言：普通功能=斜切角军事牌；出征/主行动=红金盾形；返回=箭头形；
-     图标小钮=六边形；抽卡=星辉闪光牌；关卡节点/技能=圆形（保留）。
-     同档等宽等高、文案统一四字、容器网格排布，杜绝空白占位与大小不一。 */
-  button{ border-radius:0; box-shadow:none;
-    clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px);
-    filter:drop-shadow(0 2px 0 rgba(0,0,0,.5));
+  /* ===== 按钮系统 v4：统一长方形小圆角 =====
+     全部按钮同一种造型：长方形 + 小圆角弧度；同档等宽等高、文案四字、网格排布无空白。
+     普通按钮沉稳无特效；重要按钮（出征/开始战斗/抽卡/建造升级/结算确认等主行动）
+     加星辉流光扫过特效，颜色醒目区分。图标小钮为小圆角正方形。 */
+  button{ border-radius:8px !important; clip-path:none !important;
+    background:linear-gradient(180deg,#2b2766,#1a1650); border:1.5px solid rgba(201,162,39,.75);
+    color:#ffe9a8; box-shadow:0 2px 0 rgba(0,0,0,.45);
     display:inline-flex; align-items:center; justify-content:center; gap:5px;
     text-align:center; line-height:1.2; }
-  button:active{ transform:translateY(1px); filter:drop-shadow(0 1px 0 rgba(0,0,0,.5)) brightness(1.18); }
-  button:focus-visible{ outline:none; filter:drop-shadow(0 0 7px var(--gold-l)) brightness(1.25); }
-  /* 主行动：红金盾形（下尖） */
-  button.big{ border-radius:0; padding-bottom:16px;
-    clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 14px,100% calc(100% - 16px),50% 100%,0 calc(100% - 16px),0 14px);
-    background:linear-gradient(180deg,#a83a55,#6e1f38 60%,#57162c); border-color:#ffb84d;
-    filter:drop-shadow(0 3px 0 rgba(0,0,0,.55)) drop-shadow(0 0 9px rgba(255,150,60,.45)); }
-  /* 返回：箭头形 */
-  #btn-chapter-back,#btn-cards-back,#btn-gear-back,#btn-quiz-back,#btn-pool-back,#btn-parent-back,#btn-back{
-    clip-path:polygon(16px 0,100% 0,100% 100%,16px 100%,0 50%);
-    padding-left:22px; padding-right:12px; }
-  /* 图标小钮：六边形 */
-  #btn-sound,#btn-pause,#btn-overview-close{
-    clip-path:polygon(26% 0,74% 0,100% 50%,74% 100%,26% 100%,0 50%); padding:0; }
-  /* 抽卡：星辉闪光 */
-  #btn-gacha-1,#btn-gacha-10{ position:relative; overflow:hidden;
-    background:linear-gradient(115deg,#6e4a12,#a87a1e 35%,#ffd968 50%,#a87a1e 65%,#6e4a12);
-    background-size:220% 100%; color:#3a2400; border-color:#ffe27a;
-    animation:starShine 2.6s linear infinite; }
-  @keyframes starShine{ from{background-position:120% 0} to{background-position:-120% 0} }
+  button:active{ transform:translateY(1px); box-shadow:0 1px 0 rgba(0,0,0,.45); filter:brightness(1.15); }
+  button:focus-visible{ outline:2px solid var(--gold-l); outline-offset:2px; filter:none; }
+  button:disabled{ opacity:.38; filter:grayscale(.6); }
+  /* 重要按钮：星辉流光扫过 */
+  button.big, .panel-btns button:first-child{
+    position:relative; overflow:hidden; isolation:isolate;
+    background:linear-gradient(180deg,#a83a55,#6e1f38 60%,#57162c);
+    border-color:#ffb84d; color:#fff3d6;
+    box-shadow:0 2px 0 rgba(0,0,0,.5), 0 0 12px rgba(255,150,60,.35); }
+  button.big::after, .panel-btns button:first-child::after{
+    content:""; position:absolute; top:-20%; bottom:-20%; left:-70%; width:45%;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),rgba(255,217,104,.75),transparent);
+    transform:skewX(-22deg); pointer-events:none; z-index:1;
+    animation:btnShine 3s ease-in-out infinite; }
+  button.big:disabled::after, .panel-btns button:first-child:disabled::after{ animation:none; opacity:0; }
+  @keyframes btnShine{ 0%{left:-70%} 45%{left:130%} 100%{left:130%} }
+  /* 建造/升级：蓝金 */
+  .panel-btns button:first-child{
+    background:linear-gradient(180deg,#1f5f8a,#123c5c 60%,#0d2c46); border-color:#7fd0ff;
+    box-shadow:0 2px 0 rgba(0,0,0,.5), 0 0 12px rgba(127,208,255,.3); }
+  /* 开始战斗：翠绿金边 */
+  #btn-start-level{ background:linear-gradient(180deg,#2e9d5b,#17603a 60%,#0f4a2c); border-color:#ffd968;
+    box-shadow:0 2px 0 rgba(0,0,0,.5), 0 0 14px rgba(63,224,138,.4); }
+  /* 抽卡：星辉金 */
+  #btn-gacha-1,#btn-gacha-10{
+    background:linear-gradient(180deg,#c9932a,#8a5f10 60%,#6e4a0c);
+    border-color:#ffe27a; color:#fff8e0;
+    box-shadow:0 2px 0 rgba(0,0,0,.5), 0 0 16px rgba(255,217,104,.55); }
   #btn-parent-unlock{ height:48px; min-width:140px; }
-  /* 圆形保留：关卡节点与技能键 */
-  .node,.skill{ clip-path:none; }
-  .skill{ border-radius:50%; }
-  /* 登录卡：盾牌形等大 */
-  .login-card{ border-radius:0;
-    clip-path:polygon(0 0,100% 0,100% calc(100% - 26px),50% 100%,0 calc(100% - 26px));
-    padding-bottom:40px; flex-direction:column; }
-  /* 密码键盘等大切角 */
+  /* 关卡节点/技能键：统一小圆角方形 */
+  .node{ border-radius:12px !important; }
+  .skill{ border-radius:14px !important; }
+  .skill .cd{ border-radius:14px; }
+  /* 登录卡：等大长方形小圆角 */
+  .login-card{ border-radius:12px !important; padding:22px 10px 18px; flex-direction:column; }
   #pin-pad button{ width:100%; }
   /* ---- 基地上方工具栏：等宽等高、无空白 ---- */
   #base-bar{ display:flex; flex-wrap:nowrap; gap:6px; align-items:stretch; }
   #base-bar button{ flex:1 1 0; min-width:0; height:42px; padding:0 4px; font-size:15px;
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:0; }
-  #base-bar #btn-battle{ flex:1.45 1 0; font-size:17px; padding:0 4px 8px; }
-  #base-bar #btn-sound{ flex:0 0 46px; font-size:17px; }
+  #base-bar #btn-battle{ flex:1.45 1 0; font-size:17px; padding:0 4px; }
+  #base-bar #btn-sound{ flex:0 0 46px; font-size:17px; padding:0; }
   #base-bar #btn-logout{ opacity:.92; }
   /* 页头返回钮统一尺寸 */
   .page-head>button,#chapter-head>button{ flex:none; width:122px; height:42px; font-size:15px; }
@@ -679,28 +685,28 @@
   #chapter-tabs button{ height:40px; padding:0 4px; font-size:14px; white-space:nowrap;
     overflow:hidden; text-overflow:ellipsis; }
   /* 战斗 HUD */
-  #btn-back{ height:34px; font-size:14px; }
-  #btn-pause{ width:44px; height:34px; font-size:15px; flex:none; }
-  #cmd-switch{ border-radius:0; clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px); }
-  #cmd-switch button{ clip-path:none; filter:none; width:54px; height:32px; padding:0; font-size:13.5px; }
+  #btn-back{ height:34px; font-size:14px; padding:0 12px; }
+  #btn-pause{ width:44px; height:34px; font-size:15px; flex:none; padding:0; }
+  #cmd-switch{ border-radius:8px; clip-path:none; overflow:hidden; }
+  #cmd-switch button{ border-radius:0 !important; box-shadow:none; width:54px; height:32px; padding:0; font-size:13.5px; }
   /* 抽卡栏两等分 */
   .gacha-bar{ display:grid; grid-template-columns:1fr 1fr; gap:10px; max-width:760px; width:100%; margin:0 auto; }
-  .gacha-bar .big{ height:62px; font-size:18px; padding:0 6px 10px; white-space:nowrap; }
+  .gacha-bar .big{ height:62px; font-size:18px; padding:0 6px; white-space:nowrap; }
   .gacha-bar .prob{ grid-column:1/-1; text-align:center; }
   /* 设置/共同池/背包按钮同档等大 */
   .set-row>button{ flex:none; width:132px; height:44px; padding:0 6px; font-size:14.5px; white-space:nowrap; }
   .adj-btns{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
   .adj-btns button{ height:40px; min-width:0; padding:0 4px; }
   .bag-item .row button{ height:40px; padding:0 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  #btn-overview-close{ width:64px; height:34px; font-size:13.5px; }
+  #btn-overview-close{ width:64px; height:34px; font-size:13.5px; padding:0; }
   #btn-warehouse{ height:34px; padding:0 14px; }
-  #settle-card .big,#rank-pop .big{ min-width:168px; height:60px; margin:4px; }
-  #btn-quiz-next{ min-width:150px; height:54px; }
+  #settle-card .big,#rank-pop .big{ min-width:168px; height:60px; margin:4px; padding:0 18px; }
+  #btn-quiz-next{ min-width:150px; height:54px; padding:0 18px; }
   /* ① 手机竖屏：工具栏 4 列网格两行排满（爸爸/铭阳/观察三种状态都不留空） */
   @media (max-width:640px) and (orientation:portrait){
     #base-bar{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
     #base-bar button{ height:37px; font-size:13px; padding:0 2px; }
-    #base-bar #btn-battle{ grid-column:span 2; font-size:15px; padding-bottom:7px; }
+    #base-bar #btn-battle{ grid-column:span 2; font-size:15px; padding:0 2px; }
     #base-bar #btn-sound{ font-size:15px; }
     #base-bar.child #btn-logout{ grid-column:span 2; }
     #btn-observe{order:1}#btn-cards{order:2}#btn-pool{order:3}#btn-parent{order:4}
@@ -712,14 +718,14 @@
     #chapter-tabs button{ height:36px; font-size:11.5px; padding:0 1px; }
     .gacha-bar .big{ height:56px; font-size:16px; }
     .set-row>button{ width:118px; height:42px; font-size:13.5px; }
-    #btn-back{ height:31px; font-size:12.5px; padding-left:18px; }
+    #btn-back{ height:31px; font-size:12.5px; padding:0 9px; }
     #btn-pause{ width:40px; height:31px; }
     #cmd-switch button{ width:45px; height:29px; font-size:12.5px; }
   }
   /* ② 手机横屏：一行等宽紧凑 */
   @media (max-height:520px) and (orientation:landscape){
     #base-bar button{ height:34px; font-size:13px; }
-    #base-bar #btn-battle{ font-size:14.5px; padding-bottom:6px; }
+    #base-bar #btn-battle{ font-size:14.5px; }
     #base-bar #btn-sound{ flex-basis:40px; }
     .page-head>button,#chapter-head>button{ width:108px; height:36px; font-size:13.5px; }
     #chapter-tabs button{ height:34px; font-size:12.5px; }
